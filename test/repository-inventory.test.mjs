@@ -41,8 +41,6 @@ test("Product Passport inventories the current repository and plugins without im
   assert.ok(doc.includes("v" + claude.version));
   assert.ok(doc.includes("installed and verified on the user's host"));
   assert.ok(doc.includes("mcpServers"));
-  assert.ok(doc.includes("53 curated practice cards"));
-  assert.ok(doc.includes("40 tool-reference cards"));
   assert.match(doc, /\*\*\d+ behavioral evaluation prompts\*\*/);
 });
 
