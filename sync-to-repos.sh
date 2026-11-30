@@ -96,17 +96,6 @@ sync_one() {
     else git -C "$dir" rm -r -q --cached --ignore-unmatch -- "$rel"; fi
   done <<<"$managed"
 
-  if [[ -f "$dir/CHANGELOG.md" ]] && grep -q '^## Unreleased' "$dir/CHANGELOG.md" \
-     && ! grep -Eq 'ogfrench/(claude-code-setup|agentic-coding-setup)' "$dir/CHANGELOG.md"; then
-    node -e '
-      const fs = require("fs"), f = process.argv[1];
-      const day = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short" });
-      const entry = `### Claude Code setup, ${day}\n\n- Added the shared Claude Code skills under \`.claude/skills/\` and pointed \`.claude/settings.json\` at the ogfrench/fpe-agentic-workflow plugin marketplace, synced from that repo.\n\n`;
-      fs.writeFileSync(f, fs.readFileSync(f, "utf8").replace(/^## Unreleased\r?\n\r?\n/m, (m) => m + entry));
-    ' "$dir/CHANGELOG.md"
-    git -C "$dir" add CHANGELOG.md
-  fi
-
   if git -C "$dir" diff --cached --quiet; then
     echo "   already in sync"
     return 0
@@ -122,6 +111,17 @@ sync_one() {
     echo "   in sync within the buffer: only the recorded commit would move"
     return 0
   fi
+  if [[ -f "$dir/CHANGELOG.md" ]] && grep -q '^## Unreleased' "$dir/CHANGELOG.md" \
+     && ! grep -Eq 'ogfrench/(claude-code-setup|agentic-coding-setup|fpe-agentic-workflow)|<!-- agentic-workflow:sync-changelog -->' "$dir/CHANGELOG.md"; then
+    node -e '
+      const fs = require("fs"), f = process.argv[1];
+      const day = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+      const entry = `### Claude Code setup, ${day}\n\n<!-- agentic-workflow:sync-changelog -->\n\n- Added the shared Claude Code skills under \`.claude/skills/\` and pointed \`.claude/settings.json\` at the ogfrench/fpe-agentic-workflow plugin marketplace, synced from that repo.\n\n`;
+      fs.writeFileSync(f, fs.readFileSync(f, "utf8").replace(/^## Unreleased\r?\n\r?\n/m, (m) => m + entry));
+    ' "$dir/CHANGELOG.md"
+    git -C "$dir" add CHANGELOG.md
+  fi
+
   [[ "$before" == modified ]] && echo "   a managed copy had been edited in the repo; this sync overwrites it"
 
   git -C "$dir" commit -q -m "$SUBJECT
