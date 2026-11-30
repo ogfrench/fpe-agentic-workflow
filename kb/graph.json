@@ -538,6 +538,28 @@
       "supersedes": []
     },
     {
+      "id": "claim-one-shot-before-side-effects",
+      "type": "practice",
+      "summary": "Claim one-shot actions before side effects; return the first completed result to retries.",
+      "concern": "data",
+      "stack": [
+        "any"
+      ],
+      "severity": "should",
+      "status": "active",
+      "seen": 1,
+      "tokens": 134,
+      "last_verified": "2026-10-26",
+      "derived_from": [
+        "2026-10-26-claim-a-one-shot-action-before-its-side-effects"
+      ],
+      "implemented_by": [],
+      "related": [
+        "claim-shared-work-atomically"
+      ],
+      "supersedes": []
+    },
+    {
       "id": "conditional-update-is-the-check",
       "type": "practice",
       "summary": "A conditional update is the check.",
@@ -637,6 +659,26 @@
       "last_verified": "2026-10-11",
       "derived_from": [
         "2026-10-11-strip-solutions-from-client-payloads"
+      ],
+      "implemented_by": [],
+      "related": [],
+      "supersedes": []
+    },
+    {
+      "id": "hash-credentials-before-keying",
+      "type": "practice",
+      "summary": "Do not reuse credentials as record keys; use a separate identifier or a keyed digest.",
+      "concern": "security",
+      "stack": [
+        "any"
+      ],
+      "severity": "should",
+      "status": "active",
+      "seen": 1,
+      "tokens": 125,
+      "last_verified": "2026-10-26",
+      "derived_from": [
+        "2026-10-26-never-key-records-by-a-credential"
       ],
       "implemented_by": [],
       "related": [],
@@ -2484,24 +2526,28 @@
         "api",
         "idempotency"
       ],
-      "status": "raw",
+      "status": "practice",
       "source": "a private project",
-      "tokens": 326,
-      "promoted_to": []
+      "tokens": 288,
+      "promoted_to": [
+        "plugins/agent-workflow/skills/best-practices/data-and-concurrency.md"
+      ]
     },
     {
       "id": "2026-10-26-never-key-records-by-a-credential",
       "type": "learning",
-      "summary": "Do not key a stored record by a value that is also a credential: hash it first",
+      "summary": "Do not key a stored record by a value that is also a credential",
       "tags": [
         "security",
         "analytics",
         "privacy"
       ],
-      "status": "raw",
+      "status": "practice",
       "source": "a private project",
-      "tokens": 342,
-      "promoted_to": []
+      "tokens": 295,
+      "promoted_to": [
+        "plugins/agent-workflow/skills/best-practices/security.md"
+      ]
     },
     {
       "id": "2026-10-26-sandbox-chromium-trusts-only-nss",
@@ -3300,6 +3346,26 @@
       "type": "related"
     },
     {
+      "from": "claim-one-shot-before-side-effects",
+      "to": "data",
+      "type": "concern"
+    },
+    {
+      "from": "claim-one-shot-before-side-effects",
+      "to": "any",
+      "type": "stack"
+    },
+    {
+      "from": "claim-one-shot-before-side-effects",
+      "to": "2026-10-26-claim-a-one-shot-action-before-its-side-effects",
+      "type": "derived_from"
+    },
+    {
+      "from": "claim-one-shot-before-side-effects",
+      "to": "claim-shared-work-atomically",
+      "type": "related"
+    },
+    {
       "from": "conditional-update-is-the-check",
       "to": "data",
       "type": "concern"
@@ -3387,6 +3453,21 @@
     {
       "from": "one-client-payload-builder",
       "to": "2026-10-11-strip-solutions-from-client-payloads",
+      "type": "derived_from"
+    },
+    {
+      "from": "hash-credentials-before-keying",
+      "to": "security",
+      "type": "concern"
+    },
+    {
+      "from": "hash-credentials-before-keying",
+      "to": "any",
+      "type": "stack"
+    },
+    {
+      "from": "hash-credentials-before-keying",
+      "to": "2026-10-26-never-key-records-by-a-credential",
       "type": "derived_from"
     },
     {
@@ -3987,6 +4068,16 @@
     {
       "from": "2026-10-25-one-release-pr-one-e2e-run",
       "to": "kb/practices/estimate-runner-minutes.md",
+      "type": "promoted_to"
+    },
+    {
+      "from": "2026-10-26-claim-a-one-shot-action-before-its-side-effects",
+      "to": "plugins/agent-workflow/skills/best-practices/data-and-concurrency.md",
+      "type": "promoted_to"
+    },
+    {
+      "from": "2026-10-26-never-key-records-by-a-credential",
+      "to": "plugins/agent-workflow/skills/best-practices/security.md",
       "type": "promoted_to"
     },
     {

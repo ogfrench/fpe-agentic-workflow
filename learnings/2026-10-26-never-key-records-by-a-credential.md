@@ -2,26 +2,17 @@
 date: 2026-10-26
 source: a private project
 tags: [security, analytics, privacy]
-status: raw
-promoted_to: []
+status: practice
+promoted_to:
+  - plugins/agent-workflow/skills/best-practices/security.md
 ---
 
-# Do not key a stored record by a value that is also a credential: hash it first
+# Do not key a stored record by a value that is also a credential
 
-**What happened.** An anonymous usage table, one row per game, was keyed by the game's id. The
-same id was what the server accepted, with a PIN shown on a projector, as proof of being the
-game's host. The table promised to hold nothing identifying, and it held a live credential for
-every game in progress, copied into every backup and database branch for as long as the game
-ran. An independent review caught it before the migration shipped.
+**What happened.** A usage record used an identifier that also authorized an operation. Backups and copies would have retained a live credential. Review caught this before deployment.
 
-**Why.** An id looks like an identifier, not a secret, so it is reused as a join key without a
-second thought. Whether a value is a credential depends on what accepts it elsewhere, which the
-author of the new table is not looking at.
+**Why.** An identifier may also be a credential in another part of the system; its name does not determine its security properties.
 
-**Do instead.** Before storing an id somewhere new, search for where the system accepts that id
-as proof of anything. If it does, store a one-way hash of it (a truncated SHA-256 is enough to
-join on), and name the column for what it is (`game_key`, not `game_id`). Check the dumps,
-logs and reports that read the table too.
+**Do instead.** Prefer an independent non-credential identifier. If deterministic linkage is required, use a keyed digest such as HMAC-SHA-256 with a secret key stored separately from the records. Plain or truncated hashes do not protect short or guessable values against enumeration. Check all consumers, logs and dumps. Plan key rotation when stable linkage matters.
 
-**Evidence.** Caught in review; the column became a hash before the migration ran anywhere, and
-a test asserts the stored key is neither the id nor contained in it.
+**Evidence.** Review caught the issue before migration; a test confirmed the stored value did not contain the original credential. That test did not establish resistance to offline guessing. Keyed hashing is a subsequent review recommendation.
