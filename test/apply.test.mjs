@@ -699,3 +699,76 @@ test("generated sync PR descriptions respect target plugin and instruction owner
   assert.doesNotMatch(body, /enables the plugins/);
   assert.doesNotMatch(body, /Root .*AGENTS\.md.* and .*CLAUDE\.md/);
 });
+
+test("sync script adds one changelog entry and does not create repeat commits", { skip: process.platform === "win32" }, () => {
+  const temp = tmp();
+  try {
+    const target = path.join(temp, "target");
+    const bin = path.join(temp, "bin");
+    const keep = path.join(temp, "keep");
+    fs.mkdirSync(target);
+    fs.mkdirSync(bin);
+    fs.mkdirSync(keep);
+    const env = {
+      ...process.env,
+      PATH: bin + path.delimiter + process.env.PATH,
+      SYNC_TEST_TARGET: target,
+      DRY_RUN: "1",
+      KEEP: keep,
+      SYNC_QUIET: "0",
+      GIT_AUTHOR_NAME: "Sync Test",
+      GIT_AUTHOR_EMAIL: "sync-test@example.com",
+      GIT_COMMITTER_NAME: "Sync Test",
+      GIT_COMMITTER_EMAIL: "sync-test@example.com",
+    };
+    const git = (...args) => execFileSync("git", ["-C", target, ...args], { env, encoding: "utf8" });
+    write(path.join(bin, "gh"), [
+      "#!/usr/bin/env bash",
+      "set -eu",
+      'case "$1 $2" in',
+      '  "repo view") echo main ;;',
+      '  "repo clone") git clone --quiet --depth 1 --branch main "file://$SYNC_TEST_TARGET" "$4" ;;',
+      '  *) exit 99 ;;',
+      "esac",
+      "",
+    ].join("\n"));
+    fs.chmodSync(path.join(bin, "gh"), 0o755);
+    git("init", "-q", "-b", "main");
+    const initial = "# Changelog\n\n## Unreleased\n\n";
+    write(path.join(target, "CHANGELOG.md"), initial);
+    git("add", ".");
+    git("commit", "-qm", "Initial fixture");
+    const sync = () => execFileSync("bash", [path.join(ROOT, "sync-to-repos.sh"), "--one", "example/target"], { env, encoding: "utf8" });
+    const prepared = path.join(keep, "target");
+    const mergePrepared = () => {
+      git("fetch", "-q", prepared, "HEAD");
+      git("reset", "--hard", "FETCH_HEAD");
+      fs.rmSync(prepared, { recursive: true, force: true });
+    };
+    sync();
+    assert.ok(fs.existsSync(prepared), "first sync prepares a commit");
+    const first = fs.readFileSync(path.join(prepared, "CHANGELOG.md"), "utf8");
+    assert.equal(first.split("### Claude Code setup,").length, 2);
+    assert.match(first, /<!-- agentic-workflow:sync-changelog -->/);
+    mergePrepared();
+
+    assert.match(sync(), /already in sync/);
+    assert.ok(!fs.existsSync(prepared), "no second commit for an unchanged repo");
+
+    for (const slug of ["fpe-agentic-workflow", "claude-code-setup", "agentic-coding-setup"]) {
+      // A genuine managed-file change must not duplicate a pre-marker entry.
+      const legacy = first.replace("<!-- agentic-workflow:sync-changelog -->\n\n", "")
+        .replace("ogfrench/fpe-agentic-workflow", "ogfrench/" + slug);
+      write(path.join(target, "CHANGELOG.md"), legacy);
+      fs.rmSync(path.join(target, ".claude/skills/frogify"), { recursive: true });
+      git("add", "-A");
+      git("commit", "-qm", "Simulate older changelog and managed-file drift");
+      sync();
+      assert.equal(fs.readFileSync(path.join(prepared, "CHANGELOG.md"), "utf8"), legacy);
+      assert.ok(fs.existsSync(path.join(prepared, ".claude/skills/frogify/SKILL.md")));
+      mergePrepared();
+    }
+  } finally {
+    fs.rmSync(temp, { recursive: true, force: true });
+  }
+});
