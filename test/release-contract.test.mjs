@@ -90,12 +90,14 @@ test("release-readiness requires asset-to-publisher closure, not just green CI",
 
 test("release readiness requires durable downloads and exact-byte retrieval", () => {
   const skill = read("plugins/agent-workflow/skills/release-readiness/SKILL.md");
+  assert.ok(skill.includes("references/persistent-delivery.md"));
+  const contract = read("plugins/agent-workflow/skills/release-readiness/references/persistent-delivery.md");
   for (const phrase of ["Persistent delivery and exact-byte retrieval (mandatory)",
                         "depend on artifact retention", "direct authenticated release retrieval",
                         "never rebuild a published package", "actual downloaded file",
                         "withdrawal and historical rollback", "including after",
                         "host cannot perform the transfer"])
-    assert.ok(skill.includes(phrase), `Missing persistent delivery guard: ${phrase}`);
+    assert.ok(contract.includes(phrase), `Missing persistent delivery guard: ${phrase}`);
   const wf = read(".github/workflows/release.yml");
   assert.ok(wf.includes("--draft"), "Stage complete release before publishing");
   assert.ok(wf.indexOf('gh release download') < wf.indexOf('gh release edit'), "Verify draft bytes before publishing");
