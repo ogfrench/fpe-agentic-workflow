@@ -152,7 +152,7 @@ jobs:
           else
             printf '\nHost acceptance: not recorded. Source/package release only.\n' >> "$RUNNER_TEMP/release-notes.md"
           fi
-      - name: Publish immutable release with Claude and ChatGPT archives
+      - name: Stage release with Claude and ChatGPT archives
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -161,4 +161,33 @@ jobs:
             dist/agentic-workflow-chatgpt-v*.zip \
             dist/SHA256SUMS.txt \
             --target "$GITHUB_SHA" --title "Agentic Workflow $VERSION" \
-            --notes-file "$RUNNER_TEMP/release-notes.md"
+            --notes-file "$RUNNER_TEMP/release-notes.md" --draft
+      - name: Verify staged bytes before publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          directory="$(mktemp -d)"
+          trap 'rm -rf "$directory"' EXIT
+          gh release download "v$VERSION" --repo "$GITHUB_REPOSITORY" --dir "$directory"
+          for name in "agentic-workflow-claude-v$VERSION.zip" "agentic-workflow-chatgpt-v$VERSION.zip" SHA256SUMS.txt; do
+            cmp "dist/$name" "$directory/$name"
+          done
+          (cd "$directory" && sha256sum -c SHA256SUMS.txt)
+      - name: Publish verified draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release edit "v$VERSION" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+      - name: Verify published release identity and bytes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [ "$(gh api "repos/$GITHUB_REPOSITORY/commits/v$VERSION" --jq .sha)" = "$GITHUB_SHA" ]
+          directory="$(mktemp -d)"
+          trap 'rm -rf "$directory"' EXIT
+          gh release download "v$VERSION" --repo "$GITHUB_REPOSITORY" --dir "$directory"
+          for name in "agentic-workflow-claude-v$VERSION.zip" "agentic-workflow-chatgpt-v$VERSION.zip" SHA256SUMS.txt; do
+            cmp "dist/$name" "$directory/$name"
+          done
+          (cd "$directory" && sha256sum -c SHA256SUMS.txt)

@@ -32,11 +32,11 @@ unzip -t dist/agentic-workflow-chatgpt-v2026.12.7.zip
 sha256sum dist/agentic-workflow-chatgpt-v2026.12.7.zip
 ```
 
-PR CI retains a short-lived candidate artifact for review. The GitHub release workflow (active since `v2026.11.10`) verifies the exact source-derived archive and publishes both `agentic-workflow-claude-v<version>.zip` and `agentic-workflow-chatgpt-v<version>.zip` in the same GitHub Release, and includes both SHA-256 digests. The ZIP contains only reviewed source skills, documentation, the icon and curated public knowledge, not private data or executables. The public ZIP does **not** create a public ChatGPT plugin listing.
+PR CI retains a short-lived candidate artifact for review. The GitHub release workflow (active since `v2026.11.10`) verifies the exact source-derived archive and publishes both `agentic-workflow-claude-v<version>.zip` and `agentic-workflow-chatgpt-v<version>.zip` in the same GitHub Release, and includes both SHA-256 digests. Both archives are staged, downloaded and verified before publication, then checked again with the released tag. The versioned Release assets remain the canonical downloads after CI artifacts expire. The ZIP contains only reviewed source skills, documentation, the icon and curated public knowledge, not private data or executables. The public ZIP does **not** create a public ChatGPT plugin listing.
 
 **Installation/update flow:**
 
-1. Download the versioned ChatGPT ZIP and `SHA256SUMS.txt` from the same GitHub Release. Verify the archive digest. On `v2026.11.9`, the ChatGPT ZIP is not a release asset; use a later release or the reviewed build from that exact source revision.
+1. Download the versioned ChatGPT ZIP and `SHA256SUMS.txt` from the same GitHub Release. Verify the archive digest. On `v2026.11.9`, the ChatGPT ZIP is not a release asset; use a later published release. A build from that exact source is a candidate, not an already published package.
 2. In ChatGPT, use Plugin Creator to create a **private** `agentic-workflow` entry, or update an existing private plugin with the **same identity** and a higher version. The public ZIP is distribution only and does not control account visibility.
 3. Read back the installed plugin version and loaded skill inventory (28 skills), run a real GitHub-backed engineering task and a negative case without access, and verify tools are not falsely assumed.
 4. Keep the old installation until the new private plugin passes real-host acceptance. Updating a release tag never updates an installed account plugin automatically.
