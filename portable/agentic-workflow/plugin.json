@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "agentic-workflow",
-  "version": "2026.12.6",
+  "version": "2026.12.7",
   "description": "Source-grounded software engineering workflows for architecture, implementation review, research and release delivery. Uses only tools available in the current host.",
   "author": {
     "name": "François Prévot",
