@@ -1,6 +1,6 @@
 # Agentic Workflow for ChatGPT | Full portable edition
 
-**Current source edition:** `agentic-workflow` v2026.12.7 is the **canonical ChatGPT edition**; `chatgpt-workflow-lite` v1.12.0 is deprecated for new ChatGPT installations. This affects ChatGPT distribution only. The full Claude Code edition of `agentic-workflow` v2026.12.7 (published as `claude-workflow` through 2026.11.3), its user-level setup scripts, subagents, project sync and hooks are maintained separately.
+**Current source edition:** `agentic-workflow` v2026.12.8 is the **canonical ChatGPT edition**; `chatgpt-workflow-lite` v1.12.0 is deprecated for new ChatGPT installations. This affects ChatGPT distribution only. The full Claude Code edition of `agentic-workflow` v2026.12.8 (published as `claude-workflow` through 2026.11.3), its user-level setup scripts, subagents, project sync and hooks are maintained separately.
 
 ## What is included
 
@@ -28,15 +28,15 @@ Run from the exact reviewed source checkout:
 ```sh
 python3 -m unittest discover -s test -p 'test_agentic_workflow_chatgpt.py' -v
 python3 scripts/package_agentic_workflow_chatgpt.py
-unzip -t dist/agentic-workflow-chatgpt-v2026.12.7.zip
-sha256sum dist/agentic-workflow-chatgpt-v2026.12.7.zip
+unzip -t dist/agentic-workflow-chatgpt-v2026.12.8.zip
+sha256sum dist/agentic-workflow-chatgpt-v2026.12.8.zip
 ```
 
-PR CI retains a short-lived candidate artifact for review. The GitHub release workflow (active since `v2026.11.10`) verifies the exact source-derived archive and publishes both `agentic-workflow-claude-v<version>.zip` and `agentic-workflow-chatgpt-v<version>.zip` in the same GitHub Release, and includes both SHA-256 digests. The ZIP contains only reviewed source skills, documentation, the icon and curated public knowledge, not private data or executables. The public ZIP does **not** create a public ChatGPT plugin listing.
+PR CI retains a short-lived candidate artifact for review. The GitHub release workflow (active since `v2026.11.10`) verifies the exact source-derived archive and publishes both `agentic-workflow-claude-v<version>.zip` and `agentic-workflow-chatgpt-v<version>.zip` in the same GitHub Release, and includes both SHA-256 digests. Both archives are staged, downloaded and verified before publication, then checked again with the released tag. The versioned Release assets remain the canonical downloads after CI artifacts expire. The ZIP contains only reviewed source skills, documentation, the icon and curated public knowledge, not private data or executables. The public ZIP does **not** create a public ChatGPT plugin listing.
 
 **Installation/update flow:**
 
-1. Download the versioned ChatGPT ZIP and `SHA256SUMS.txt` from the same GitHub Release. Verify the archive digest. On `v2026.11.9`, the ChatGPT ZIP is not a release asset; use a later release or the reviewed build from that exact source revision.
+1. Download the versioned ChatGPT ZIP and `SHA256SUMS.txt` from the same GitHub Release. Verify the archive digest. On `v2026.11.9`, the ChatGPT ZIP is not a release asset; use a later published release. A build from that exact source is a candidate, not an already published package.
 2. In ChatGPT, use Plugin Creator to create a **private** `agentic-workflow` entry, or update an existing private plugin with the **same identity** and a higher version. The public ZIP is distribution only and does not control account visibility.
 3. Read back the installed plugin version and loaded skill inventory (28 skills), run a real GitHub-backed engineering task and a negative case without access, and verify tools are not falsely assumed.
 4. Keep the old installation until the new private plugin passes real-host acceptance. Updating a release tag never updates an installed account plugin automatically.

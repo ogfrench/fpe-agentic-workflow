@@ -6,7 +6,7 @@ const read = (path) => readFileSync(new URL("../" + path, import.meta.url), "utf
 test("CalVer release publishes both validated plugin editions", () => {
   const claude = JSON.parse(read("plugins/agent-workflow/.claude-plugin/plugin.json"));
   const chatgpt = JSON.parse(read("portable/agentic-workflow/plugin.json"));
-  assert.equal(claude.version, "2026.12.7");
+  assert.equal(claude.version, "2026.12.8");
   assert.equal(chatgpt.version, claude.version);
   assert.ok(claude.description.length > 0 && claude.description.length <= 500, "Claude upload description must be at most 500 characters");
   const wf = read(".github/workflows/release.yml");
@@ -86,4 +86,20 @@ test("release-readiness requires asset-to-publisher closure, not just green CI",
     assert.ok(skill.includes(phrase), `Missing release guard: ${phrase}`);
   assert.match(skill, /upload-artifact.*not.*GitHub Release asset/);
   assert.match(skill, /publication does not update accounts/);
+});
+
+test("release readiness requires durable downloads and exact-byte retrieval", () => {
+  const skill = read("plugins/agent-workflow/skills/release-readiness/SKILL.md");
+  assert.ok(skill.includes("references/persistent-delivery.md"));
+  const contract = read("plugins/agent-workflow/skills/release-readiness/references/persistent-delivery.md");
+  for (const phrase of ["Persistent delivery and exact-byte retrieval (mandatory)",
+                        "depend on artifact retention", "direct authenticated release retrieval",
+                        "never rebuild a published package", "actual downloaded file",
+                        "withdrawal and historical rollback", "including after",
+                        "host cannot perform the transfer"])
+    assert.ok(contract.includes(phrase), `Missing persistent delivery guard: ${phrase}`);
+  const wf = read(".github/workflows/release.yml");
+  assert.ok(wf.includes("--draft"), "Stage complete release before publishing");
+  assert.ok(wf.indexOf('gh release download') < wf.indexOf('gh release edit'), "Verify draft bytes before publishing");
+  assert.ok(wf.lastIndexOf('gh release download') > wf.indexOf('gh release edit'), "Verify published bytes after publishing");
 });
