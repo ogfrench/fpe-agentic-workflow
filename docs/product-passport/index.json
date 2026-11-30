@@ -16,15 +16,18 @@
     },
     {
       "id": "delivery-handover",
-      "summary": "Implement approved work with verified regression checks and durable PR handovers",
+      "summary": "Implement approved work with capability-aware native shipping, bounded remediation and durable PR evidence",
       "map": "docs/product-passport/README.md",
       "source": [
         "plugins/agent-workflow/skills/delivery-loop",
-        "plugins/agent-workflow/skills/session-continuity"
+        "plugins/agent-workflow/skills/session-continuity",
+        "REVIEW.md",
+        ".github/pull_request_template.md"
       ],
       "tests": [
         "test/evals.test.mjs",
-        "test/pr-progress-install.test.mjs"
+        "test/pr-progress-install.test.mjs",
+        "test/native-shipping.test.mjs"
       ]
     },
     {
@@ -64,6 +67,22 @@
       "tests": [
         "test/apply.test.mjs",
         "test/sync-quiet.test.mjs"
+      ]
+    },
+    {
+      "id": "repository-inventory",
+      "summary": "Inventory all plugin editions, canonical and portable skills, configured integrations, knowledge and automation boundaries",
+      "map": "docs/product-passport/inventory.md",
+      "source": [
+        "plugins/agent-workflow/skills",
+        "portable/ogfrench-workflow/skills",
+        "user/plugins.txt",
+        ".claude-plugin/marketplace.json",
+        ".github/workflows/sync.yml"
+      ],
+      "tests": [
+        "test/repository-inventory.test.mjs",
+        "test/release-contract.test.mjs"
       ]
     }
   ]

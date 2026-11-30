@@ -19,13 +19,15 @@ For everyday implementation, [Delivery Loop](plugins/agent-workflow/skills/deliv
 | **Agent coordination** | Select useful skills or tools, delegate only when warranted, preserve progress across sessions, and manage context efficiently. |
 | **Cost and operations** | Review GitHub Actions and Netlify costs, audit plugin installation, and maintain disciplined release workflows. |
 
+The [Product Passport](docs/product-passport/README.md) includes an editable [Mermaid architecture map](docs/product-passport/README.md#architecture-and-responsibility-boundaries) and a [complete source inventory](docs/product-passport/inventory.md) of skills, plugins, agents, scripts, knowledge, CI, sync and release boundaries.
+
 Skills are invoked selectively. Installing the package does **not** grant repository access, credentials, browser capabilities, MCP connections, or background execution.
 
 ## Choose an edition
 
 | | **Claude Workflow** | **ChatGPT Agentic Workflow** |
 | --- | --- | --- |
-| Source version | `2026.12.1` | `2026.12.1` (account installation stays private) |
+| Source version | `2026.12.6` | `2026.12.6` (account installation stays private) |
 | Skills | 24 canonical engineering, story, design, writing, testing and security skills | 28 portable skills (24 shared + 4 review and verification skills) |
 | Environment | Claude Code | ChatGPT |
 | Integration | Claude-specific setup, agents, hooks, and optional project sync | Skills and curated knowledge using the tools available in ChatGPT |
@@ -42,6 +44,8 @@ The marketplace provides the unified workflow and pinned UI tooling:
 | `agentic-workflow` | Full Claude Code edition of Agentic Workflow (24 canonical engineering, story, design, writing, testing and security skills). Published as `claude-workflow` through 2026.11.3. |
 | `21st` | Pinned, externally maintained UI tooling. |
 
+**Names:** the repository is `ogfrench/fpe-agentic-workflow`; the Claude and ChatGPT plugin IDs remain `agentic-workflow`, with the existing FPE logo. A repository rename does not rename or republish installed plugins.
+
 The full **ChatGPT `agentic-workflow`** edition is packaged separately and does not require these Claude marketplace entries.
 
 ## Core skills
@@ -57,6 +61,8 @@ The full **ChatGPT `agentic-workflow`** edition is packaged separately and does 
 
 Three shared skills, **Presentation Story**, **Presentation Design** and **Design System Adapter**, support narrative work and independent authoring when appropriate. **Visual Loop** incorporates visual-restraint review. A named specialist such as frogViz owns its real template/build/export pipeline. The ChatGPT edition additionally includes **Adversarial Review, Implementation Proof, Release Handover, and Setup Audit**. Read the [plugin product map](plugins/agent-workflow/skills/product-passport/references/plugin-product-map.md) for ownership, boundaries, and routing.
 
+**Optional testing reference:** [mobile-agent-testers](https://github.com/pierridotite/mobile-agent-testers) illustrates parallel mobile persona testing. Its exploratory findings complement, rather than replace, repeatable regression tests. It is not part of this plugin or required CI; see [DUNE testing guidance](docs/dune.md#5-testing-and-independent-proof).
+
 See the [full DUNE Engineering handbook](docs/dune.md) for the Product Passport loop, paved paths, verification, CI, releases, and active-repository adoption. The handbook links the [Claude plugin](plugins/agent-workflow/) and [ChatGPT plugin source](portable/agentic-workflow/). DUNE strengthens existing skills; it is not a new plugin or mandatory agent.
 
 ## Get started
@@ -66,8 +72,8 @@ See the [full DUNE Engineering handbook](docs/dune.md) for the Product Passport 
 From a reviewed checkout:
 
 ```bash
-git clone https://github.com/ogfrench/agentic-coding-setup.git
-cd agentic-coding-setup
+git clone https://github.com/ogfrench/fpe-agentic-workflow.git
+cd fpe-agentic-workflow
 bash setup-user.sh
 ```
 
@@ -80,6 +86,13 @@ See the [full Claude Code setup and sync guide](docs/maintainers-guide.md#claude
 Use the full [Agentic Workflow ChatGPT edition](portable/agentic-workflow/). It contains 28 portable skills, their references, and curated public engineering knowledge.
 
 The ChatGPT plugin remains a private account installation, even when its ZIP is published as a GitHub release download. Since `v2026.11.10`, the release workflow attaches validated Claude and ChatGPT archives with a shared SHA-256 file. The older `v2026.11.9` release is immutable and contains only the Claude ZIP. See the [installation and update flow](docs/agentic-workflow-chatgpt.md).
+
+## Native PR delivery
+
+Use the existing Delivery Loop with native Claude Code shipping when available
+and authorized. Other hosts retain their own tool-based delivery path. Managed
+review, remediation and approval policies are opt-in, not installed or synced
+by this repository. See the [shipping contract](plugins/agent-workflow/skills/delivery-loop/references/native-shipping.md).
 
 ## How it works
 
@@ -101,7 +114,7 @@ The ChatGPT plugin remains a private account installation, even when its ZIP is 
 
 ## Releases
 
-**Public releases:** [Latest GitHub release](https://github.com/ogfrench/agentic-coding-setup/releases/latest).
+**Public releases:** [Latest GitHub release](https://github.com/ogfrench/fpe-agentic-workflow/releases/latest).
 Each published dual-host release includes separately validated Claude and ChatGPT ZIPs and their checksums. See [versioned release notes](docs/releases/) for changes and explicit acceptance limits. Source, package, published release and installed-host acceptance are different states; published archives do not update existing account installations.
 
 Both full editions follow `YYYY.MM.N` CalVer and are checked for version parity. The standalone presentation-craft plugin is retired; its content is part of Agentic Workflow. The writing skills ship inside Agentic Workflow; the old standalone marketplace entries are retired. The published first release uses the historical tag `v.2026.11.1`; future Git tags use the convention `vYYYY.MM.N` (no dot after `v`). See [release conventions](docs/maintainers-guide.md#release-versioning-and-publication).
