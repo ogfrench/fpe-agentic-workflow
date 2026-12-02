@@ -1,6 +1,6 @@
 {
   "name": "agentic-workflow",
-  "version": "2026.12.8",
+  "version": "2026.12.9",
   "description": "Evidence-based product engineering for Claude Code: architecture, scoped implementation, code review, visual QA, diagrams, presentation storytelling, knowledge management and release delivery. Includes 24 modular skills including frogify, deslopify and humanizer and optional Claude-specific agents and hooks. Tools and execution depend on host permissions.",
   "author": {
     "name": "François Prévot"

@@ -435,7 +435,9 @@ test("maintainer contract is installed once, preserves local rules and detects m
   assert.ok(managed.includes("CLAUDE.md"));
   for (const rel of ["AGENTS.md", "CLAUDE.md"]) {
     const content = fs.readFileSync(path.join(t, rel), "utf8");
-    assert.match(content, /You are the owner and long-term maintainer of this codebase/);
+    assert.match(content, /long-term engineering maintainer/);
+    assert.match(content, /Discovering a defect does not authorize an immediate fix/);
+    assert.match(content, /defer non-blocking improvements during release stabilization/);
     assert.match(content, /does not grant permission to merge, deploy/);
     assert.equal(content.split("<!-- agentic-workflow:maintainer:start -->").length, 2);
     assert.equal(content.split("<!-- agentic-workflow:maintainer:end -->").length, 2);
@@ -621,7 +623,7 @@ test("repo-owned policy selects one maintained instruction file and detects chan
   write(policy, { maintainer_entrypoints: ["AGENTS.md", "CLAUDE.md"] });
   assert.equal(checkSync(t).status, "outdated", "changing project policy requires an explicit resync");
   apply(t);
-  assert.match(fs.readFileSync(path.join(t, "CLAUDE.md"), "utf8"), /long-term maintainer/);
+  assert.match(fs.readFileSync(path.join(t, "CLAUDE.md"), "utf8"), /long-term engineering maintainer/);
   assert.equal(checkSync(t).status, "current");
 });
 
