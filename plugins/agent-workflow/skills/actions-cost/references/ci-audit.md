@@ -120,12 +120,15 @@ is required, trigger again on the latest head or use merge-queue verification.
 - The aggregate must reject failed, cancelled, unexpectedly skipped or missing
   required jobs; permit skips only for explicit, proven out-of-scope work. Test
   both the skip case and shared-input/unknown cases before changing enforcement.
+  When a gate mirrors workflow path filters, test parity against the actual
+  declarations and cover shared inputs and rename/delete cases.
 - Shard a measured bottleneck by stable test IDs or historical durations. Verify
   all expected tests appear exactly once, nonempty shards and unique result names;
   use fail-fast deliberately and require every expected shard at the final SHA.
 - Compare 1, 2, 4 shards using setup, artifact download, test, teardown and upload
   time. Choose the smallest matrix meeting a stated latency target and spend
-  budget. Parallelism cuts elapsed time, not necessarily billed minutes; count
+  budget. Compare the longest sibling job: reduce shards when their speed no
+  longer shortens the critical path. Parallelism may increase billed minutes; count
   repeated setup and per-job rounding. Build once where outputs are identical;
   do not share across incompatible platforms or trust boundaries. Verify artifact
   revision and integrity. Measure after rollout and revert if cost/coverage worsens.

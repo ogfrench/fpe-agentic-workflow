@@ -35,7 +35,7 @@ Development: authorized, cohesive changes. At review-ready or a declared candida
 freeze scope; admit only demonstrated blockers (including critical security risks)
 and necessary proof or packaging. Every fix can regress behavior. Defer unrelated
 findings, upgrades, refactors and broad test additions. A material change reopens
-stabilization and affected final-head proof. Release the accepted candidate; stop.
+stabilization and affected final-head proof. Release only if authorized; stop.
 
 ## Run the loop
 
