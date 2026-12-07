@@ -22,7 +22,7 @@ test("recovery preserves scope, single tracker and read-only boundaries", () => 
     "A PR body is not an atomic lock", "remain read-only",
     "A resume request is not fresh permission", "status request",
     "cannot inspect a previous local worktree"]) {
-    assert.ok(recovery.includes(phrase), phrase);
+    assert.ok(recovery.replace(/\s+/g, " ").includes(phrase), phrase);
   }
   assert.match(recovery, /PR description\s+remains the live execution record/);
 });

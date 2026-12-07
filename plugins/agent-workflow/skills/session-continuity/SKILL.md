@@ -1,8 +1,7 @@
 ---
 name: session-continuity
 description: >-
-  Recover repository work across fresh chats, context windows, compactions and coding hosts.
-  Use for resume, checkpoint, handover, and task status; preserve PR evidence and writer ownership.
+  Resume, checkpoint, handover and status across chats, compactions and coding hosts.
 ---
 
 # Session continuity
@@ -76,30 +75,9 @@ For a single-writer handoff, use [PR progress and handover](references/pr-progre
 Use `delivery-loop` for active implementation and CI repair. This skill owns
 durable PR progress, review checkpoints and precise handovers.
 
-## Record the user's words
+## Decisions and check-ins
 
-A summary paraphrases, and paraphrase is where "keep my account" becomes "keep the
-accounts".
-
-- Write each decision with the user's exact phrase and the date.
-- Write the scope of an authorization, not only that one was given: "merge stuff" covered
-  the PRs open at the time. A new risky change asks again.
-- Write an open question as open, with who decides it. A guess recorded as a decision is
-  worse than a gap.
-
-## Check-ins that stand alone
-
-A scheduled check-in or wakeup may fire after a compaction, or into a fresh session. Write
-its prompt so it works with no memory:
-
-- what it is about: the PR number, branch and head commit
-- what to check: CI, merge state, open threads
-- what to do in each case: investigate red; on green report readiness and update the
-  tracker only within scope. Merge only with explicit still-applicable authority and
-  current required evidence
-- the authority for that action, quoted with its date
-
-Cancel it once its job is done, so a stale prompt cannot act on a later state.
+Preserve dated decisions, explicit authorization scope and standalone check-ins. See [recovery details](references/recovery.md).
 
 ## After a compaction or fresh session
 
@@ -111,29 +89,7 @@ Cancel it once its job is done, so a stale prompt cannot act on a later state.
    summary and the world disagree, the world wins; say so in one line. If blocked or
    ambiguous, report the exact missing evidence rather than guessing.
 
-## Check the work against the plan
-
-At the end of each step, and after every compaction, put the plan beside what was done:
-
-- Mark each plan step done, done and verified, or not done. A verification step in the plan
-  is work, not a note: run it, or say it was skipped and why.
-- Explain in one line any number in the plan the result disagrees with, such as a file
-  count or a test count. A wrong number in a plan hides a wrong assumption.
-- Tasks in the task list or the tracker that the summary dropped stay open until someone
-  closes them on purpose. Walk the list, not the summary's version of it.
-- Name any work done that the plan did not ask for.
-
-## Raise what does not fit
-
-Say inconsistencies and open points out loud, at the top of the report, without waiting to
-be asked:
-
-- the record contradicts itself, or the user's new words contradict an earlier decision
-- a go-ahead is being stretched past what it covered
-- an instruction has two readings, and the choice changes the outcome
-- a plan step turned out wrong, or was quietly skipped
-
-Give each the options and a recommendation, then carry on with what it does not block.
+At every checkpoint reconcile plan, evidence, contradictions and unresolved work using [recovery details](references/recovery.md).
 
 ## Before a compaction or a long pause
 
