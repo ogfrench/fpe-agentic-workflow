@@ -36,6 +36,7 @@ Keep the boxes updated during implementation, not only before review.
 ## Handover
 
 - **Next action and owner:**
+- **Writer stopped / transfer accepted (when handing over):**
 - **Open risks, decisions and follow-ups:**
 - **Last reconciled with head, CI and review threads:**
 

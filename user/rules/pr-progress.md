@@ -7,6 +7,8 @@ is the authoritative live checklist and handover. Before a PR exists, use a dura
 issue or plan; migrate its current state into the PR rather than maintaining two
 conflicting lists.
 
+For resume, checkpoint, handover or status requests, use `session-continuity`. On a fresh session continuing known work, discover the owning PR, issue or plan and verify the current revision and writer before acting. Ambiguous task selection or uncertain ownership stays read-only.
+
 At each meaningful checkpoint, reconcile the checklist with current source,
 tests, PR head and review comments. Update checked items only on evidence; leave
 failed, blocked and unrun work unchecked. Reopen checks when later changes make

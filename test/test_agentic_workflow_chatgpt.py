@@ -47,6 +47,17 @@ class FullChatGPTWorkflowTest(unittest.TestCase):
             content = files[f"skills/{name}/SKILL.md"].decode("utf-8")
             self.assertNotIn("## ChatGPT host capability contract", content)
 
+    def test_session_recovery_contract_is_packaged(self) -> None:
+        files = build_files()
+        skill = files["skills/session-continuity/SKILL.md"].decode()
+        ref = "skills/session-continuity/references/recovery.md"
+        self.assertIn("references/recovery.md", skill)
+        self.assertEqual(files[ref],
+                         (ROOT / "plugins/agent-workflow/skills/session-continuity/references/recovery.md").read_bytes())
+        for intent in ("Resume", "Checkpoint", "Handover", "Status"):
+            self.assertIn("| " + intent + " |", skill)
+        self.assertIn("## ChatGPT host capability contract", skill)
+
     def test_writing_skills_and_license_are_packaged(self) -> None:
         files = build_files()
         for name in ("frogify", "deslopify", "humanizer"):
