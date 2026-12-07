@@ -21,13 +21,18 @@
       "source": [
         "plugins/agent-workflow/skills/delivery-loop",
         "plugins/agent-workflow/skills/session-continuity",
+        "project/maintainer-contract.md",
+        "user/rules/pr-progress.md",
         "REVIEW.md",
         ".github/pull_request_template.md"
       ],
       "tests": [
         "test/evals.test.mjs",
         "test/pr-progress-install.test.mjs",
-        "test/native-shipping.test.mjs"
+        "test/native-shipping.test.mjs",
+        "test/session-continuity-contract.test.mjs",
+        "test/apply.test.mjs",
+        "test/test_agentic_workflow_chatgpt.py"
       ]
     },
     {
