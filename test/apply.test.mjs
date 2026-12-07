@@ -72,6 +72,35 @@ test("apply on the real repo: copies skills, merges settings, is idempotent", ()
   assert.deepEqual(snapshot(t), before, "second apply changes nothing");
 });
 
+test("dual standalone entrypoints receive identical recovery guidance and preserve local rules", (t) => {
+  const target = tmp();
+  t.after(() => fs.rmSync(target, { recursive: true, force: true }));
+  const originals = { "AGENTS.md": "# Agent rules\n\nKeep the existing product boundaries.\n",
+    "CLAUDE.md": "# Claude rules\n\nPreserve the host-specific workflow.\n" };
+  for (const [file, text] of Object.entries(originals)) write(path.join(target, file), text);
+  const permissions = { deny: ["Read(./private/**)"] };
+  write(path.join(target, ".claude/settings.json"), { permissions });
+  apply(target);
+  const manifest = read(path.join(target, ".claude/claude-code-setup.json"));
+  assert.deepEqual(manifest.maintainer_entrypoints, ["AGENTS.md", "CLAUDE.md"]);
+  const contract = fs.readFileSync(path.join(ROOT, "project/maintainer-contract.md"), "utf8").trimEnd();
+  for (const [file, text] of Object.entries(originals)) {
+    const installed = fs.readFileSync(path.join(target, file), "utf8");
+    assert.ok(installed.startsWith(text));
+    assert.ok(installed.includes(contract));
+    assert.equal(installed.split("<!-- agentic-workflow:maintainer:start -->").length, 2);
+  }
+  for (const file of ["SKILL.md", "references/recovery.md"]) {
+    assert.equal(fs.readFileSync(path.join(target, ".claude/skills/session-continuity", file), "utf8"),
+      fs.readFileSync(path.join(ROOT, "plugins/agent-workflow/skills/session-continuity", file), "utf8"));
+  }
+  assert.deepEqual(read(path.join(target, ".claude/settings.json")).permissions, permissions);
+  assert.equal(checkSync(target).status, "current");
+  const first = snapshot(target);
+  apply(target);
+  assert.deepEqual(snapshot(target), first);
+});
+
 test("sync preserves unrelated settings and pins its own marketplace", () => {
   const t = tmp();
   write(path.join(t, ".claude/settings.json"), {
