@@ -25,6 +25,7 @@ test("recovery preserves scope, single tracker and read-only boundaries", () => 
     assert.ok(recovery.replace(/\s+/g, " ").includes(phrase), phrase);
   }
   assert.match(recovery, /PR description\s+remains the live execution record/);
+  assert.match(recovery, /stale in read-only status or discovery; reopen them in the\s+owning tracker only when writes are authorized/);
 });
 
 test("recovery evaluation definitions cover fresh, ambiguous, competing writer, status and missing access", () => {

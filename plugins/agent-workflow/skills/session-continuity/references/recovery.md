@@ -34,8 +34,10 @@ checks and relevant diff/source. If local access exists, compare the local branc
 HEAD, dirty files and unpublished commits with the remote. A connector-only host
 cannot inspect a previous local worktree or recover unpublished changes; ask for
 an authorized checkpoint or report that blocker. A check on an older SHA is stale
-unless its applicability has been explicitly demonstrated. Reopen invalidated
-verification items. Distinguish blocked, failed, unrun and verified.
+unless its applicability has been explicitly demonstrated. Report invalidated
+verification items as stale in read-only status or discovery; reopen them in the
+owning tracker only when writes are authorized and writer ownership is confirmed.
+Distinguish blocked, failed, unrun and verified.
 
 Record or report the current writer, authorized scope, head, next action, stop
 condition, and proof still required. A PR body is not an atomic lock. Before
