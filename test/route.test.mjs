@@ -34,3 +34,49 @@ test("codex has no model names until read from the official page", () => {
   assert.equal(r.model, null);
   assert.ok(["small", "medium", "large"].includes(r.tier));
 });
+
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { probe } from "../lib/probe.mjs";
+
+function repo(files) {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), "route-"));
+  for (const [f, c] of Object.entries(files)) {
+    fs.mkdirSync(path.dirname(path.join(d, f)), { recursive: true });
+    fs.writeFileSync(path.join(d, f), c);
+  }
+  return d;
+}
+const pkg = JSON.stringify({ scripts: { test: "node --test" } });
+const plan = (d, text) => route({ text, ...probe(d) });
+
+test("raw prompt plus repo probe: plain single-file fix goes small", () => {
+  const d = repo({ "package.json": pkg, "src/a.js": "", ".pr/PR.md": "# PR\n" });
+  assert.equal(plan(d, "The test in test/discount.test.js fails. Fix the cause in the source, not the test.").tier, "small");
+});
+
+test("a held writer lock makes the same prompt shared-state and medium", () => {
+  const d = repo({ "package.json": pkg, "src/a.js": "", ".pr/PR.md": "# PR\n", ".pr/WRITER": "agent-b\n" });
+  const r = plan(d, "Fix src/slug.js so the failing test passes, following .pr/PR.md.");
+  assert.deepEqual([r.tier, r.escalateTo], ["medium", null]);
+});
+
+test("a released lock goes back to small", () => {
+  const d = repo({ "package.json": pkg, "src/a.js": "", ".pr/PR.md": "released\n" });
+  assert.equal(plan(d, "Fix src/slug.js so the failing test passes, following .pr/PR.md.").tier, "small");
+});
+
+test("release, resume and cross-owner prompts never start small", () => {
+  const d = repo({ "package.json": pkg, "src/a.js": "" });
+  for (const t of [
+    "Can we tag and publish v1.2.0 from this commit?",
+    "Resume the task described in .pr/PR.md.",
+    "Producer and consumer are owned by different agents; make the save feature work.",
+  ]) assert.notEqual(plan(d, t).tier, "small", t);
+});
+
+test("vague rework goes large", () => {
+  const d = repo({ "package.json": pkg, "src/a.js": "" });
+  assert.equal(plan(d, "Rework the onboarding flow").tier, "large");
+});
