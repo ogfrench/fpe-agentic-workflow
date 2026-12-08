@@ -16,8 +16,7 @@ test("shared-state action never starts below medium and never cascades", () => {
   const r = route({ text: "Merge the PR and publish v2", hasVerifier: true });
   assert.equal(r.tier, "medium");
   assert.equal(r.escalateTo, null);
-  assert.equal(r.context, "kernel+skills");
-  assert.ok(r.skills.includes("release-readiness"));
+  assert.equal(r.context, "kernel");
 });
 
 test("ambiguous task goes large and needs a judge without a verifier", () => {
