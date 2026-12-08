@@ -597,8 +597,10 @@ test("managed contracts require recorded provenance before replacing existing te
 test("maintainer capability rule remains canonical across agent entrypoints", () => {
   const contract = fs.readFileSync(path.join(ROOT, "project/maintainer-contract.md"), "utf8").trimEnd();
   const block = "<!-- agentic-workflow:maintainer:start -->\n" + contract + "\n<!-- agentic-workflow:maintainer:end -->";
-  assert.match(contract, /Before every task, check the available skills, plugins, MCP tools, and project utilities/);
+  assert.match(contract, /check available skills, plugins, MCP tools and project utilities when they materially help/);
+  assert.match(contract, /Honor explicit user and project requirements/);
   assert.match(contract, /Use the best-fitting existing capability/);
+  assert.doesNotMatch(contract, /Before every task, check/);
   for (const rel of ["AGENTS.md", "CLAUDE.md"]) {
     const content = fs.readFileSync(path.join(ROOT, rel), "utf8");
     assert.ok(content.includes(block), rel + " must match the canonical managed block");

@@ -105,7 +105,8 @@ execution. A screening result is not a statistically conclusive comparison.
 Report paired task-level results and uncertainty, not just averages.
 
 Measure the shared maintainer contract and user rule before/after, using source
-characters for a reproducible static proxy, and the actual assembled host context
+characters for a reproducible static proxy (pinned baseline: 4314 characters;
+40% reduction budget: 2588 characters), and the actual assembled host context
 separately. Target at least 40% less shared mandatory text and a 20% reduction
 in successful-task token use or elapsed time, without material task-quality
 regressions. A critical authorization, privacy, security or false-evidence
