@@ -1,14 +1,14 @@
 <!-- managed: fpe-agentic-workflow/pr-progress -->
 # Repository progress
 
-Match planning to the task. For substantive or multi-step work, record intended
-outcomes and proof in the owning PR, or an issue/plan until it exists. For a
-routine change, direct implementation and verification may suffice; honor
-project requirements and update an existing PR when affected.
+For substantive or multi-step work, record outcomes and proof in the owning PR
+or an issue/plan until it exists. Routine changes need only implementation and
+verification unless project requirements say otherwise; update affected PRs.
 
-Use `session-continuity` for resume, checkpoint, handover and status; verify the
-owning task, live revision and writer before acting. Reconcile evidence at
-meaningful checkpoints; reopen stale checks. Keep blocked or unrun work open.
+Use `session-continuity` for resume, checkpoint, handover, status and fresh
+sessions continuing known work. Verify task, revision and writer; status or
+uncertain ownership stays read-only. Reopen stale checks and keep blocked or
+unrun work open.
 Distinguish local tests, CI, host acceptance, merge, deployment and release.
 
 Inspect code and tests, follow existing architecture, fix root causes, keep
