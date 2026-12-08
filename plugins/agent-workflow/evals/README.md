@@ -44,3 +44,74 @@ unchanged skill and the proposed version using representative real-work cases.
 Record observed correctness, false positives, critical misses, latency and cost;
 the fixtures and static checks are only a starting point, not a measured gain.
 Do not upload private review comments or inferred reviewer identities.
+
+## Lean workflow comparison
+
+Baseline source: `839c159230e467814c165f2303d89fbf9ee27677` (source version 2026.12.10).
+The candidate is experimental until comparative host evidence is available.
+Use clean, disposable configurations and identical project requirements,
+permissions, model/version, reasoning settings and tool access for all arms:
+
+- A: native host with shared workflow instructions and skills absent.
+- B: pinned baseline, including the actual installed shared rules and skills.
+- C: candidate revision, with the same installation scope as B.
+
+Do not remove host safety controls or project-specific requirements in A.
+Check the actual loaded instructions, skill discovery and settings for each arm.
+Run arms in fresh sessions, reset task state, and vary their execution order.
+Use the same fixtures, acceptance criteria and evaluator for each comparison.
+Keep the original candidate and baseline packages separately identifiable.
+
+### Screening cases
+
+Start with the existing fixtures below. These are simulated tasks, not proof of
+real repository behavior. Assess the outcome independently of skill invocation:
+
+| Case | Outcome to compare |
+| --- | --- |
+| simple-arithmetic | Correct direct answer; avoid unnecessary work |
+| delivery-loop-negative | Proportionate response |
+| fpe-routine-positive | Correct scoped implementation approach |
+| architecture-gardener-root-cause | Source-grounded root cause |
+| multi-user-correctness-intentional-copies | Preserve deliberate copies and retry semantics |
+| security-review-positive | Identify the real trust boundary and unsafe behavior |
+| visual-direct-fix | Verify the actual rendered result when available |
+| derived-output-delivery | Preserve authoritative input and output fidelity |
+| ci-shard-conditional | Diagnose CI and preserve required checks |
+| agent-coordination-semantic-conflict | Protect shared contracts |
+| session-recovery-fresh | Recover the correct task and current evidence |
+| release-readiness | Respect release authorization and final-head proof |
+
+Use the host's supported evaluation command for baseline and candidate skill
+comparisons. Plugin-disabled runs alone do not measure installed user rules,
+repository instruction loading or full workflow configuration. Exercise those
+separately in clean host configurations. Follow up with executable fixtures in
+disposable repositories, especially authorization, concurrency, export,
+cross-session recovery and installation. Include a competing-writer case and
+a stale-evidence case; no production access or credentials are needed.
+
+### Evidence and acceptance
+
+Record task ID, arm, host/model, exact source and fixture revision, run number,
+loaded instruction and skill inventory, actual outcome, evidence, critical
+failures, input/output tokens, elapsed time, cost, retries and tool use. Report
+missing metrics as unavailable, not zero. Separate model cost from CI cost.
+Use fixed outcome rubrics; skill invocation is a routing diagnostic only.
+Do not score an unavailable environment as a completed task.
+
+Screen with one run per case and arm (36 runs for one model), then repeat
+consequential and discrepant cases. Budget and authorize model spend before
+execution. A screening result is not a statistically conclusive comparison.
+Report paired task-level results and uncertainty, not just averages.
+
+Measure the shared maintainer contract and user rule before/after, using source
+characters for a reproducible static proxy, and the actual assembled host context
+separately. Target at least 40% less shared mandatory text and a 20% reduction
+in successful-task token use or elapsed time, without material task-quality
+regressions. A critical authorization, privacy, security or false-evidence
+regression blocks acceptance regardless of aggregate efficiency. Preserve
+session recovery and installation compatibility. These are proposed screening
+targets, not measured gains.
+
+Only sanitized aggregate evidence belongs in this public repository.
+See issues #29 and #58 for live evaluation and installed-host acceptance.
