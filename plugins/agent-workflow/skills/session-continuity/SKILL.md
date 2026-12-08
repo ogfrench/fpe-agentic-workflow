@@ -21,10 +21,11 @@ repository work through [recovery and host adapters](references/recovery.md).
 | Handover | Checkpoint, record the writer and stop condition, then stop writing before transfer |
 | Status | Read-only discovery and reconciliation; never modify a tracker or code |
 
-**Verify writer ownership before any write.** If the live record names another
-active writer or the handoff is unconfirmed, stay read-only. A request to resume
-or permission to use an edit tool does not transfer ownership. Confirm that the
-other writer stopped and ownership transferred before editing files or the tracker.
+**Verify writer ownership before any write.** Commit authorship, a request to
+resume and tool permission do not establish ownership. If another writer is
+active or handoff is unconfirmed, report stale proof and blockers in the reply
+only. Wait for verified transfer before editing files, reopening checklist items
+or posting tracker comments.
 
 A fresh conversation has no reliable prior session state. The repository, PR,
 issue or plan supplies it. Do not require a pasted transcript; do not load unrelated
@@ -91,9 +92,9 @@ Preserve dated decisions, explicit authorization scope and standalone check-ins.
    discover the task using the recovery protocol. Something called pending may already be done.
 2. Check live state before acting: local Git state where accessible, remote branch and
    PR head, checks, reviews and tracker. The summary is a claim, like an agent's report.
-3. Continue the next authorized step only after ownership is established. Where the
-   summary and the world disagree, the world wins; say so in one line. If blocked or
-   ambiguous, report the exact missing evidence rather than guessing.
+3. Keep discovery read-only while ownership is unresolved. Report stale proof
+   and missing evidence in the reply. Once ownership is verified, reconcile the
+   tracker with live evidence and continue the next authorized step.
 
 At every checkpoint reconcile plan, evidence, contradictions and unresolved work using [recovery details](references/recovery.md).
 
