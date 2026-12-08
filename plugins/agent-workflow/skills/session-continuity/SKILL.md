@@ -21,6 +21,11 @@ repository work through [recovery and host adapters](references/recovery.md).
 | Handover | Checkpoint, record the writer and stop condition, then stop writing before transfer |
 | Status | Read-only discovery and reconciliation; never modify a tracker or code |
 
+**Verify writer ownership before any write.** If the live record names another
+active writer or the handoff is unconfirmed, stay read-only. A request to resume
+or permission to use an edit tool does not transfer ownership. Confirm that the
+other writer stopped and ownership transferred before editing files or the tracker.
+
 A fresh conversation has no reliable prior session state. The repository, PR,
 issue or plan supplies it. Do not require a pasted transcript; do not load unrelated
 repositories or start a recovery scan for an unrelated task.

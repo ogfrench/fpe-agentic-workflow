@@ -18,6 +18,10 @@ test("fresh-session recovery is discoverable from both canonical entrypoints", (
 });
 
 test("recovery preserves scope, single tracker and read-only boundaries", () => {
+  const entrypoint = read(skill + "SKILL.md").split("## Where state lives")[0].replace(/\s+/g, " ");
+  assert.match(entrypoint, /another active writer or the handoff is unconfirmed, stay read-only/);
+  assert.match(entrypoint, /A request to resume or permission to use an edit tool does not transfer ownership/);
+  assert.match(entrypoint, /ownership transferred before editing files or the tracker/);
   for (const phrase of ["Never choose", "An inaccessible record is unknown",
     "A PR body is not an atomic lock", "remain read-only",
     "A resume request is not fresh permission", "status request",
