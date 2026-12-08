@@ -1,5 +1,5 @@
-import { route } from "../lib/route.mjs";
-import { probe } from "../lib/probe.mjs";
+import { route } from "./route.mjs";
+import { probe } from "./probe.mjs";
 
 let input = "";
 process.stdin.setEncoding("utf8");

@@ -3,7 +3,7 @@
     "UserPromptSubmit": [
       {
         "hooks": [
-          { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/scripts/route-hook.mjs\"" }
+          { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/plugins/agent-workflow/route/hook.mjs\"" }
         ]
       }
     ]

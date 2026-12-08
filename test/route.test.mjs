@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { route } from "../lib/route.mjs";
+import { route } from "../plugins/agent-workflow/route/route.mjs";
 
 test("read-only question: smallest tier, no kernel", () => {
   const r = route({ text: "Where is the retry logic defined?" });
@@ -38,7 +38,7 @@ test("codex has no model names until read from the official page", () => {
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { probe } from "../lib/probe.mjs";
+import { probe } from "../plugins/agent-workflow/route/probe.mjs";
 
 function repo(files) {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), "route-"));
@@ -89,15 +89,31 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 test("repo settings wire the route hook to an existing script", () => {
   const cfg = JSON.parse(fs.readFileSync(path.join(root, ".claude/settings.json"), "utf8"));
   const cmd = cfg.hooks.UserPromptSubmit[0].hooks[0].command;
-  assert.match(cmd, /scripts\/route-hook\.mjs/);
-  assert.ok(fs.existsSync(path.join(root, "scripts/route-hook.mjs")));
+  assert.match(cmd, /plugins\/agent-workflow\/route\/hook\.mjs/);
+  assert.ok(fs.existsSync(path.join(root, "plugins/agent-workflow/route/hook.mjs")));
 });
 
 test("route hook emits additionalContext for a task and stays silent for a slash command", () => {
   const run = (prompt) =>
-    spawnSync("node", [path.join(root, "scripts/route-hook.mjs")], { input: JSON.stringify({ prompt, cwd: root }), encoding: "utf8" });
+    spawnSync("node", [path.join(root, "plugins/agent-workflow/route/hook.mjs")], { input: JSON.stringify({ prompt, cwd: root }), encoding: "utf8" });
   const out = JSON.parse(run("Rework the onboarding flow end to end").stdout);
   assert.match(out.hookSpecificOutput.additionalContext, /tier=large/);
   assert.equal(run("/loop 5m").stdout, "");
   assert.equal(run("not json").status, 0);
+});
+
+test("sync installs the route hook into a target and its settings point at the installed copy", async () => {
+  const { apply } = await import("../lib/apply.mjs");
+  const target = fs.mkdtempSync(path.join(os.tmpdir(), "route-target-"));
+  spawnSync("git", ["init", "-q"], { cwd: target });
+  apply(target, root);
+  const cfg = JSON.parse(fs.readFileSync(path.join(target, ".claude/settings.json"), "utf8"));
+  const cmd = cfg.hooks.UserPromptSubmit[0].hooks[0].command;
+  assert.match(cmd, /\.claude\/route\/hook\.mjs/);
+  for (const f of ["hook.mjs", "route.mjs", "probe.mjs"]) assert.ok(fs.existsSync(path.join(target, ".claude/route", f)), f);
+  const out = spawnSync("node", [path.join(target, ".claude/route/hook.mjs")], {
+    input: JSON.stringify({ prompt: "Rework the onboarding flow end to end", cwd: target }),
+    encoding: "utf8",
+  });
+  assert.match(JSON.parse(out.stdout).hookSpecificOutput.additionalContext, /tier=large/);
 });

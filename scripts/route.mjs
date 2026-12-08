@@ -1,5 +1,5 @@
-import { route } from "../lib/route.mjs";
-import { probe } from "../lib/probe.mjs";
+import { route } from "../plugins/agent-workflow/route/route.mjs";
+import { probe } from "../plugins/agent-workflow/route/probe.mjs";
 
 const [prompt, host = "claude"] = process.argv.slice(2);
 if (!prompt) {
