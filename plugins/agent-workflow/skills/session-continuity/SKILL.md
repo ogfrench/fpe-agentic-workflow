@@ -78,7 +78,7 @@ durable PR progress, review checkpoints and precise handovers.
 
 ## Decisions and check-ins
 
-Preserve dated decisions, explicit authorization scope and standalone check-ins. See [recovery details](references/recovery.md).
+Preserve dated decisions, explicit authorization scope and standalone check-ins. Reconcile native completion events only where supported. See [recovery details](references/recovery.md).
 
 ## After a compaction or fresh session
 

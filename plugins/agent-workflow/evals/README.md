@@ -116,3 +116,12 @@ targets, not measured gains.
 
 Only sanitized aggregate evidence belongs in this public repository.
 See issues #29 and #58 for live evaluation and installed-host acceptance.
+
+### Coordination extension
+
+Keep the pinned screening set unchanged. Separately compare the same three
+coordination fixtures and rubrics across arms: stale completion event, conflicting
+worker report, and unavailable consumer acceptance. These exercise single-writer
+recovery, evidence verification and release boundaries; they are simulated
+behavioral prompts, not evidence that native event subscriptions or installed
+hosts work. Record actual runs and costs separately.
