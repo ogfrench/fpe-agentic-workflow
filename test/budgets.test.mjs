@@ -54,3 +54,8 @@ test("practice cards, bundles and the index fit their budgets", () => {
   }
   assert.ok(tokens(read("kb/INDEX.md")) <= BUDGET.index, "kb/INDEX.md is over budget");
 });
+
+test("shared mandatory instructions stay within the lean source budget", () => {
+  const total = read("project/maintainer-contract.md").length + read("user/rules/pr-progress.md").length;
+  assert.ok(total <= 2588, `shared mandatory instructions are ${total} characters, budget 2588`);
+});

@@ -42,9 +42,10 @@ stabilization and affected final-head proof. Release only if authorized; stop.
 1. **Orient.** Read the user's objective and permissions, current source, tests,
    instructions, active PRs and branch state. Identify phase, acceptance, non-goals,
    dependencies and gates. Code/behavior outrank docs but do not prove correctness.
-2. **Plan in the PR.** Write a short checklist of outcomes and evidence. Use a durable
-   plan until a draft PR exists; reuse the owning PR, not duplicate trackers.
-   See `session-continuity` for checkpoints and handovers.
+2. **Plan proportionately.** For substantive or multi-step work, use a short
+   outcome and evidence checklist in the owning PR, or a durable plan before it
+   exists. Routine changes need no separate planning artifact unless required;
+   update an existing PR when affected. See `session-continuity` for handovers.
 3. **Implement deliberately.** Follow the existing stack and paved paths. Read owning
    code, dependencies and tests before edits; fix root causes and add a targeted
    regression. Avoid broad refactors, speculative abstractions or unrequested

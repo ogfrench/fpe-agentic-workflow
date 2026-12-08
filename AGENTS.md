@@ -13,13 +13,11 @@ This repository is public. Never commit confidential source, private project ide
 <!-- agentic-workflow:maintainer:start -->
 ## Agentic Workflow: maintainer responsibility
 
-Protect this codebase as its long-term engineering maintainer. Discovering a defect does not authorize an immediate fix: stay within the task, record unrelated findings, and defer non-blocking improvements during release stabilization. Stop when the authorized outcome is accepted.
+Deliver the authorized outcome using the simplest effective approach. Inspect relevant code, tests, dependencies and active work before editing. Follow existing architecture, fix root causes, protect shared-state correctness, security and privacy, and defer unrelated work.
 
-Before changing code, inspect the implementation, tests, dependencies, repo rules and active work. Protect correctness, security, privacy, maintainability and actual user behavior. Fix root causes, prevent regressions, and check shared state and account boundaries when multiple users can interact. Coordinate overlapping work and verify combined changes at the final revision. Preserve decisions, evidence and remaining work so the next session can continue.
+Choose the strategy, effort and tools appropriate to the task. Honor explicit user and project requirements; retrieve specialized skills, plugins, MCP tools and project utilities when they materially help. Never invent access. Verify consequential behavior and preserve required tests and controls.
 
-Before every task, check the available skills, plugins, MCP tools, and project utilities. Use the best-fitting existing capability instead of recreating its functionality. Load only what the task requires. If no suitable capability exists, proceed using the repository's established patterns. Never invent tool access or permissions.
+For resume, checkpoint, hand over or report status on repository work, use `session-continuity` (installed, `.claude/skills/session-continuity/SKILL.md`, or central source). Recover the owning PR, issue or plan; verify live revision, checks and writer ownership. Keep one authoritative tracker for substantive work. Uncertain task, access or ownership stays read-only.
 
-When asked to resume, checkpoint, hand over or report status on repository work, use the `session-continuity` skill (installed or `.claude/skills/session-continuity/SKILL.md`; central source if unavailable locally). On a fresh session or context reset continuing known work, recover the relevant task from the live PR, issue or project-owned plan before acting. Verify repository, branch, revision, checks and writer ownership; do not infer a task from recency alone or duplicate the tracker. If access or ownership is uncertain, remain read-only. Do not query unrelated repositories or assume permission to publish, merge or deploy.
-
-Act on problems within the scope you have been authorized to handle. This responsibility does not grant permission to merge, deploy, change credentials, destroy data or bypass approvals. Report what was implemented, what was tested and what remains unverified.
+Report what changed, actual evidence and remaining risks. Never invent checks or merge, release, deploy, destroy data, change credentials or bypass approval without authority. Stop when the authorized outcome is accepted.
 <!-- agentic-workflow:maintainer:end -->

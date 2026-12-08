@@ -46,9 +46,10 @@ as steps finish, fail, or change; do not defer updates until the end of a sessio
 
 ## PR-first execution checklist
 
-1. Before changing a repository, list the outcomes and proof as checkboxes.
-   Use a durable issue or plan until a PR opens; then keep the PR description
-   authoritative. Replace template placeholders with specific tasks.
+1. For substantive or multi-step repository work, list outcomes and proof as
+   checkboxes. Use a durable issue or plan until a PR opens; then keep the PR
+   description authoritative. Routine changes need no separate planning artifact
+   unless required; update an existing PR when affected.
 2. Check an item only when evidence proves its acceptance criterion. Record
    the command, result, runtime and revision. Failed, blocked or unrun checks
    remain open; a commit, CI status or exported file alone may not prove

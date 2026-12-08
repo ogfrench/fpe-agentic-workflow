@@ -16,7 +16,7 @@
     },
     {
       "id": "delivery-handover",
-      "summary": "Implement approved work with capability-aware native shipping, bounded remediation and durable PR evidence",
+      "summary": "Implement approved work with proportionate planning, capability-aware native shipping, bounded remediation and durable PR evidence",
       "map": "docs/product-passport/README.md",
       "source": [
         "plugins/agent-workflow/skills/delivery-loop",
@@ -32,7 +32,8 @@
         "test/native-shipping.test.mjs",
         "test/session-continuity-contract.test.mjs",
         "test/apply.test.mjs",
-        "test/test_agentic_workflow_chatgpt.py"
+        "test/test_agentic_workflow_chatgpt.py",
+        "test/budgets.test.mjs"
       ]
     },
     {
