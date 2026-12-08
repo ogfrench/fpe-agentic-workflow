@@ -70,7 +70,8 @@
       "source": [
         "sync-to-repos.sh",
         "lib/apply.mjs",
-        "scripts/check-sync.mjs"
+        "scripts/check-sync.mjs",
+        ".github/workflows/check.yml"
       ],
       "tests": [
         "test/apply.test.mjs",
