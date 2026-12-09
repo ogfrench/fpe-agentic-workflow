@@ -32,7 +32,7 @@ def cfg(task,arm,d=None):
     p=json.loads(subprocess.run(['node','/home/user/fpe-agentic-workflow/scripts/route.mjs',H.TASKS[task]().prompt],cwd=d,capture_output=True,text=True).stdout); c=p['context']
     return dict(wf=c!='none',sk=c=='kernel+skills',strip=c=='kernel',model=MODELS[p['model']])
 def run(task,arm,rnd):
-    T=H.TASKS[task](); d=tempfile.mkdtemp(dir=SP,prefix='rt.'); m=T.setup(d)
+    T=H.TASKS[task](); d=tempfile.mkdtemp(prefix='rt.'); m=T.setup(d)
     C=cfg(task,arm,d)
     tools='Bash,Read,Edit,Write,Grep,Glob'+(',Skill' if C['sk'] else '')
     if C['wf']:

@@ -27,7 +27,7 @@ test("reports the added line number", () => {
 });
 
 test("ignores test files, which hold the fixtures", () => {
-  for (const f of ["test/a.test.mjs", "src/a.spec.ts", "tests/helper.js", "pkg/test_a.py"]) {
+  for (const f of ["test/a.test.mjs", "src/a.spec.ts", "tests/helper.js", "pkg/test_a.py", "scripts/eval-harness/heldout.py"]) {
     assert.equal(secretLoggingViolations(diff("console.log(req.headers);", f)).length, 0, f);
   }
 });
