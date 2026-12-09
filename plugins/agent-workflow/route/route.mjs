@@ -2,7 +2,7 @@ export const TIERS = ["small", "medium", "large"];
 
 export const HOSTS = {
   claude: { small: "haiku", medium: "sonnet", large: "opus" },
-  codex: null,
+  codex: { small: "gpt-6-luna", medium: "gpt-6.2-sol", large: "gpt-6.2-astra" },
 };
 
 const SHARED_STATE = /\b(push|merge|release|publish|deploy|tag|force|delete|drop|migrate|rotate|resume|handover|checkpoint|owned by|another (agent|writer)|different agents?)\b/i;

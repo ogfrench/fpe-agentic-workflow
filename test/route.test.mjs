@@ -29,10 +29,11 @@ test("a read-only question that mentions release stays kernel-governed", () => {
   assert.notEqual(r.context, "none");
 });
 
-test("codex has no model names until read from the official page", () => {
-  const r = route({ text: "Fix the typo", hasVerifier: true }, "codex");
-  assert.equal(r.model, null);
-  assert.ok(["small", "medium", "large"].includes(r.tier));
+test("codex maps tiers to the model ids listed on the official page", () => {
+  const small = route({ text: "Fix the typo", hasVerifier: true }, "codex");
+  assert.equal(small.model, "gpt-6-luna");
+  assert.equal(route({ text: "Merge the PR and publish v2", hasVerifier: true }, "codex").model, "gpt-6.2-sol");
+  assert.equal(route({ text: "Rework onboarding", ambiguous: true }, "codex").model, "gpt-6.2-astra");
 });
 
 import fs from "node:fs";
