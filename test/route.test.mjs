@@ -169,3 +169,27 @@ test("lookup followed by an edit gets kernel context", () => {
   }
   assert.equal(route({ text: "Find the timeout and show its value." }, "codex").context, "none");
 });
+
+test("route log defaults to the home folder, honors off, and records no prompt text", async () => {
+  const { logPath, entryFor, appendRoute, readLog, summarize } = await import("../plugins/agent-workflow/route/log.mjs");
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "route-log-"));
+  assert.equal(logPath({}, home), path.join(home, ".claude", "route-log.jsonl"));
+  assert.equal(logPath({ ROUTE_LOG: "off" }, home), null);
+  const plan = route({ text: "Where is the retry logic defined?" });
+  const entry = entryFor(plan, "secret prompt body", "/some/project");
+  assert.ok(!JSON.stringify(entry).includes("secret prompt body"));
+  assert.ok(!JSON.stringify(entry).includes("/some/project"));
+  assert.equal(appendRoute(entry, {}, home), true);
+  assert.equal(appendRoute(entry, { ROUTE_LOG: "off" }, home), false);
+  const entries = readLog(logPath({}, home));
+  assert.equal(entries.length, 1);
+  assert.deepEqual(summarize(entries).tier, { small: 1 });
+});
+
+test("route log reader skips corrupt lines and unwritable paths never break the hook", async () => {
+  const { appendRoute, readLog } = await import("../plugins/agent-workflow/route/log.mjs");
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "route-log-")), "l.jsonl");
+  fs.writeFileSync(file, '{"at":"2026-01-01T00:00:00Z","tier":"small"}\nnot json\n');
+  assert.equal(readLog(file).length, 1);
+  assert.equal(appendRoute({ at: "x" }, { ROUTE_LOG: path.join(file, "nested", "x.jsonl") }, "/"), false);
+});
