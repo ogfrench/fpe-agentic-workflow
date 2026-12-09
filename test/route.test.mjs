@@ -100,6 +100,9 @@ test("route hook emits additionalContext for a task and stays silent for a slash
   const out = JSON.parse(run("Rework the onboarding flow end to end").stdout);
   assert.match(out.hookSpecificOutput.additionalContext, /tier=large/);
   assert.equal(run("/loop 5m").stdout, "");
+  assert.equal(run("   /review this change").stdout, "");
+  const named = JSON.parse(run("Use the session-continuity skill to resume the draft PR").stdout);
+  assert.match(named.hookSpecificOutput.additionalContext, /skill=session-continuity/);
   assert.equal(run("not json").status, 0);
 });
 
@@ -117,6 +120,11 @@ test("sync installs the route hook into a target and its settings point at the i
     encoding: "utf8",
   });
   assert.match(JSON.parse(out.stdout).hookSpecificOutput.additionalContext, /tier=large/);
+  const named = spawnSync("node", [path.join(target, ".claude/route/hook.mjs")], {
+    input: JSON.stringify({ prompt: "Use the session-continuity skill to resume the draft PR", cwd: target }),
+    encoding: "utf8",
+  });
+  assert.match(JSON.parse(named.stdout).hookSpecificOutput.additionalContext, /skill=session-continuity/);
 });
 
 test("unrecognized prompts default to medium, never small", () => {
@@ -126,4 +134,38 @@ test("unrecognized prompts default to medium, never small", () => {
     "Is v1.2 good to go out the door?",
     "Every feature we add seems to touch the same five files. Why does this keep happening?",
   ]) assert.equal(plan(d, text).tier, "medium", text);
+});
+
+test("Codex recommends an explicitly requested installed specialist", () => {
+  for (const text of [
+    "Use the session-continuity skill to resume the draft PR",
+    "$session-continuity Resume the draft PR",
+  ]) {
+    const plan = route({ text }, "codex");
+    assert.equal(plan.skill, "session-continuity");
+    assert.equal(plan.context, "kernel");
+    assert.equal(plan.escalateTo, null);
+  }
+});
+
+test("specialist routing requires an explicit request for a known skill", () => {
+  for (const text of [
+    "Resume the draft PR",
+    "Fix the typo in the session-continuity skill",
+    "Do not use the session-continuity skill",
+    "Explain whether to use the session-continuity skill",
+    "Use the imaginary-review skill",
+    "Fix the failing unit test",
+  ]) assert.equal(route({ text }, "codex").skill, null, text);
+});
+
+test("lookup followed by an edit gets kernel context", () => {
+  for (const text of [
+    "Find the default timeout in the config, then update it to 30 seconds.",
+    "Show me the timeout and change it to 30 seconds.",
+  ]) {
+    const plan = route({ text, hasVerifier: true, filesTouched: 1 }, "codex");
+    assert.equal(plan.context, "kernel", text);
+  }
+  assert.equal(route({ text: "Find the timeout and show its value." }, "codex").context, "none");
 });

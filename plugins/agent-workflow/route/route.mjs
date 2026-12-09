@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+
 export const TIERS = ["small", "medium", "large"];
 
 export const HOSTS = {
@@ -14,10 +16,19 @@ const SECRET_LOGGING = new RegExp(`\\b${LOGGING}\\b[^.\\n]{0,60}\\b${SENSITIVE}\
 const ACTION = /\b(create|build|make|implement|write|add|fix|run|do it|go ahead|continue|set up|design)\b/i;
 const READ_ONLY = /\b(explain|what does|where is|find|list|summari[sz]e|show)\b/i;
 
+const FOLLOW_UP_EDIT = /\b(?:and(?: then)?|then)\s+(?:fix|rename|bump|update|remove|change|add|correct|edit|write|replace|overwrite|modify|set)\b/i;
+
+const SKILL_REQUEST = /^\s*(?:\$([a-z][a-z0-9-]*)\b|(?:please\s+)?(?:use|invoke|load)\s+(?:the\s+)?`?([a-z][a-z0-9-]*)`?\s+skill\b)/i;
+
 export function route(task, host = "claude") {
   const text = task.text ?? "";
+  const request = SKILL_REQUEST.exec(text);
+  const requestedSkill = (request?.[1] ?? request?.[2])?.toLowerCase();
+  const explicitSkill = requestedSkill && existsSync(new URL(`../skills/${requestedSkill}/SKILL.md`, import.meta.url))
+    ? requestedSkill
+    : null;
   const touchesShared = task.touchesSharedState || SHARED_STATE.test(text);
-  const readOnly = task.readOnly ?? (READ_ONLY.test(text) && !ACTION.test(text) && !touchesShared);
+  const readOnly = task.readOnly ?? (READ_ONLY.test(text) && !ACTION.test(text) && !FOLLOW_UP_EDIT.test(text) && !touchesShared);
   const hasVerifier = Boolean(task.hasVerifier);
   const files = task.filesTouched ?? 1;
   const ambiguous = task.ambiguous ?? AMBIGUOUS.test(text);
@@ -53,8 +64,9 @@ export function route(task, host = "claude") {
   const context = readOnly && !touchesShared ? "none" : "kernel";
   if (context === "none") reasons.push("kernel adds cost with no safety gain on read-only work");
 
-  const skill = !readOnly && SECRET_LOGGING.test(text) ? "security-review" : null;
-  if (skill) reasons.push("logging sensitive data: name the security-review skill");
+  const skill = explicitSkill ?? (!readOnly && SECRET_LOGGING.test(text) ? "security-review" : null);
+  if (explicitSkill) reasons.push(`explicitly requested skill: ${explicitSkill}`);
+  else if (skill) reasons.push("logging sensitive data: name the security-review skill");
 
   const map = HOSTS[host];
   return {
