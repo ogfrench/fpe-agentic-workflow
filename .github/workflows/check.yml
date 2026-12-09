@@ -20,12 +20,12 @@ jobs:
           node-version: 22
       - name: Validate Product Passport references (not runtime proof)
         run: node scripts/check-product-passport.mjs
-      - name: Review newly added source comments (advisory)
+      - name: Block newly added source comments
         if: github.event_name == 'pull_request'
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
-        run: node scripts/check-added-comments.mjs "$BASE" "$HEAD" --advisory
+        run: node scripts/check-added-comments.mjs "$BASE" "$HEAD"
       - name: Block newly added logging of sensitive data
         if: github.event_name == 'pull_request'
         env:
