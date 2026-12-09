@@ -83,6 +83,7 @@ test("vague rework goes large", () => {
 });
 
 import { spawnSync } from "node:child_process";
+const noLog = { ...process.env, ROUTE_LOG: "off" };
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -96,7 +97,7 @@ test("repo settings wire the route hook to an existing script", () => {
 
 test("route hook emits additionalContext for a task and stays silent for a slash command", () => {
   const run = (prompt) =>
-    spawnSync("node", [path.join(root, "plugins/agent-workflow/route/hook.mjs")], { input: JSON.stringify({ prompt, cwd: root }), encoding: "utf8" });
+    spawnSync("node", [path.join(root, "plugins/agent-workflow/route/hook.mjs")], { input: JSON.stringify({ prompt, cwd: root }), encoding: "utf8", env: noLog });
   const out = JSON.parse(run("Rework the onboarding flow end to end").stdout);
   assert.match(out.hookSpecificOutput.additionalContext, /tier=large/);
   assert.equal(run("/loop 5m").stdout, "");
@@ -118,11 +119,13 @@ test("sync installs the route hook into a target and its settings point at the i
   const out = spawnSync("node", [path.join(target, ".claude/route/hook.mjs")], {
     input: JSON.stringify({ prompt: "Rework the onboarding flow end to end", cwd: target }),
     encoding: "utf8",
+    env: noLog,
   });
   assert.match(JSON.parse(out.stdout).hookSpecificOutput.additionalContext, /tier=large/);
   const named = spawnSync("node", [path.join(target, ".claude/route/hook.mjs")], {
     input: JSON.stringify({ prompt: "Use the session-continuity skill to resume the draft PR", cwd: target }),
     encoding: "utf8",
+    env: noLog,
   });
   assert.match(JSON.parse(named.stdout).hookSpecificOutput.additionalContext, /skill=session-continuity/);
 });
@@ -192,4 +195,14 @@ test("route log reader skips corrupt lines and unwritable paths never break the 
   fs.writeFileSync(file, '{"at":"2026-01-01T00:00:00Z","tier":"small"}\nnot json\n');
   assert.equal(readLog(file).length, 1);
   assert.equal(appendRoute({ at: "x" }, { ROUTE_LOG: path.join(file, "nested", "x.jsonl") }, "/"), false);
+});
+
+test("hook runs in the tests never write to the real route log", () => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "route-home-"));
+  spawnSync("node", [path.join(root, "plugins/agent-workflow/route/hook.mjs")], {
+    input: JSON.stringify({ prompt: "Rework the onboarding flow end to end", cwd: root }),
+    encoding: "utf8",
+    env: { ...process.env, HOME: home, ROUTE_LOG: "off" },
+  });
+  assert.ok(!fs.existsSync(path.join(home, ".claude", "route-log.jsonl")));
 });
