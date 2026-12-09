@@ -37,3 +37,24 @@ test("the Stop hook is silent for a comment-free change and outside a repo", () 
   assert.equal(r.status, 0);
   assert.equal(r.stderr, "");
 });
+
+test("an issue-cited workaround comment is allowed and an uncited one is reported", () => {
+  const dir = repo();
+  fs.writeFileSync(path.join(dir, "a.js"), "// workaround: #123\nexport const a = 2;\n");
+  assert.equal(spawnSync("node", [hook], { cwd: dir, encoding: "utf8" }).stderr, "");
+  fs.writeFileSync(path.join(dir, "a.js"), "// workaround for a bug\nexport const a = 2;\n");
+  assert.match(spawnSync("node", [hook], { cwd: dir, encoding: "utf8" }).stderr, /Added source comments/);
+});
+
+test("a new dependency without an ADR is reported and one with an ADR is not", () => {
+  const dir = repo();
+  const git = (...a) => execFileSync("git", a, { cwd: dir, stdio: "pipe" });
+  fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ dependencies: {} }));
+  git("add", ".");
+  git("commit", "-q", "-m", "pkg");
+  fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ dependencies: { left: "1.0.0" } }));
+  assert.match(spawnSync("node", [hook], { cwd: dir, encoding: "utf8" }).stderr, /New dependencies without an ADR.*left/);
+  fs.mkdirSync(path.join(dir, "docs/adr"), { recursive: true });
+  fs.writeFileSync(path.join(dir, "docs/adr/0001-left.md"), "# Use left\n");
+  assert.equal(spawnSync("node", [hook], { cwd: dir, encoding: "utf8" }).stderr, "");
+});

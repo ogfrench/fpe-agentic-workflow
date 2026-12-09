@@ -3,6 +3,8 @@ import { execFileSync } from 'node:child_process';
 const source = /\.(?:js|mjs|cjs|jsx|ts|tsx|css|py)$/;
 const exception = /^(?:\/\/\s*(?:@ts-|eslint-|prettier-ignore|biome-ignore|# sourceMappingURL|SPDX-|Copyright\b)|\/\*\s*(?:!|@license|SPDX-|Copyright\b)|\*\s*(?:SPDX-|Copyright\b)|#(?:!|\s*(?:type:|noqa|pragma:|coding[:=]|SPDX-|Copyright\b)))/;
 
+const tracked = /^(?:\/\/|\/\*|#)\s*(?:workaround|hack|todo|fixme)\b.*(?:#\d+|https?:\/\/\S+\/(?:issues|pull)\/\d+)/i;
+
 export function addedCommentViolations(diff) {
   const findings = [];
   let file = '';
@@ -20,7 +22,7 @@ export function addedCommentViolations(diff) {
     } else if (inHunk && line.startsWith('+') && !line.startsWith('+++')) {
       const added = line.slice(1).trimStart();
       const comment = /^(?:\/\/|\/\*|\*\s)/.test(added) || (file.endsWith('.py') && /^#/.test(added));
-      if (source.test(file) && comment && !exception.test(added)) findings.push(`${file}:${lineNumber}`);
+      if (source.test(file) && comment && !exception.test(added) && !tracked.test(added)) findings.push(`${file}:${lineNumber}`);
       lineNumber += 1;
     } else if (inHunk && line.startsWith(' ')) {
       lineNumber += 1;
@@ -44,4 +46,17 @@ export function runCli(argv) {
   }
   const diff = execFileSync('git', ['diff', '--no-ext-diff', '--unified=0', base, head, '--'], { encoding: 'utf8', maxBuffer: 16 << 20 });
   return reportCommentFindings(addedCommentViolations(diff), mode === '--advisory');
+}
+
+const groups = ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies'];
+const adrPath = /(?:^|\/)(?:docs\/)?(?:adr|adrs|decisions)\/[^/]+\.md$/i;
+
+export function newDependencies(before, after) {
+  const names = (json) => new Set(groups.flatMap((g) => Object.keys(json?.[g] ?? {})));
+  const had = names(before);
+  return [...names(after)].filter((n) => !had.has(n));
+}
+
+export function hasAdr(paths) {
+  return paths.some((p) => adrPath.test(p));
 }
