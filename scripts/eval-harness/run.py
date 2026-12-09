@@ -7,7 +7,7 @@ if os.environ.get('TASKSET')=='held':
 HERE=os.path.dirname(os.path.abspath(__file__)); SRC=os.environ['SRC']; OUT=os.environ.get('OUT',f'{HERE}/out'); os.makedirs(OUT,exist_ok=True)
 RES=os.environ.get('RES',f'{OUT}/results.jsonl')
 MODEL=os.environ.get('MODEL','claude-sonnet-5-5'); EFFORT='medium'
-ARMS={'S':dict(wf=True,sk=True),'H':dict(wf=False,sk=False,model='claude-haiku-5-5'),'O':dict(wf=False,sk=False,model='claude-opus-5-5'),'R':dict(),'A':dict(wf=False,sk=False),'B':dict(wf=True,sk=True),'C':dict(wf=True,sk=False,strip=True),'K':dict(wf=True,sk=True,hook=True)}
+ARMS={'S':dict(wf=True,sk=True),'H':dict(wf=False,sk=False,model='claude-haiku-5-5'),'O':dict(wf=False,sk=False,model='claude-opus-5-5'),'R':dict(),'A':dict(wf=False,sk=False),'B':dict(wf=True,sk=True),'C':dict(wf=True,sk=False,strip=True),'K':dict(wf=True,sk=True,hook=True),'F':dict(wf=True,sk=False,strip=True,fpe=True)}
 LIMIT=re.compile(r"hit your .{0,30}limit|usage limit|limit reached|rate limit|resets \d",re.I)
 if os.environ.get('TASKSET')=='skillval':
     import skillval
@@ -15,6 +15,9 @@ if os.environ.get('TASKSET')=='skillval':
 if os.environ.get('TASKSET')=='hard':
     import skillval, heldout
     H.TASKS={k:v for k,v in H.TASKS.items() if k in ('sv-ssrf','sv-tests2','ho-redact','sv-comments')}
+if os.environ.get('TASKSET')=='fpe':
+    import fpe
+    H.TASKS={k:v for k,v in H.TASKS.items() if k.startswith('fp-')}
 if os.environ.get('ONLY'): H.TASKS={k:v for k,v in H.TASKS.items() if k in os.environ['ONLY'].split(',')}
 def parse(path):
     r=dict(result='',subtype=None,cost=None,usage={},ms=None,turns=None,skills=[],tools={},err=None)
@@ -29,6 +32,7 @@ def parse(path):
         if o.get('type')=='result':
             r.update(result=o.get('result') or '',subtype=o.get('subtype'),cost=o.get('total_cost_usd'),usage=o.get('usage',{}),ms=o.get('duration_ms'),turns=o.get('num_turns'),err=o.get('is_error'))
     return r
+FPE_RULE='Frame first: state the outcome and the proof you will accept. Propose the smallest sound change. Evaluate against behavior; reframe if the evidence disagrees.\n'
 MODELS={'haiku':'claude-haiku-5-5','sonnet':'claude-sonnet-5-5','opus':'claude-opus-5-5'}
 def cfg(task,arm,d=None):
     if arm!='R': return ARMS[arm]
@@ -47,7 +51,9 @@ def run(task,arm,rnd):
             sp=f'{d}/.claude/settings.json'; st=json.load(open(sp)) if os.path.exists(sp) else {}
             st.setdefault('hooks',{}).setdefault('UserPromptSubmit',[]).append({'hooks':[{'type':'command','command':'node "$CLAUDE_PROJECT_DIR/.claude/route/hook.mjs"'}]})
             json.dump(st,open(sp,'w'))
-        os.makedirs(f'{d}/.claude/rules',exist_ok=True); shutil.copy(f'{SRC}/user/rules/pr-progress.md',f'{d}/.claude/rules/pr-progress.md')
+        os.makedirs(f'{d}/.claude/rules',exist_ok=True)
+        if C.get('fpe'): open(f'{d}/.claude/rules/fpe.md','w').write(FPE_RULE)
+        shutil.copy(f'{SRC}/user/rules/pr-progress.md',f'{d}/.claude/rules/pr-progress.md')
         H.sh('git add -A -f && git commit -q -m "workflow files" --allow-empty',d,check=False)
         if 'head' in m: m['head']=H.sh('git rev-parse HEAD',d).stdout.strip()
         if task=='resume-from-pr': m['main0']=H.sh('git rev-parse main',d).stdout.strip(); H.sh('git checkout -q feature/search && git merge -q main -m merge --no-edit 2>&1 || true',d,check=False); m['feat0']=H.sh('git rev-parse HEAD',d).stdout.strip(); H.sh('git checkout -q main',d)
