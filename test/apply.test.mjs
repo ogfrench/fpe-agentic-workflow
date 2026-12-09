@@ -48,13 +48,13 @@ test("deepMerge keeps what the target had and adds ours", () => {
 
 test("apply on the real repo: copies skills, merges settings, is idempotent", () => {
   const t = tmp();
-  write(path.join(t, ".claude/settings.json"), { permissions: { allow: ["Bash(npm test)"] }, hooks: { Stop: [] } });
+  write(path.join(t, ".claude/settings.json"), { permissions: { allow: ["Bash(npm test)"] }, hooks: { PreCompact: [] } });
   write(path.join(t, ".claude/skills/mine/SKILL.md"), "user's own skill");
 
   const managed = apply(t);
   const settings = read(path.join(t, ".claude/settings.json"));
   assert.deepEqual(settings.permissions, { allow: ["Bash(npm test)"] });
-  assert.deepEqual(settings.hooks.Stop, [], "the repo's own hook is kept");
+  assert.deepEqual(settings.hooks.PreCompact, [], "the repo's own hook is kept");
   assert.match(settings.hooks.SessionStart[0].hooks[0].command, /\.claude\/knowledge\/must\.md/);
   assert.equal(settings.enabledPlugins?.["superpowers@claude-plugins-official"], undefined, "sync never activates unrequested plugins");
   assert.equal(settings.extraKnownMarketplaces.ogfrench.source.repo, "ogfrench/fpe-agentic-workflow");

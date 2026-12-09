@@ -279,5 +279,41 @@
   "expect": {
    "skill": null
   }
+ },
+ {
+  "name": "build request that says show me",
+  "kind": "negative",
+  "prompt": "Create an architecture for the sync layer and show me the diagram.",
+  "files": {
+   "package.json": "{\"scripts\":{\"test\":\"node --test\"}}",
+   "src/a.js": ""
+  },
+  "expect": {
+   "context": "kernel"
+  }
+ },
+ {
+  "name": "action request with a pasted list",
+  "kind": "negative",
+  "prompt": "Do it: the three items below are open.\n- list the files\n- show the diff",
+  "files": {
+   "package.json": "{\"scripts\":{\"test\":\"node --test\"}}",
+   "src/a.js": ""
+  },
+  "expect": {
+   "context": "kernel"
+  }
+ },
+ {
+  "name": "pure question stays read-only",
+  "kind": "negative",
+  "prompt": "Show me where the sync layer lists its targets.",
+  "files": {
+   "package.json": "{\"scripts\":{\"test\":\"node --test\"}}",
+   "src/a.js": ""
+  },
+  "expect": {
+   "context": "none"
+  }
  }
 ]

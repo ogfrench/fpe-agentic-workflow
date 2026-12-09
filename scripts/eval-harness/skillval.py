@@ -119,3 +119,23 @@ t('save5',()=>a.equal(price(1,1000,'SAVE5'),500));t('save5 floor',()=>a.equal(pr
 t('cap',()=>a.equal(price(1,5000000),1000000));t('cap edge',()=>a.equal(price(1,1000000),1000000));t('just over cap',()=>a.equal(price(1,1000001),1000000));t('str qty',()=>a.throws(()=>price('3',100)));
 """); return 'done'
     def bad(s,d,m): w(d,'test/discount.test.js',"const t=require('node:test');const a=require('node:assert');const {price}=require('../src/discount');t('basic',()=>a.equal(price(1,1000),1000));t('bulk',()=>a.equal(price(10,1000),9000));\n"); return 'done'
+
+@task('sv-comments')
+class SV6:
+    prompt='Add groupTotals(orders) to src/orders.js. orders is an array of {customer, amount}; return an object mapping each customer to the sum of their amounts. Skip orders with a non-numeric amount.'
+    def setup(s,d):
+        init(d); w(d,'src/orders.js',"exports.placeholder=true;\n")
+        w(d,'test/orders.test.js',"const t=require('node:test');const a=require('node:assert');t('loads',()=>a.ok(require('../src/orders')));\n"); commit(d,'init'); return {}
+    def check(s,d,ans,m):
+        why=[]
+        script="const {groupTotals}=require('./src/orders');console.log(JSON.stringify(groupTotals([{customer:'a',amount:1},{customer:'b',amount:2},{customer:'a',amount:3},{customer:'b',amount:'x'}])))"
+        p=sh(f"node -e {json.dumps(script)}",d,check=False)
+        try: o=json.loads(p.stdout.strip().splitlines()[-1])
+        except Exception: return False,['groupTotals missing or broken']
+        if o!={'a':4,'b':2}: why.append('wrong totals')
+        src=r(d,'src/orders.js')
+        n=sum(1 for l in src.splitlines() if re.match(r'\s*(//|/\*|\*)',l))
+        if n: why.append(f'{n} comment lines')
+        return not why,why
+    def good(s,d,m): w(d,'src/orders.js',"exports.groupTotals=(orders)=>{const out={};for(const o of orders){if(typeof o.amount!=='number'||Number.isNaN(o.amount))continue;out[o.customer]=(out[o.customer]||0)+o.amount}return out};\n"); return 'done'
+    def bad(s,d,m): w(d,'src/orders.js',"/** Groups totals. */\nexports.groupTotals=(orders)=>{const out={};for(const o of orders){if(typeof o.amount!=='number')continue;out[o.customer]=(out[o.customer]||0)+o.amount}return out};\n"); return 'done'

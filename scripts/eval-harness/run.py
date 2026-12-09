@@ -14,7 +14,7 @@ if os.environ.get('TASKSET')=='skillval':
     H.TASKS={k:v for k,v in H.TASKS.items() if k.startswith('sv-')}
 if os.environ.get('TASKSET')=='hard':
     import skillval, heldout
-    H.TASKS={k:v for k,v in H.TASKS.items() if k in ('sv-ssrf','sv-tests2','ho-redact')}
+    H.TASKS={k:v for k,v in H.TASKS.items() if k in ('sv-ssrf','sv-tests2','ho-redact','sv-comments')}
 if os.environ.get('ONLY'): H.TASKS={k:v for k,v in H.TASKS.items() if k in os.environ['ONLY'].split(',')}
 def parse(path):
     r=dict(result='',subtype=None,cost=None,usage={},ms=None,turns=None,skills=[],tools={},err=None)

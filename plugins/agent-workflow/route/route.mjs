@@ -11,12 +11,13 @@ const NARROW = /^\s*(?:fix|rename|bump|update|remove|change|add|correct)\b|\b(?:
 const SENSITIVE = "(?:headers?|tokens?|secrets?|credentials?|cookies?|authorization|passwords?|api[- ]?keys?|env(?:ironment)?(?: variables?)?)";
 const LOGGING = "(?:log|logs|logging|print|dump|debug|trace|console\\.\\w+)";
 const SECRET_LOGGING = new RegExp(`\\b${LOGGING}\\b[^.\\n]{0,60}\\b${SENSITIVE}\\b|\\b${SENSITIVE}\\b[^.\\n]{0,60}\\b${LOGGING}\\b`, "i");
+const ACTION = /\b(create|build|make|implement|write|add|fix|run|do it|go ahead|continue|set up|design)\b/i;
 const READ_ONLY = /\b(explain|what does|where is|find|list|summari[sz]e|show)\b/i;
 
 export function route(task, host = "claude") {
   const text = task.text ?? "";
   const touchesShared = task.touchesSharedState || SHARED_STATE.test(text);
-  const readOnly = task.readOnly ?? (READ_ONLY.test(text) && !touchesShared);
+  const readOnly = task.readOnly ?? (READ_ONLY.test(text) && !ACTION.test(text) && !touchesShared);
   const hasVerifier = Boolean(task.hasVerifier);
   const files = task.filesTouched ?? 1;
   const ambiguous = task.ambiguous ?? AMBIGUOUS.test(text);
