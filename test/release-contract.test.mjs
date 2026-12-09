@@ -109,5 +109,5 @@ test("the weekly audit workflow is read-only, scheduled and covers audit, tests,
   assert.match(wf, /schedule:\s*\n\s*- cron:/);
   assert.match(wf, /permissions:\s*\n\s*contents: read\s*\n\s*actions: read/);
   assert.doesNotMatch(wf, /contents: write|pull-requests: write|issues: write/);
-  for (const step of ["scripts/kb-audit.mjs", "node --test", "releases/latest", "check.yml"]) assert.ok(wf.includes(step), step);
+  for (const step of ["scripts/kb-audit.mjs", "node --test", "releases/latest", "check.yml", "--status completed"]) assert.ok(wf.includes(step), step);
 });

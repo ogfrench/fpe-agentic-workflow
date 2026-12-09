@@ -33,6 +33,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          conclusion="$(gh run list --workflow check.yml --branch main --limit 1 --json conclusion --jq '.[0].conclusion')"
-          echo "check on main: $conclusion" | tee -a "$GITHUB_STEP_SUMMARY"
+          conclusion="$(gh run list --workflow check.yml --branch main --status completed --limit 1 --json conclusion --jq '.[0].conclusion')"
+          echo "last completed check on main: $conclusion" | tee -a "$GITHUB_STEP_SUMMARY"
           [ "$conclusion" = "success" ] || { echo "::error::Latest check on main is $conclusion"; exit 1; }
