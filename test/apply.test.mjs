@@ -823,3 +823,22 @@ test("a repo without knip gets no knip file", () => {
   assert.ok(!managed.some((p) => p.startsWith("knip")));
   assert.ok(!fs.existsSync(path.join(dir, "knip.json")));
 });
+
+test("sync adds the advisory comment workflow once and never overwrites a repo's own", () => {
+  const dir = tmp();
+  fs.mkdirSync(path.join(dir, ".github"));
+  const first = apply(dir, ROOT, []);
+  const file = path.join(dir, ".github/workflows/dune-comments.yml");
+  assert.ok(first.includes(".github/workflows/dune-comments.yml"));
+  assert.match(fs.readFileSync(file, "utf8"), /"--advisory"/);
+  assert.ok(!apply(dir, ROOT, []).includes(".github/workflows/dune-comments.yml"));
+  fs.writeFileSync(file, "name: own\n");
+  apply(dir, ROOT, []);
+  assert.equal(fs.readFileSync(file, "utf8"), "name: own\n");
+});
+
+test("sync adds no workflow to a repo without a .github folder", () => {
+  const dir = tmp();
+  assert.ok(!apply(dir, ROOT, []).some((p) => p.startsWith(".github")));
+  assert.ok(!fs.existsSync(path.join(dir, ".github")));
+});
