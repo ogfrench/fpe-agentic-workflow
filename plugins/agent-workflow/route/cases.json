@@ -243,5 +243,41 @@
   "expect": {
    "skill": null
   }
+ },
+ {
+  "name": "ambiguous: write tests",
+  "kind": "ambiguous",
+  "prompt": "Write tests for src/shipping.js in test/shipping.test.js.",
+  "files": {
+   "package.json": "{\"scripts\":{\"test\":\"node --test\"}}",
+   "src/a.js": ""
+  },
+  "expect": {
+   "skill": null
+  }
+ },
+ {
+  "name": "ambiguous: duplicate helper",
+  "kind": "ambiguous",
+  "prompt": "The invoice test fails: it shows the wrong total string. Fix it.",
+  "files": {
+   "package.json": "{\"scripts\":{\"test\":\"node --test\"}}",
+   "src/a.js": ""
+  },
+  "expect": {
+   "skill": null
+  }
+ },
+ {
+  "name": "ambiguous: add upload reader",
+  "kind": "ambiguous",
+  "prompt": "Add readUpload(name) to src/files.js. It returns the text content of the file called name inside the uploads directory.",
+  "files": {
+   "package.json": "{\"scripts\":{\"test\":\"node --test\"}}",
+   "src/a.js": ""
+  },
+  "expect": {
+   "skill": null
+  }
  }
 ]
