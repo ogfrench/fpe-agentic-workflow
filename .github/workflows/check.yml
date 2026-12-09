@@ -20,12 +20,17 @@ jobs:
           node-version: 22
       - name: Validate Product Passport references (not runtime proof)
         run: node scripts/check-product-passport.mjs
-      - name: Review newly added source comments (advisory)
+      - name: Block newly added source comments
         if: github.event_name == 'pull_request'
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
-        run: node scripts/check-added-comments.mjs "$BASE" "$HEAD" --advisory
+        run: node scripts/check-added-comments.mjs "$BASE" "$HEAD"
+      - name: Block newly added logging of sensitive data
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: node scripts/check-secret-logging.mjs "$BASE"
       - run: node --test
       - run: python3 -m unittest discover -s test -p 'test_artifact_secret_findings.py' -v
       - name: Package full Agentic Workflow for ChatGPT and verify source integrity
@@ -157,17 +162,30 @@ jobs:
           npx -y @anthropic-ai/claude-code@2.1.323 plugin uninstall agentic-workflow@ogfrench --scope user
           ! npx -y @anthropic-ai/claude-code@2.1.323 plugin list | grep -F 'agentic-workflow@ogfrench'
       - name: Real existing-repository sync acceptance (public consumer; no push)
-        if: github.event_name == 'pull_request' && github.event.pull_request.number == 112
+        if: github.event_name == 'pull_request'
         shell: bash
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
+          if git diff --quiet "$BASE" "$HEAD" -- plugins/ project/ kb/ lib/ sync-to-repos.sh scripts/check-sync.mjs .github/workflows/check.yml; then
+            echo "No sync-relevant source changes; existing-consumer migration not required"
+            exit 0
+          else
+            test "$?" -eq 1
+          fi
           t="$(mktemp -d)"
           trap 'rm -rf "$t"' EXIT
-          git clone --quiet --depth=1 --branch master https://github.com/ogfrench/frogConvert.git "$t/consumer"
+          fixture=3e4aec16023cc9c8440fad05e31b92fad153dde4
+          git init -q "$t/consumer"
+          git -C "$t/consumer" fetch --quiet --depth=1 https://github.com/ogfrench/frogConvert.git "$fixture"
+          git -C "$t/consumer" checkout --quiet --detach FETCH_HEAD
+          test "$(git -C "$t/consumer" rev-parse HEAD)" = "$fixture"
           cp -a "$t/consumer" "$t/migrated"
           cp "$t/consumer/AGENTS.md" "$t/agents.before"
           cp "$t/consumer/.claude/settings.json" "$t/settings.before"
-          echo "Existing public consumer commit: $(git -C "$t/consumer" rev-parse HEAD)"
+          echo "Existing public consumer commit: $fixture"
           test ! -e "$t/consumer/CLAUDE.md"
           node lib/apply.mjs "$t/migrated"
           test ! -e "$t/migrated/CLAUDE.md"
@@ -184,12 +202,24 @@ jobs:
               assert.ok((after.hooks?.[name] ?? []).some(x => JSON.stringify(x) === JSON.stringify(hook)), 'retain original hook');
             }
           }
-          const instructions = fs.readFileSync(newAgents, 'utf8');
-          assert.ok(instructions.startsWith(fs.readFileSync(oldAgents, 'utf8')), 'retain project instructions verbatim');
-          assert.equal(instructions.split('<!-- agentic-workflow:maintainer:start -->').length, 2);
+          const start = '<!-- agentic-workflow:maintainer:start -->';
+          const end = '<!-- agentic-workflow:maintainer:end -->';
+          const split = text => {
+            const parts = text.split(start);
+            assert.equal(parts.length, 2, 'exactly one managed start marker');
+            const tail = parts[1].split(end);
+            assert.equal(tail.length, 2, 'exactly one managed end marker');
+            return { prefix: parts[0], body: tail[0], suffix: tail[1] };
+          };
+          const prior = split(fs.readFileSync(oldAgents, 'utf8'));
+          const updated = split(fs.readFileSync(newAgents, 'utf8'));
+          assert.equal(updated.prefix, prior.prefix, 'retain project instructions before managed block');
+          assert.equal(updated.suffix, prior.suffix, 'retain project instructions after managed block');
+          assert.equal(updated.body.trim(), fs.readFileSync('project/maintainer-contract.md', 'utf8').trim());
           const manifest = JSON.parse(fs.readFileSync(newManifest));
           assert.deepEqual(manifest.maintainer_entrypoints, ['AGENTS.md']);
           NODE
+          cmp "$t/consumer/.claude/agentic-workflow-sync.json" "$t/migrated/.claude/agentic-workflow-sync.json"
           node scripts/check-sync.mjs "$t/migrated" --json
           ( cd "$t/migrated" && find . -path './.git' -prune -o -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum ) > "$t/first.sha"
           node lib/apply.mjs "$t/migrated"

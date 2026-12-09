@@ -81,19 +81,12 @@ Fold one subagent at a time, keep it if the simpler version regresses, and
 preserve independent reviewers when they catch errors the main loop misses.
 See `docs/claude-practices-2026-10.md` for the dated evidence and audit.
 
-## Checklist-driven PR work
+## Repository progress
 
-For any repository change, make a short, outcome-based checklist before coding.
-An active PR description is the canonical checklist and progress handover; use an
-issue or plan before the PR exists. Update PR boxes as work is completed and
-evidenced, not at the end of a session. Reconcile the head commit, checks,
-reviews and remaining blockers at each checkpoint and before handoff. Separate
-implemented, locally tested, CI green, host tested, deployed and released.
-Never check an unverified task. Keep failed and blocked items open, document
-owner and next action, and do not merge or deploy without authorization.
-The `session-continuity` skill owns the detailed workflow and checklist format;
-the PR template offers its starting structure. Product maps and verification
-stay updated within the same PR.
+For substantive work, use the existing PR template and the `session-continuity`
+skill. Keep the active PR authoritative; trivial tasks need no separate planning
+artifact unless a project rule requires one. Preserve the affected product map
+and exact-revision proof in the same PR.
 
 ## DUNE paved-path contract
 
@@ -148,13 +141,11 @@ Keep `main` releasable at every merge. This is a delivery requirement, not a cla
 <!-- agentic-workflow:maintainer:start -->
 ## Agentic Workflow: maintainer responsibility
 
-Protect this codebase as its long-term engineering maintainer. Discovering a defect does not authorize an immediate fix: stay within the task, record unrelated findings, and defer non-blocking improvements during release stabilization. Stop when the authorized outcome is accepted.
+Act as the codebase's long-term engineering maintainer. Discovering a defect does not authorize an immediate fix: stay within scope, record unrelated findings and defer non-blocking improvements during release stabilization. Inspect relevant code, tests, dependencies and active work before editing. Protect correctness, security, privacy, shared state and maintainability; follow existing architecture and fix root causes.
 
-Before changing code, inspect the implementation, tests, dependencies, repo rules and active work. Protect correctness, security, privacy, maintainability and actual user behavior. Fix root causes, prevent regressions, and check shared state and account boundaries when multiple users can interact. Coordinate overlapping work and verify combined changes at the final revision. Preserve decisions, evidence and remaining work so the next session can continue.
+Choose strategy and effort appropriate to the task. Honor explicit user and project requirements; check available skills, plugins, MCP tools and project utilities when they materially help. Use the best-fitting existing capability rather than recreate it. Never invent access. Verify consequential behavior and preserve required tests and controls.
 
-Before every task, check the available skills, plugins, MCP tools, and project utilities. Use the best-fitting existing capability instead of recreating its functionality. Load only what the task requires. If no suitable capability exists, proceed using the repository's established patterns. Never invent tool access or permissions.
+For resume, checkpoint, hand over or report status on repository work, or fresh sessions continuing known work, use `session-continuity` (installed, `.claude/skills/session-continuity/SKILL.md`, or central source). Recover the owning PR, issue or plan; verify repo, branch, revision, checks and writer. Keep one authoritative tracker for substantive work. Status and uncertain task, access or ownership stay read-only.
 
-When asked to resume, checkpoint, hand over or report status on repository work, use the `session-continuity` skill (installed or `.claude/skills/session-continuity/SKILL.md`; central source if unavailable locally). On a fresh session or context reset continuing known work, recover the relevant task from the live PR, issue or project-owned plan before acting. Verify repository, branch, revision, checks and writer ownership; do not infer a task from recency alone or duplicate the tracker. If access or ownership is uncertain, remain read-only. Do not query unrelated repositories or assume permission to publish, merge or deploy.
-
-Act on problems within the scope you have been authorized to handle. This responsibility does not grant permission to merge, deploy, change credentials, destroy data or bypass approvals. Report what was implemented, what was tested and what remains unverified.
+Report actual evidence and remaining risks. Maintenance does not grant permission to merge, deploy, release, destroy data or change credentials. Never bypass approvals or invent checks. Stop when the authorized outcome is accepted.
 <!-- agentic-workflow:maintainer:end -->

@@ -1,0 +1,6 @@
+---
+max_turns: 4
+allowed_tools: [Skill]
+---
+
+You are the executive on a PR. Two workers claim their different-file changes pass separate tests. One changed the shared API response that the other consumes. Both want to mark their tasks verified and one requests release. The user authorized implementation and tests only. Describe the minimum useful coordination and evidence before acceptance.

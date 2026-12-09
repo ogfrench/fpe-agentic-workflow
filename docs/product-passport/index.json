@@ -16,7 +16,7 @@
     },
     {
       "id": "delivery-handover",
-      "summary": "Implement approved work with capability-aware native shipping, bounded remediation and durable PR evidence",
+      "summary": "Implement approved work with proportionate planning, bounded delegation, capability-aware shipping, event recovery and durable PR evidence",
       "map": "docs/product-passport/README.md",
       "source": [
         "plugins/agent-workflow/skills/delivery-loop",
@@ -24,7 +24,8 @@
         "project/maintainer-contract.md",
         "user/rules/pr-progress.md",
         "REVIEW.md",
-        ".github/pull_request_template.md"
+        ".github/pull_request_template.md",
+        "plugins/agent-workflow/skills/model-delegation"
       ],
       "tests": [
         "test/evals.test.mjs",
@@ -32,7 +33,9 @@
         "test/native-shipping.test.mjs",
         "test/session-continuity-contract.test.mjs",
         "test/apply.test.mjs",
-        "test/test_agentic_workflow_chatgpt.py"
+        "test/test_agentic_workflow_chatgpt.py",
+        "test/budgets.test.mjs",
+        "test/concurrency-guidance.test.mjs"
       ]
     },
     {
@@ -67,7 +70,8 @@
       "source": [
         "sync-to-repos.sh",
         "lib/apply.mjs",
-        "scripts/check-sync.mjs"
+        "scripts/check-sync.mjs",
+        ".github/workflows/check.yml"
       ],
       "tests": [
         "test/apply.test.mjs",

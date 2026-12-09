@@ -18,6 +18,10 @@ test("fresh-session recovery is discoverable from both canonical entrypoints", (
 });
 
 test("recovery preserves scope, single tracker and read-only boundaries", () => {
+  const entrypoint = read(skill + "SKILL.md").split("## Where state lives")[0].replace(/\s+/g, " ");
+  assert.match(entrypoint, /Commit authorship, a request to resume and tool permission do not establish ownership/);
+  assert.match(entrypoint, /handoff is unconfirmed, report stale proof and blockers in the reply only/);
+  assert.match(entrypoint, /verified transfer before editing files, reopening checklist items or posting tracker comments/);
   for (const phrase of ["Never choose", "An inaccessible record is unknown",
     "A PR body is not an atomic lock", "remain read-only",
     "A resume request is not fresh permission", "status request",
@@ -34,5 +38,21 @@ test("recovery evaluation definitions cover fresh, ambiguous, competing writer, 
     assert.match(read(dir + "prompt.md"), /allowed_tools: \[Skill\]/);
     assert.match(read(dir + "graders/quality.md"), /PASS.*FAIL/s);
     assert.match(read(dir + "graders/skill-used.md"), /session-continuity/);
+  }
+});
+
+test("coordination guidance preserves one tracker, bounded events and actual consumer proof", () => {
+  const events = recovery.replace(/\s+/g, " ");
+  const progress = read(skill + "references/pr-progress.md").replace(/\s+/g, " ");
+  const workers = read("plugins/agent-workflow/skills/model-delegation/references/conflict-aware-parallelism.md");
+  const shipping = read("plugins/agent-workflow/skills/delivery-loop/references/native-shipping.md").replace(/\s+/g, " ");
+  for (const phrase of ["hints, not fresh authority", "Ignore duplicate or stale events", "remain read-only", "Never claim an automatic wakeup is configured without evidence"]) assert.ok(events.includes(phrase), phrase);
+  for (const phrase of ["Only the designated tracker owner", "worker report is a claim", "Workers cannot grant release authorization"]) assert.ok(progress.includes(phrase), phrase);
+  for (const phrase of ["base SHA", "writable paths", "budget and stop condition", "rather than requiring fixed spec, build and test agents"]) assert.ok(workers.includes(phrase), phrase);
+  for (const phrase of ["dogfood before release", "An unavailable host is an explicit proof gap", "A failed required journey blocks release", "when risk or policy warrants it"]) assert.ok(shipping.includes(phrase), phrase);
+  for (const id of ["session-recovery-event-stale", "agent-coordination-worker-report", "release-dogfood-unavailable"]) {
+    const dir = "plugins/agent-workflow/evals/" + id + "/";
+    assert.match(read(dir + "prompt.md"), /allowed_tools: \[Skill\]/);
+    assert.match(read(dir + "graders/quality.md"), /PASS.*FAIL/s);
   }
 });

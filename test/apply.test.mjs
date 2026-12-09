@@ -48,13 +48,13 @@ test("deepMerge keeps what the target had and adds ours", () => {
 
 test("apply on the real repo: copies skills, merges settings, is idempotent", () => {
   const t = tmp();
-  write(path.join(t, ".claude/settings.json"), { permissions: { allow: ["Bash(npm test)"] }, hooks: { Stop: [] } });
+  write(path.join(t, ".claude/settings.json"), { permissions: { allow: ["Bash(npm test)"] }, hooks: { PreCompact: [] } });
   write(path.join(t, ".claude/skills/mine/SKILL.md"), "user's own skill");
 
   const managed = apply(t);
   const settings = read(path.join(t, ".claude/settings.json"));
   assert.deepEqual(settings.permissions, { allow: ["Bash(npm test)"] });
-  assert.deepEqual(settings.hooks.Stop, [], "the repo's own hook is kept");
+  assert.deepEqual(settings.hooks.PreCompact, [], "the repo's own hook is kept");
   assert.match(settings.hooks.SessionStart[0].hooks[0].command, /\.claude\/knowledge\/must\.md/);
   assert.equal(settings.enabledPlugins?.["superpowers@claude-plugins-official"], undefined, "sync never activates unrequested plugins");
   assert.equal(settings.extraKnownMarketplaces.ogfrench.source.repo, "ogfrench/fpe-agentic-workflow");
@@ -597,8 +597,10 @@ test("managed contracts require recorded provenance before replacing existing te
 test("maintainer capability rule remains canonical across agent entrypoints", () => {
   const contract = fs.readFileSync(path.join(ROOT, "project/maintainer-contract.md"), "utf8").trimEnd();
   const block = "<!-- agentic-workflow:maintainer:start -->\n" + contract + "\n<!-- agentic-workflow:maintainer:end -->";
-  assert.match(contract, /Before every task, check the available skills, plugins, MCP tools, and project utilities/);
+  assert.match(contract, /check available skills, plugins, MCP tools and project utilities when they materially help/);
+  assert.match(contract, /Honor explicit user and project requirements/);
   assert.match(contract, /Use the best-fitting existing capability/);
+  assert.doesNotMatch(contract, /Before every task, check/);
   for (const rel of ["AGENTS.md", "CLAUDE.md"]) {
     const content = fs.readFileSync(path.join(ROOT, rel), "utf8");
     assert.ok(content.includes(block), rel + " must match the canonical managed block");
