@@ -2857,6 +2857,41 @@
       "promoted_to": [
         "plugins/agent-workflow/skills/best-practices/git-and-ci.md"
       ]
+    },
+    {
+      "id": "2026-12-09-measure-a-workflow-component-before-shipping-it",
+      "type": "learning",
+      "summary": "Measure a workflow component against its absence before it ships",
+      "tags": [
+        "agents",
+        "evaluation",
+        "workflow"
+      ],
+      "status": "promoted",
+      "source": "ogfrench/fpe-agentic-workflow",
+      "tokens": 296,
+      "promoted_to": [
+        "plugins/agent-workflow/route/route.mjs",
+        "plugins/agent-workflow/route/cases.json",
+        "scripts/eval-harness/README.md"
+      ]
+    },
+    {
+      "id": "2026-12-09-skills-do-not-load-unaided-for-security-work",
+      "type": "learning",
+      "summary": "Skills never load unaided, so a hook must name the one that matters",
+      "tags": [
+        "agents",
+        "security",
+        "skills"
+      ],
+      "status": "promoted",
+      "source": "ogfrench/fpe-agentic-workflow",
+      "tokens": 270,
+      "promoted_to": [
+        "plugins/agent-workflow/route/route.mjs",
+        "plugins/agent-workflow/route/hook.mjs"
+      ]
     }
   ],
   "edges": [
@@ -4128,6 +4163,31 @@
     {
       "from": "2026-11-16-pin-from-a-clean-install-on-cis-node",
       "to": "plugins/agent-workflow/skills/best-practices/git-and-ci.md",
+      "type": "promoted_to"
+    },
+    {
+      "from": "2026-12-09-measure-a-workflow-component-before-shipping-it",
+      "to": "plugins/agent-workflow/route/route.mjs",
+      "type": "promoted_to"
+    },
+    {
+      "from": "2026-12-09-measure-a-workflow-component-before-shipping-it",
+      "to": "plugins/agent-workflow/route/cases.json",
+      "type": "promoted_to"
+    },
+    {
+      "from": "2026-12-09-measure-a-workflow-component-before-shipping-it",
+      "to": "scripts/eval-harness/README.md",
+      "type": "promoted_to"
+    },
+    {
+      "from": "2026-12-09-skills-do-not-load-unaided-for-security-work",
+      "to": "plugins/agent-workflow/route/route.mjs",
+      "type": "promoted_to"
+    },
+    {
+      "from": "2026-12-09-skills-do-not-load-unaided-for-security-work",
+      "to": "plugins/agent-workflow/route/hook.mjs",
       "type": "promoted_to"
     }
   ]
