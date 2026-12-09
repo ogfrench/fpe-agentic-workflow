@@ -100,6 +100,7 @@ by this repository. See the [shipping contract](plugins/agent-workflow/skills/de
 
 - The canonical engineering skills live in [`plugins/agent-workflow/skills/`](plugins/agent-workflow/skills/).
 - Reviewed lessons and practices live in [`learnings/`](learnings/) and [`kb/`](kb/). The generated knowledge index supports targeted lookup instead of loading everything into every task.
+- A task router ([`plugins/agent-workflow/route/`](plugins/agent-workflow/route/)) recommends context, model tier, verification and, for secret-logging prompts, the security review skill. Two advisory hooks use it: a prompt hook prints the recommendation, and a Stop hook flags new explanatory comments, workarounds without an issue and dependencies without an ADR. The prompt hook appends one metadata line per prompt (tier, model, context, skill, length, a hash of the project, never the prompt text) to `~/.claude/route-log.jsonl`; set `ROUTE_LOG=off` to disable it. `node scripts/route-report.mjs` summarizes the log.
 - The Claude Code setup can integrate skills, hooks, agents, and project sync; the ChatGPT builder adapts skills for a skills-only host.
 - A source merge, passing CI, installed plugin, and proven end-user outcome are separate milestones.
 
