@@ -170,8 +170,8 @@ candidate, not a decision.
 | Context modes | the router chooses context per task | no |
 
 The compaction candidate was dropped: compaction already runs automatically at 400k
-tokens, so a suggestion hook would add nothing. No candidate from this check is
-open, and nothing was added.
+tokens, so a suggestion hook would add nothing. The one remaining "maybe" is session
+memory hooks, which `session-continuity` covers by hand today. Nothing was added.
 
 ## Primary sources and checks
 
