@@ -118,3 +118,12 @@ test("sync installs the route hook into a target and its settings point at the i
   });
   assert.match(JSON.parse(out.stdout).hookSpecificOutput.additionalContext, /tier=large/);
 });
+
+test("unrecognized prompts default to medium, never small", () => {
+  const d = repo({ "package.json": pkg, "src/a.js": "" });
+  for (const text of [
+    "Where did we leave off on the search PR? Pick it back up.",
+    "Is v1.2 good to go out the door?",
+    "Every feature we add seems to touch the same five files. Why does this keep happening?",
+  ]) assert.equal(plan(d, text).tier, "medium", text);
+});

@@ -7,6 +7,7 @@ export const HOSTS = {
 
 const SHARED_STATE = /\b(push|merge|release|publish|deploy|tag|force|delete|drop|migrate|rotate|resume|handover|checkpoint|owned by|another (agent|writer)|different agents?)\b/i;
 const AMBIGUOUS = /\b(rework|redesign|rethink|improve|make it better|clean up everything)\b/i;
+const NARROW = /^\s*(?:fix|rename|bump|update|remove|change|add|correct)\b|\b(?:fails?|failing|typo)\b/i;
 const READ_ONLY = /\b(explain|what does|where is|find|list|summari[sz]e|show)\b/i;
 
 export function route(task, host = "claude") {
@@ -25,10 +26,10 @@ export function route(task, host = "claude") {
   if (readOnly) {
     tier = "small";
     reasons.push("read-only");
-  } else if (files <= 1 && hasVerifier && !touchesShared && !ambiguous) {
+  } else if (files <= 1 && hasVerifier && !touchesShared && !ambiguous && NARROW.test(text)) {
     tier = "small";
     escalateTo = "medium";
-    reasons.push("single-file change with a deterministic verifier");
+    reasons.push("narrow single-file change with a deterministic verifier");
   }
 
   if (touchesShared) {
