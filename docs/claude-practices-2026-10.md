@@ -154,8 +154,8 @@ What the reading supported:
 - `scripts/hooks/suggest-compact.js` prints a `/compact` suggestion after a token
   or tool-call threshold. The file itself runs no shell or network calls.
 
-Gap map against what this repository already has. Rows marked "no" are candidates,
-not decisions.
+Gap map against what this repository already has. A row marked "maybe" is a
+candidate, not a decision.
 
 | Upstream idea | Here | Candidate |
 | --- | --- | --- |
@@ -164,17 +164,14 @@ not decisions.
 | Continuous learning | `learning-loop` | no |
 | Token optimization | `token-efficiency` | no |
 | Planner, architect and orchestration agents | none by design, see the evaluation gate in `CLAUDE.md` | no |
-| Compaction suggestion hook | advice in `token-efficiency` only | yes |
+| Compaction suggestion hook | automatic compaction at 400k tokens is already the default | no |
 | Session memory save and load hooks | `session-continuity`, manual | maybe |
 | Language-specific build-fix agents | the build is the verifier | no |
 | Context modes | the router chooses context per task | no |
 
-The compaction candidate cannot be measured with the current harness. Every
-fixture is a single task in one `claude -p` run, so none crosses a compaction
-boundary. Testing it needs a new multi-step fixture with a deterministic grader
-that fails when state is lost across `/compact`, validated with the harness's
-good, bad and untouched checks first. Until that exists, no hook is added and no
-effect is claimed.
+The compaction candidate was dropped: compaction already runs automatically at 400k
+tokens, so a suggestion hook would add nothing. The one remaining "maybe" is session
+memory hooks, which `session-continuity` covers by hand today. Nothing was added.
 
 ## Primary sources and checks
 
