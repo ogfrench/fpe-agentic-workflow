@@ -805,3 +805,21 @@ test("sync script adds one changelog entry and does not create repeat commits", 
     fs.rmSync(temp, { recursive: true, force: true });
   }
 });
+
+test("a knip config ignores the synced route hooks, once", () => {
+  const dir = tmp();
+  write(path.join(dir, "knip.jsonc"), '{\n  "entry": ["a.ts"],\n  "ignore": [\n    "src/gen/**"\n  ]\n}\n');
+  const managed = apply(dir, ROOT, []);
+  const text = fs.readFileSync(path.join(dir, "knip.jsonc"), "utf8");
+  assert.ok(managed.includes("knip.jsonc"));
+  assert.match(text, /"ignore": \[\n    ".claude\/route\/\*\*",\n    "src\/gen\/\*\*"/);
+  apply(dir, ROOT, []);
+  assert.equal(fs.readFileSync(path.join(dir, "knip.jsonc"), "utf8"), text);
+});
+
+test("a repo without knip gets no knip file", () => {
+  const dir = tmp();
+  const managed = apply(dir, ROOT, []);
+  assert.ok(!managed.some((p) => p.startsWith("knip")));
+  assert.ok(!fs.existsSync(path.join(dir, "knip.json")));
+});
