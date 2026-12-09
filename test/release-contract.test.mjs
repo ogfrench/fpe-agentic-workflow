@@ -103,3 +103,11 @@ test("release readiness requires durable downloads and exact-byte retrieval", ()
   assert.ok(wf.indexOf('gh release download') < wf.indexOf('gh release edit'), "Verify draft bytes before publishing");
   assert.ok(wf.lastIndexOf('gh release download') > wf.indexOf('gh release edit'), "Verify published bytes after publishing");
 });
+
+test("the weekly audit workflow is read-only, scheduled and covers audit, tests, release and CI", () => {
+  const wf = read(".github/workflows/weekly-audit.yml");
+  assert.match(wf, /schedule:\s*\n\s*- cron:/);
+  assert.match(wf, /permissions:\s*\n\s*contents: read\s*\n\s*actions: read/);
+  assert.doesNotMatch(wf, /contents: write|pull-requests: write|issues: write/);
+  for (const step of ["scripts/kb-audit.mjs", "node --test", "releases/latest", "check.yml"]) assert.ok(wf.includes(step), step);
+});
