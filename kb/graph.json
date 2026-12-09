@@ -2859,6 +2859,22 @@
       ]
     },
     {
+      "id": "2026-12-09-a-sync-must-not-break-the-targets-own-gates",
+      "type": "learning",
+      "summary": "A sync must not break the target's own gates",
+      "tags": [
+        "sync",
+        "ci",
+        "tooling"
+      ],
+      "status": "promoted",
+      "source": "a private project",
+      "tokens": 252,
+      "promoted_to": [
+        "lib/preflight.mjs"
+      ]
+    },
+    {
       "id": "2026-12-09-measure-a-workflow-component-before-shipping-it",
       "type": "learning",
       "summary": "Measure a workflow component against its absence before it ships",
@@ -4163,6 +4179,11 @@
     {
       "from": "2026-11-16-pin-from-a-clean-install-on-cis-node",
       "to": "plugins/agent-workflow/skills/best-practices/git-and-ci.md",
+      "type": "promoted_to"
+    },
+    {
+      "from": "2026-12-09-a-sync-must-not-break-the-targets-own-gates",
+      "to": "lib/preflight.mjs",
       "type": "promoted_to"
     },
     {
