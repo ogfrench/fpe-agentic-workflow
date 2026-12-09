@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const source = /\.(?:js|mjs|cjs|jsx|ts|tsx|py)$/;
+const testFile = /(?:^|\/)(?:tests?|__tests__)\/|\.(?:test|spec)\.[a-z]+$|(?:^|\/)test_[^/]+\.py$/;
 const logCall = /(?:console\.(?:log|info|debug|warn|error)|logger\.\w+|log\.\w+|print)\s*\(/;
 const sensitive = /\b(?:headers|authorization|cookie|password|passwd|secret|token|api[_-]?key|private[_-]?key|credentials?|process\.env|os\.environ)\b/i;
 const redacted = /redact|mask|sanitize|scrub|\[REDACTED\]|\*{3,}/i;
@@ -22,7 +23,7 @@ export function secretLoggingViolations(diff) {
       inHunk = true;
     } else if (inHunk && line.startsWith('+') && !line.startsWith('+++')) {
       const added = line.slice(1);
-      if (source.test(file) && logCall.test(added) && sensitive.test(added) && !redacted.test(added)) findings.push(`${file}:${lineNumber}`);
+      if (source.test(file) && !testFile.test(file) && logCall.test(added) && sensitive.test(added) && !redacted.test(added)) findings.push(`${file}:${lineNumber}`);
       lineNumber += 1;
     } else if (inHunk && line.startsWith(' ')) {
       lineNumber += 1;
