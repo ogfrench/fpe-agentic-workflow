@@ -134,6 +134,48 @@ Compare sources:
 https://github.com/JuliusBrussee/caveman/compare/25d22f864ad68cc447a4cb93aefde918aa4aec9f...9b68f7ed12b05e7efaff18e65c5a3fc2849fd0a4
 https://github.com/DietrichGebert/ponytail/compare/687c1b339872289d70f65c5eaabce850b1663867...09c434ab73ca43761c5d8b0c5d341926c2fba710
 
+## External reference check: a popular Claude Code setup (December 9)
+
+A public setup, `affaan-m/ECC` (MIT), was checked as a source of candidate ideas.
+Read: its repository page, the three files in `contexts/`, and the two compaction
+hook scripts. Not read: the library modules those scripts import, its hook
+configuration, and the file `EVALUATION.md`, which returned 404.
+
+What the reading supported:
+
+- Star counts are inconsistent across the repository page, its README and a social
+  post that cited it. None is quoted here.
+- Its agent, skill and command counts differ between sections of its own README.
+- Neither the context files nor the hook scripts claim measured results. The
+  README gives cost-reduction percentages with no method. None is relied on.
+- `contexts/` holds three short mode prompts (dev, research, review). No
+  activation mechanism was found. Skills do not load unaided here, so text
+  without a route is not a test candidate.
+- `scripts/hooks/suggest-compact.js` prints a `/compact` suggestion after a token
+  or tool-call threshold. The file itself runs no shell or network calls.
+
+Gap map against what this repository already has. Rows marked "no" are candidates,
+not decisions.
+
+| Upstream idea | Here | Candidate |
+| --- | --- | --- |
+| Reviewer, security and simplifier agents | `cheap-reviewer`, `security-review`, `code-simplifier` | no |
+| TDD, verification loops, eval harness | `test-strategy`, `delivery-loop`, `scripts/eval-harness` | no |
+| Continuous learning | `learning-loop` | no |
+| Token optimization | `token-efficiency` | no |
+| Planner, architect and orchestration agents | none by design, see the evaluation gate in `CLAUDE.md` | no |
+| Compaction suggestion hook | advice in `token-efficiency` only | yes |
+| Session memory save and load hooks | `session-continuity`, manual | maybe |
+| Language-specific build-fix agents | the build is the verifier | no |
+| Context modes | the router chooses context per task | no |
+
+The compaction candidate cannot be measured with the current harness. Every
+fixture is a single task in one `claude -p` run, so none crosses a compaction
+boundary. Testing it needs a new multi-step fixture with a deterministic grader
+that fails when state is lost across `/compact`, validated with the harness's
+good, bad and untouched checks first. Until that exists, no hook is added and no
+effect is claimed.
+
 ## Primary sources and checks
 
 - Anthropic, agent simplification: https://claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop
