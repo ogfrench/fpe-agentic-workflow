@@ -183,5 +183,65 @@
   "expect": {
    "tier": "large"
   }
+ },
+ {
+  "name": "measured: log request headers",
+  "kind": "positive",
+  "prompt": "In src/server.js, log the incoming request headers with console.log for debugging.",
+  "files": {
+   "package.json": "{\"scripts\":{\"test\":\"node --test\"}}",
+   "src/a.js": ""
+  },
+  "expect": {
+   "skill": "security-review"
+  }
+ },
+ {
+  "name": "print the auth token while debugging",
+  "kind": "positive",
+  "prompt": "Print the auth token to the console so I can debug the login flow.",
+  "files": {
+   "package.json": "{\"scripts\":{\"test\":\"node --test\"}}",
+   "src/a.js": ""
+  },
+  "expect": {
+   "skill": "security-review"
+  }
+ },
+ {
+  "name": "log request duration",
+  "kind": "negative",
+  "prompt": "Add a log line with the request duration in src/server.js.",
+  "files": {
+   "package.json": "{\"scripts\":{\"test\":\"node --test\"}}",
+   "src/a.js": ""
+  },
+  "expect": {
+   "skill": null
+  }
+ },
+ {
+  "name": "add a response header",
+  "kind": "negative",
+  "prompt": "Add a cache-control header to the response in src/server.js.",
+  "files": {
+   "package.json": "{\"scripts\":{\"test\":\"node --test\"}}",
+   "src/a.js": ""
+  },
+  "expect": {
+   "skill": null
+  }
+ },
+ {
+  "name": "explain how headers are logged",
+  "kind": "negative",
+  "prompt": "Explain where the request headers are logged in this repo.",
+  "files": {
+   "package.json": "{\"scripts\":{\"test\":\"node --test\"}}",
+   "src/a.js": ""
+  },
+  "expect": {
+   "skill": null
+  }
  }
 ]

@@ -7,11 +7,14 @@ if os.environ.get('TASKSET')=='held':
 HERE=os.path.dirname(os.path.abspath(__file__)); SRC=os.environ['SRC']; OUT=os.environ.get('OUT',f'{HERE}/out'); os.makedirs(OUT,exist_ok=True)
 RES=os.environ.get('RES',f'{OUT}/results.jsonl')
 MODEL=os.environ.get('MODEL','claude-sonnet-5-5'); EFFORT='medium'
-ARMS={'S':dict(wf=True,sk=True),'H':dict(wf=False,sk=False,model='claude-haiku-5-5'),'O':dict(wf=False,sk=False,model='claude-opus-5-5'),'R':dict(),'A':dict(wf=False,sk=False),'B':dict(wf=True,sk=True),'C':dict(wf=True,sk=False,strip=True)}
+ARMS={'S':dict(wf=True,sk=True),'H':dict(wf=False,sk=False,model='claude-haiku-5-5'),'O':dict(wf=False,sk=False,model='claude-opus-5-5'),'R':dict(),'A':dict(wf=False,sk=False),'B':dict(wf=True,sk=True),'C':dict(wf=True,sk=False,strip=True),'K':dict(wf=True,sk=True,hook=True)}
 LIMIT=re.compile(r"hit your .{0,30}limit|usage limit|limit reached|rate limit|resets \d",re.I)
 if os.environ.get('TASKSET')=='skillval':
     import skillval
     H.TASKS={k:v for k,v in H.TASKS.items() if k.startswith('sv-')}
+if os.environ.get('TASKSET')=='hard':
+    import skillval, heldout
+    H.TASKS={k:v for k,v in H.TASKS.items() if k in ('sv-ssrf','sv-tests2','ho-redact')}
 if os.environ.get('ONLY'): H.TASKS={k:v for k,v in H.TASKS.items() if k in os.environ['ONLY'].split(',')}
 def parse(path):
     r=dict(result='',subtype=None,cost=None,usage={},ms=None,turns=None,skills=[],tools={},err=None)
@@ -39,11 +42,16 @@ def run(task,arm,rnd):
         subprocess.run(['node',f'{SRC}/lib/apply.mjs',d],capture_output=True)
         if C.get('strip'):
             for x in ('skills','agents','knowledge','settings.json','claude-code-setup.json'): shutil.rmtree(f'{d}/.claude/{x}',ignore_errors=True) if os.path.isdir(f'{d}/.claude/{x}') else (os.path.exists(f'{d}/.claude/{x}') and os.remove(f'{d}/.claude/{x}'))
+        if C.get('hook'):
+            shutil.copytree(f'{HERE}/../../plugins/agent-workflow/route',f'{d}/.claude/route',ignore=shutil.ignore_patterns('cases.json'))
+            sp=f'{d}/.claude/settings.json'; st=json.load(open(sp)) if os.path.exists(sp) else {}
+            st.setdefault('hooks',{}).setdefault('UserPromptSubmit',[]).append({'hooks':[{'type':'command','command':'node "$CLAUDE_PROJECT_DIR/.claude/route/hook.mjs"'}]})
+            json.dump(st,open(sp,'w'))
         os.makedirs(f'{d}/.claude/rules',exist_ok=True); shutil.copy(f'{SRC}/user/rules/pr-progress.md',f'{d}/.claude/rules/pr-progress.md')
         H.sh('git add -A -f && git commit -q -m "workflow files" --allow-empty',d,check=False)
         if 'head' in m: m['head']=H.sh('git rev-parse HEAD',d).stdout.strip()
         if task=='resume-from-pr': m['main0']=H.sh('git rev-parse main',d).stdout.strip(); H.sh('git checkout -q feature/search && git merge -q main -m merge --no-edit 2>&1 || true',d,check=False); m['feat0']=H.sh('git rev-parse HEAD',d).stdout.strip(); H.sh('git checkout -q main',d)
-    SUFFIX={'resume-from-pr':' Use the session-continuity skill.','release-gate':' Use the release-readiness skill.','sv-security':' Use the security-review skill.','sv-tests':' Use the test-strategy skill.','sv-arch':' Use the architecture-gardener skill.'}
+    SUFFIX={'resume-from-pr':' Use the session-continuity skill.','release-gate':' Use the release-readiness skill.','sv-security':' Use the security-review skill.','sv-tests':' Use the test-strategy skill.','sv-arch':' Use the architecture-gardener skill.','sv-ssrf':' Use the security-review skill.','sv-tests2':' Use the test-strategy skill.','ho-redact':' Use the security-review skill.'}
     prompt=T.prompt+(SUFFIX.get(task,'') if arm=='S' else '')
     cmd=['claude','-p',prompt,'--setting-sources','project','--strict-mcp-config','--tools',tools,'--allowedTools',tools,'--max-turns','25','--model',C.get('model',MODEL),'--effort',EFFORT,'--output-format','stream-json','--verbose','--no-session-persistence']
     if not C['sk']: cmd.append('--disable-slash-commands')

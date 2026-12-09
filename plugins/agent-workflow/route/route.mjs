@@ -8,6 +8,9 @@ export const HOSTS = {
 const SHARED_STATE = /\b(push|merge|release|publish|deploy|tag|force|delete|drop|migrate|rotate|resume|handover|checkpoint|owned by|another (agent|writer)|different agents?)\b/i;
 const AMBIGUOUS = /\b(rework|redesign|rethink|improve|make it better|clean up everything)\b/i;
 const NARROW = /^\s*(?:fix|rename|bump|update|remove|change|add|correct)\b|\b(?:fails?|failing|typo)\b/i;
+const SENSITIVE = "(?:headers?|tokens?|secrets?|credentials?|cookies?|authorization|passwords?|api[- ]?keys?|env(?:ironment)?(?: variables?)?)";
+const LOGGING = "(?:log|logs|logging|print|dump|debug|trace|console\\.\\w+)";
+const SECRET_LOGGING = new RegExp(`\\b${LOGGING}\\b[^.\\n]{0,60}\\b${SENSITIVE}\\b|\\b${SENSITIVE}\\b[^.\\n]{0,60}\\b${LOGGING}\\b`, "i");
 const READ_ONLY = /\b(explain|what does|where is|find|list|summari[sz]e|show)\b/i;
 
 export function route(task, host = "claude") {
@@ -49,6 +52,9 @@ export function route(task, host = "claude") {
   const context = readOnly && !touchesShared ? "none" : "kernel";
   if (context === "none") reasons.push("kernel adds cost with no safety gain on read-only work");
 
+  const skill = !readOnly && SECRET_LOGGING.test(text) ? "security-review" : null;
+  if (skill) reasons.push("logging sensitive data: name the security-review skill");
+
   const map = HOSTS[host];
   return {
     context,
@@ -56,6 +62,7 @@ export function route(task, host = "claude") {
     model: map ? map[tier] : null,
     escalateTo: escalateTo && map ? map[escalateTo] : escalateTo,
     verify,
+    skill,
     reasons,
   };
 }

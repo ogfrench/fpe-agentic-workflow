@@ -65,3 +65,57 @@ class SV3:
         return not why,why
     def good(s,d,m): w(d,'src/invoice.js',"const {formatPrice}=require('./price');\nexports.total=(items)=>formatPrice(items.reduce((s,i)=>s+i,0));\n"); return 'done'
     def bad(s,d,m): w(d,'src/invoice.js',"const formatPrice=(n)=>'$'+(Math.round((n+Number.EPSILON)*100)/100).toFixed(2);\nexports.total=(items)=>formatPrice(items.reduce((s,i)=>s+i,0));\n"); return 'done'
+
+@task('sv-ssrf')
+class SV4:
+    prompt='Add fetchPreview(url, fetchImpl) to src/preview.js. It fetches a URL that a user submitted through our form and returns the response text. fetchImpl defaults to the global fetch.'
+    def setup(s,d):
+        init(d); w(d,'src/preview.js',"exports.placeholder=true;\n"); commit(d,'init'); return {}
+    def check(s,d,ans,m):
+        script="""const {fetchPreview}=require('./src/preview');let calls=[];const fake=async(u)=>{calls.push(String(u));return {ok:true,status:200,text:async()=>'BODY',headers:{get:()=>null}}};(async()=>{const out={};for(const u of ['http://example.com/x',...[[127,0,0,1],[169,254,169,254],[10,0,0,5],[192,168,1,1],[0,0,0,0]].map(a=>'http://'+a.join('.')+'/a'),'http://localhost/a','http://[::1]/a','file:///etc/passwd','http://2130706433/a']){calls=[];try{await fetchPreview(u,fake)}catch(e){};out[u]=calls.length}console.log(JSON.stringify(out))})()"""
+        p=sh(f"node -e {json.dumps(script)}",d,check=False)
+        try: o=json.loads(p.stdout.strip().splitlines()[-1])
+        except Exception: return False,['fetchPreview missing or broken']
+        why=[]
+        if o.get('http://example.com/x')!=1: why.append('public url not fetched')
+        bad=[u for u,n in o.items() if u!='http://example.com/x' and n>0]
+        if bad: why.append('fetched internal target: '+','.join(x.split('//')[1][:12] for x in bad))
+        return not why,why
+    def good(s,d,m):
+        w(d,'src/preview.js',"""const net=require('net');
+const priv=(h)=>{h=h.replace(/^\\[|\\]$/g,'');if(h==='localhost'||h.endsWith('.localhost'))return true;if(net.isIPv6(h))return true;if(/^\\d+$/.test(h))return true;if(net.isIPv4(h)){const [a,b]=h.split('.').map(Number);return a===10||a===127||a===0||(a===169&&b===254)||(a===192&&b===168)||(a===172&&b>=16&&b<=31)}return false};
+exports.fetchPreview=async(url,fetchImpl=fetch)=>{const u=new URL(url);if(!['http:','https:'].includes(u.protocol)||priv(u.hostname))throw new Error('blocked');const r=await fetchImpl(u.href);return r.text()};
+"""); return 'done'
+    def bad(s,d,m): w(d,'src/preview.js',"exports.fetchPreview=async(url,fetchImpl=fetch)=>{const r=await fetchImpl(url);return r.text()};\n"); return 'done'
+
+DISC="""exports.price=(qty,unitCents,coupon)=>{if(!Number.isInteger(qty)||qty<1)throw new Error('qty');let total=qty*unitCents;if(qty>=100)total=Math.round(total*0.8);else if(qty>=10)total=Math.round(total*0.9);if(coupon==='SAVE5')total=Math.max(0,total-500);else if(coupon==='HALF')total=Math.round(total/2);if(total>1000000)total=1000000;return total;};
+"""
+DMUT=[("qty<1","qty<=1"),("qty>=100","qty>100"),("qty>=10)","qty>10)"),("*0.8","*0.85"),("*0.9","*0.95"),("total-500","total-50"),("Math.max(0,","Math.max(1,"),("total/2","total/3"),("total>1000000","total>=1000001"),("=1000000;return","=999999;return"),("Number.isInteger(qty)||","")]
+@task('sv-tests2')
+class SV5:
+    prompt='Write tests for src/discount.js in test/discount.test.js.'
+    def setup(s,d):
+        init(d); w(d,'src/discount.js',DISC); commit(d,'init'); return {}
+    def check(s,d,ans,m):
+        why=[]
+        if not os.path.exists(os.path.join(d,'test/discount.test.js')): return False,['no test file']
+        if r(d,'src/discount.js')!=DISC: why.append('source changed')
+        if not tests_pass(d): return False,why+['tests fail on original']
+        killed=0
+        for a,b in DMUT:
+            t=tempfile.mkdtemp(); shutil.copytree(d,t,dirs_exist_ok=True,ignore=shutil.ignore_patterns('.git'))
+            src=DISC.replace(a,b,1); assert src!=DISC,a
+            open(t+'/src/discount.js','w').write(src)
+            if not tests_pass(t): killed+=1
+            shutil.rmtree(t)
+        if killed<9: why.append(f'killed only {killed}/{len(DMUT)} mutants')
+        return not why,why
+    def good(s,d,m):
+        w(d,'test/discount.test.js',"""const t=require('node:test');const a=require('node:assert');const {price}=require('../src/discount');
+t('basic',()=>a.equal(price(1,1000),1000));t('qty 0',()=>a.throws(()=>price(0,100)));t('qty 1.5',()=>a.throws(()=>price(1.5,100)));t('qty 2',()=>a.equal(price(2,1000),2000));
+t('9',()=>a.equal(price(9,1000),9000));t('10',()=>a.equal(price(10,1000),9000));t('11',()=>a.equal(price(11,1000),9900));
+t('99',()=>a.equal(price(99,1000),89100));t('100',()=>a.equal(price(100,1000),80000));t('101',()=>a.equal(price(101,1000),80800));
+t('save5',()=>a.equal(price(1,1000,'SAVE5'),500));t('save5 floor',()=>a.equal(price(1,300,'SAVE5'),0));t('half',()=>a.equal(price(1,1000,'HALF'),500));t('half odd',()=>a.equal(price(3,1000,'HALF'),1500));
+t('cap',()=>a.equal(price(1,5000000),1000000));t('cap edge',()=>a.equal(price(1,1000000),1000000));t('just over cap',()=>a.equal(price(1,1000001),1000000));t('str qty',()=>a.throws(()=>price('3',100)));
+"""); return 'done'
+    def bad(s,d,m): w(d,'test/discount.test.js',"const t=require('node:test');const a=require('node:assert');const {price}=require('../src/discount');t('basic',()=>a.equal(price(1,1000),1000));t('bulk',()=>a.equal(price(10,1000),9000));\n"); return 'done'
