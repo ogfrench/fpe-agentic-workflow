@@ -206,3 +206,23 @@ test("hook runs in the tests never write to the real route log", () => {
   });
   assert.ok(!fs.existsSync(path.join(home, ".claude", "route-log.jsonl")));
 });
+
+test("the hook skips automated prompts and still routes a real prompt that carries a system reminder", async () => {
+  const { isAutomated } = await import("../plugins/agent-workflow/route/log.mjs");
+  const note = "<system-reminder>\n[SYSTEM NOTIFICATION - NOT USER INPUT]\nThis is an automated background-task event.";
+  const stop = "<system-reminder>\nThe text below is the output of a hook that the user set up.\nStop hook feedback: not done";
+  const real = "<system-reminder>\nAttribution for git commits\n</system-reminder>\nFix the off-by-one in paginate";
+  assert.equal(isAutomated(note), true);
+  assert.equal(isAutomated(stop), true);
+  assert.equal(isAutomated("<task-notification>queued</task-notification>"), true);
+  assert.equal(isAutomated(real), false);
+  assert.equal(isAutomated("Please merge the PR"), false);
+  const hook = path.join(root, "plugins/agent-workflow/route/hook.mjs");
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "route-home-"));
+  const run = (prompt) => spawnSync("node", [hook], { input: JSON.stringify({ prompt, cwd: root }), encoding: "utf8", env: { ...process.env, HOME: home, ROUTE_LOG: "" } });
+  assert.equal(run(note).stdout, "");
+  assert.equal(run(stop).stdout, "");
+  assert.match(JSON.parse(run(real).stdout).hookSpecificOutput.additionalContext, /route:/);
+  const lines = fs.readFileSync(path.join(home, ".claude", "route-log.jsonl"), "utf8").trim().split("\n");
+  assert.equal(lines.length, 1);
+});

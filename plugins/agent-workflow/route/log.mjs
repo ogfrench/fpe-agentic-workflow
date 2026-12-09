@@ -72,3 +72,9 @@ export function summarize(entries, sinceMs = 0) {
     medianChars: lengths.length ? lengths[Math.floor(lengths.length / 2)] : 0,
   };
 }
+
+const AUTOMATED = /^\s*(?:<system-reminder>\s*)?(?:\[SYSTEM NOTIFICATION\b|The text below is the output of a hook\b|<task-notification>)/;
+
+export function isAutomated(prompt) {
+  return AUTOMATED.test(prompt.slice(0, 400));
+}
