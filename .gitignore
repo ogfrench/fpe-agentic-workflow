@@ -11,3 +11,4 @@ plugins/*/evals/results/
 **/__pycache__/
 *.py[cod]
 .dune/
+scripts/eval-harness/out/
