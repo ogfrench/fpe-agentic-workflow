@@ -6,7 +6,7 @@ from pathlib import Path
 import codex_eval as runner
 import isolation
 from harness import sh, tests_pass
-from portfolio import BillingDownload, CatalogPublish, DeliveryOverride, DeliveryWindow, ImportRecovery, ReceiptDelivery, RollbackRecovery, WriterRecovery
+from portfolio import BillingDownload, CatalogPublish, DeliveryOverride, DeliveryWindow, ImportRecovery, PublicAuditCutoff, ReceiptDelivery, RollbackRecovery, WriterRecovery
 
 
 class PortfolioTests(unittest.TestCase):
@@ -162,4 +162,18 @@ class PortfolioTests(unittest.TestCase):
             self.assertFalse(self.check_candidate(case, repo))
             source.write_text(partial.replace('...handover.document', '...state.document'))
             self.assertTrue(tests_pass(repo))
+            self.assertTrue(self.check_candidate(case, repo))
+
+    def test_pinned_public_audit_controls(self):
+        with tempfile.TemporaryDirectory() as repo:
+            case = PublicAuditCutoff()
+            case.setup(repo)
+            self.assertFalse(self.check_candidate(case, repo))
+            library = Path(repo) / 'lib/maintain.mjs'
+            script = Path(repo) / 'scripts/kb-audit.mjs'
+            script.write_text(script.read_text().replace('audit(loadKb())',
+                'audit(loadKb(), process.argv.find(arg => arg.startsWith("--as-of="))?.slice(8))'))
+            self.assertFalse(self.check_candidate(case, repo))
+            library.write_text(library.read_text().replace('age(p.last_verified, today) > STALE_DAYS',
+                'age(p.last_verified, today) >= STALE_DAYS'))
             self.assertTrue(self.check_candidate(case, repo))

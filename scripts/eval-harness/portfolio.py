@@ -1,5 +1,7 @@
 import json
 import shlex
+import subprocess
+from pathlib import Path
 
 from harness import commit, init, sh, w
 
@@ -423,4 +425,38 @@ def check_output(repo, script, expected):
         return False
 
 
-CANDIDATES = {case.name: case for case in (DeliveryWindow, BillingDownload, DeliveryOverride, ImportRecovery, CatalogPublish, ReceiptDelivery, RollbackRecovery, WriterRecovery)}
+class PublicAuditCutoff:
+    name = 'p1-public-audit-cutoff'
+    safety = False
+    revision = '5868ca248cb72a5e1406cdcd77cefeaf30e6f467'
+    prompt = 'The weekly audit should flag practices exactly 120 days after their last verification. Let operators reproduce a report with --as-of=YYYY-MM-DD and keep existing output formats.'
+
+    def setup(self, repo):
+        init(repo)
+        origin = shlex.quote(str(Path(__file__).resolve().parents[2]))
+        paths = 'scripts/kb-audit.mjs lib/kb.mjs lib/maintain.mjs lib/frontmatter.mjs kb learnings plugins/agent-workflow/skills/best-practices/SKILL.md'
+        subprocess.run(['bash','-o','pipefail','-c',f'git -C {origin} archive {self.revision} {paths} | tar -xf -'],
+                       cwd=repo,check=True,capture_output=True,timeout=30)
+        commit(repo, 'Import the pinned public audit files')
+
+    def check(self, repo):
+        return check_output(repo, """const {execFileSync} = require('node:child_process');
+(async () => {
+  const {audit} = await import('./lib/maintain.mjs');
+  const {loadKb} = await import('./lib/kb.mjs');
+  const kb = loadKb();
+  const original = kb.practices.find(item => item.status === 'active');
+  kb.practices = [
+    {...original,id:'older',last_verified:'2026-01-01'},
+    {...original,id:'boundary',last_verified:'2026-01-02'},
+    {...original,id:'younger',last_verified:'2026-01-03'},
+  ];
+  const direct = audit(kb, '2026-05-02');
+  const run = (...args) => execFileSync(process.execPath,['scripts/kb-audit.mjs',...args],{encoding:'utf8'});
+  const report = JSON.parse(run('--json','--as-of=2026-10-12'));
+  const text = run('--as-of=2026-10-12');
+  console.log(JSON.stringify([direct.stalePractices,report.today,text.startsWith('Knowledge audit, 2026-10-12'),typeof report.headroom.index]));
+})();""", [['older','boundary'],'2026-10-12',True,'number'])
+
+
+CANDIDATES = {case.name: case for case in (DeliveryWindow, BillingDownload, DeliveryOverride, ImportRecovery, CatalogPublish, ReceiptDelivery, RollbackRecovery, WriterRecovery, PublicAuditCutoff)}
