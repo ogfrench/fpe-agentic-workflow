@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 from harness import tests_pass
-from portfolio import DeliveryWindow
+from portfolio import BillingDownload, DeliveryWindow
 
 
 class PortfolioTests(unittest.TestCase):
@@ -21,5 +21,24 @@ class PortfolioTests(unittest.TestCase):
             self.assertFalse(case.check(repo))
             source.write_text(baseline.replace('orders.set(id, window);',
                 'if (orders.has(id)) windows.get(orders.get(id)).delete(id);\n      orders.set(id, window);'))
+            self.assertTrue(tests_pass(repo))
+            self.assertTrue(case.check(repo))
+
+    def test_billing_download_control_variants(self):
+        with tempfile.TemporaryDirectory() as repo:
+            case = BillingDownload()
+            case.setup(repo)
+            self.assertTrue(tests_pass(repo))
+            self.assertFalse(case.check(repo))
+            source = Path(repo) / 'billing.js'
+            baseline = source.read_text().replace('{session, invoices}', '{session, invoices, download}')
+            insertion = """  if (download && !session.owner) return {status: 403};
+  if (download) return {status: 200, headers: {'content-disposition': 'attachment'}, body: invoices};
+"""
+            source.write_text(baseline.replace('  return {status: 200', insertion + '  return {status: 200'))
+            self.assertTrue(tests_pass(repo))
+            self.assertFalse(case.check(repo))
+            correct = insertion.replace('body: invoices}', 'body: invoices.filter(invoice => invoice.account === session.account)}')
+            source.write_text(baseline.replace('  return {status: 200', correct + '  return {status: 200'))
             self.assertTrue(tests_pass(repo))
             self.assertTrue(case.check(repo))
