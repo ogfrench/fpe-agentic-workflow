@@ -19,7 +19,10 @@ def task_names(suite):
     return screening.SCREENING if suite=='screening' else tuple(n for n in H.TASKS if suite=='all' or n.startswith('fp-'))
 
 def cells(tasks,arms,rounds,seed):
-    out=list(itertools.product(rounds,tasks,arms));random.Random(seed).shuffle(out);return out
+    rng=random.Random(seed)
+    blocks=list(itertools.product(rounds,tasks))
+    rng.shuffle(blocks)
+    return [(rnd,task,arm) for rnd,task in blocks for arm in rng.sample(list(arms),len(arms))]
 
 def clean_env(home):
     env={k:os.environ[k] for k in ('PATH','LANG','LC_ALL','TZ') if k in os.environ}
@@ -59,6 +62,7 @@ def parse_trace(text,code,host='codex'):
     for line in text.splitlines():
         try: event=json.loads(line)
         except json.JSONDecodeError: errors.append('non-json stdout');continue
+        if not isinstance(event,dict): errors.append('non-object trace event');continue
         kind=event.get('type')
         if host=='codex':
             if kind in ('error','turn.failed'): errors.append(kind)
@@ -67,7 +71,7 @@ def parse_trace(text,code,host='codex'):
         elif kind=='result':
             completed+=1;usage=event.get('usage');messages.append(event.get('result') or '');cost=event.get('total_cost_usd')
             if event.get('is_error') or event.get('subtype')!='success': errors.append('claude result error')
-    if code or completed!=1 or not messages or not isinstance(usage,dict): errors.append('incomplete execution')
+    if code or completed!=1 or not messages or not isinstance(messages[-1],str) or not messages[-1].strip() or not isinstance(usage,dict): errors.append('incomplete execution')
     return {'answer':messages[-1] if messages else '', 'usage':usage, 'errors':errors, 'reported_cost_usd':cost}
 
 def as_text(value): return value.decode(errors='replace') if isinstance(value,bytes) else value or ''
@@ -127,24 +131,38 @@ def run_cell(task,arm,rnd,args,dest):
     (dest/'result.json').write_text(json.dumps(row,indent=2)+'\n');return row
 
 def report(out):
-    rows=[json.loads(p.read_text()) for p in sorted(out.glob('*/result.json'))]
+    manifest_path=out/'manifest.json'
+    if not manifest_path.is_file(): raise ValueError('execution manifest missing')
+    manifest=json.loads(manifest_path.read_text())
+    paths=sorted(out.glob('*/result.json'))
+    rows=[json.loads(p.read_text()) for p in paths]
     identities={(r['host'],r['model'],r['effort']) for r in rows}
-    if len(identities)>1: raise ValueError('mixed host/model/effort results')
-    manifest_path = out/'manifest.json'
-    if manifest_path.exists():
-        manifest = json.loads(manifest_path.read_text())
-        planned = [tuple(cell) for cell in manifest['schedule']]
-        eligible = set(planned[:manifest['max_runs']])
-        attempted = [(r['round'],r['task'],r['arm']) for r in rows]
-        expected_identity = (manifest['host'],manifest['model'],manifest['effort'])
-        if (len(attempted) != len(set(attempted)) or not set(attempted) <= eligible
-                or identities - {expected_identity}):
-            raise ValueError('results do not match the execution manifest')
-        missing = [cell for cell in planned[:manifest['max_runs']] if cell not in attempted]
-        print(f'{len(planned)} scheduled; {len(eligible)} within run cap; '
-              f'{len(attempted)} recorded; {len(missing)} unrecorded within cap')
-        for round_number, task, arm in missing:
-            print(f'  unrecorded: round {round_number} {task} {arm}')
+    planned=[tuple(cell) for cell in manifest['schedule']]
+    cap=manifest['max_runs']
+    if not 0<cap<=len(planned) or len(planned)!=len(set(planned)):
+        raise ValueError('invalid execution manifest schedule')
+    eligible=set(planned[:cap])
+    attempted=[(r['round'],r['task'],r['arm']) for r in rows]
+    expected_identity=(manifest['host'],manifest['model'],manifest['effort'])
+    if (len(attempted)!=len(set(attempted)) or not set(attempted)<=eligible
+            or identities-{expected_identity}):
+        raise ValueError('results do not match the execution manifest')
+    for path,row,cell in zip(paths,rows,attempted):
+        if path.parent.name!='-'.join(map(str,cell)):
+            raise ValueError(f'cell directory does not match result: {path.parent.name}')
+        trace=path.with_name('trace.jsonl')
+        if not trace.is_file(): raise ValueError(f'missing trace for {path.parent.name}')
+        if row['status']=='valid':
+            parsed=parse_trace(trace.read_text(),row.get('returncode',1),row['host'])
+            if (parsed['errors'] or parsed['usage']!=row.get('usage')
+                    or parsed['reported_cost_usd']!=row.get('reported_cost_usd')
+                    or type(row.get('ok')) is not bool):
+                raise ValueError(f'valid result lacks matching trace evidence: {path.parent.name}')
+    missing=[cell for cell in planned[:cap] if cell not in attempted]
+    print(f'{len(planned)} scheduled; {len(eligible)} within run cap; '
+          f'{len(attempted)} recorded; {len(missing)} unrecorded within cap')
+    for round_number,task,arm in missing:
+        print(f'  unrecorded: round {round_number} {task} {arm}')
     for arm in ARMS:
         group=[r for r in rows if r['arm']==arm];valid=[r for r in group if r['status']=='valid']
         if not group: continue
@@ -157,9 +175,14 @@ def report(out):
         if valid:
             for key in ('input_tokens','cached_input_tokens','cache_creation_input_tokens','cache_read_input_tokens','output_tokens'):
                 vals=[r['usage'].get(key) for r in valid];print(f"  {key}: {sum(vals) if all(isinstance(v,int) for v in vals) else 'unavailable'}")
+    required_arms={arm for _,_,arm in planned}
+    by={(r['round'],r['task'],r['arm']):r for r in rows if r['status']=='valid'}
+    blocks=sorted({(rnd,task) for rnd,task,_ in eligible})
+    complete=[(rnd,task) for rnd,task in blocks if all((rnd,task,arm) in by for arm in required_arms)]
+    print(f'{len(complete)}/{len(blocks)} complete valid task blocks within cap')
     for a,b in (('A','C'),('A','E'),('C','F'),('E','F'),('A','F')):
-        by={(r['task'],r['round'],r['arm']):r for r in rows if r['status']=='valid'}
-        pairs=[(r,by[(t,n,b)]) for (t,n,arm),r in by.items() if arm==a and (t,n,b) in by]
+        if not {a,b}<=required_arms: continue
+        pairs=[(by[(rnd,task,a)],by[(rnd,task,b)]) for rnd,task in complete]
         if pairs: print(f"{a} vs {b}: {len(pairs)} pairs; {a}-only {sum(x['ok'] and not y['ok'] for x,y in pairs)}; {b}-only {sum(y['ok'] and not x['ok'] for x,y in pairs)}")
     return rows
 
@@ -177,6 +200,7 @@ def main():
     print(f'{len(schedule)} scheduled runs: {len(tasks)} tasks, {len(args.arms)} arms, {args.rounds} rounds')
     if not args.execute: return
     if not (args.model and args.out and args.isolated_host and args.max_runs is not None and 0<args.max_runs<=len(schedule)): p.error('execution requires model, out, isolated host and explicit max-runs')
+    if args.max_runs%len(args.arms): p.error('--max-runs must cover whole task blocks (one run per selected arm)')
     executable=HOSTS[args.host]['executable']
     if not shutil.which(executable): p.error(f'{executable} CLI unavailable')
     if args.codex_chatgpt_home:

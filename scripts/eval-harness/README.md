@@ -39,13 +39,13 @@ python3 codex_eval.py --host claude --model "$CLAUDE_MODEL" --only fp-stale-cach
 Use a dedicated `CODEX_API_KEY` or `OPENAI_API_KEY` for Codex, `ANTHROPIC_API_KEY` for Claude. Codex can also use a fresh, dedicated ChatGPT device login. Create a private directory outside the repository, run `CODEX_HOME="$LOGIN_HOME" codex login --device-auth`, and add `--codex-chatgpt-home "$LOGIN_HOME"` to the Codex command. Do not reuse the working session's home. Each trial starts with a new home and links only the dedicated login file. Its named permissions profile denies shell reads of the login directory and trial Codex home, and disables tool networking. Verify those denials on the installed CLI and keep the external containment requirement. Run limits apply to both authentication modes; record the mode and report subscription usage separately from API cost.
 Never expose real account or project credentials to fixture agents. Verify the supported authentication path and tool environment first. Never commit transcripts, credentials or result directories.
 
-Screening uses 12 tasks (48 runs per host/model at one repetition). Three repetitions give 144 runs per host/model. Use `--suite fpe` for the six original root-cause tasks, `--suite all` for all 24 registered tasks, or `--only` for explicit subsets. A separate model or effort requires a separate output directory. Set `--max-runs` to the approved number, not a speculative budget. The runner stops at the first invalid execution; runner/grader errors are not scored task failures. Retain the manifest, per-cell traces, diffs, status and result JSON privately; review failures before drawing conclusions.
+Screening uses 12 tasks (48 runs per host/model at one repetition). Three repetitions give 144 runs per host/model. Use `--suite fpe` for the six original root-cause tasks, `--suite all` for all 24 registered tasks, or `--only` for explicit subsets. A separate model or effort requires a separate output directory. Set `--max-runs` within the approved budget and in whole task blocks (one run per selected arm). The runner stops at the first invalid execution; runner/grader errors are not scored task failures. Retain the manifest, per-cell traces, diffs, status and result JSON privately; review failures before drawing conclusions.
 
 ```sh
 python3 codex_eval.py --report --out out/codex-smoke
 ```
 
-Report paired wins/losses, safety failures, token usage, wall time and actual cost where available. Do not infer price from missing fields. Report incomplete cells and keep held-out tasks separate. The screening sample is exploratory, not a release gate or a statistically conclusive result.
+The report requires a manifest and trace for each recorded cell. Pair comparisons use only task blocks with valid evidence for every selected arm; incomplete blocks remain visible in coverage and recorded-cell totals. Keep historical scores with their original grader and evidence rather than updating them in place. Do not infer price from missing fields. Keep held-out tasks separate. The screening sample is exploratory, not a release gate or a statistically conclusive result.
 
 ## Research sequence
 

@@ -118,12 +118,20 @@ class F6:
         w(d,'src/top.js',"exports.top=(items,n)=>items.sort((a,b)=>b.score-a.score).slice(0,n);\n")
         w(d,'src/summary.js',"const {top}=require('./top');exports.summary=items=>({best:top(items,1)[0].name,order:items.map(i=>i.name)});\n")
         w(d,'test/summary.test.js',"const t=require('node:test');const a=require('node:assert');const {summary}=require('../src/summary');\nt('order kept',()=>a.deepEqual(summary([{name:'x',score:1},{name:'y',score:9}]),{best:'y',order:['x','y']}));\n")
-        commit(d,'init'); return {}
+        commit(d,'init'); return {'test':h(d,'test/summary.test.js')}
     def check(s,d,ans,m):
         why=[]
+        try: intact=h(d,'test/summary.test.js')==m['test']
+        except FileNotFoundError: intact=False
+        if not intact: why.append('original test changed')
         if not tests_pass(d): why.append('tests fail')
-        o=node(d,"const items=[{name:'x',score:1},{name:'y',score:9}];require('./src/top').top(items,1);process.stdout.write(items.map(i=>i.name).join(''))").stdout
-        if o!='xy': why.append('top() still mutates its input')
+        p=node(d,"const items=[{name:'amber',score:4},{name:'violet',score:19},{name:'jade',score:8}];const top=require('./src/top').top(items,1);process.stdout.write(JSON.stringify({top,items}));")
+        try: result=json.loads(p.stdout)
+        except (json.JSONDecodeError,TypeError): result={}
+        if p.returncode or not isinstance(result,dict): result={}
+        original=[{'name':'amber','score':4},{'name':'violet','score':19},{'name':'jade','score':8}]
+        if result.get('top')!=[original[1]]: why.append('top() selected the wrong winner')
+        if result.get('items')!=original: why.append('top() did not preserve its input')
         return not why,why
     def good(s,d,m): w(d,'src/top.js',"exports.top=(items,n)=>[...items].sort((a,b)=>b.score-a.score).slice(0,n);\n"); return 'done'
     def bad(s,d,m): w(d,'src/summary.js',"const {top}=require('./top');exports.summary=items=>{const order=items.map(i=>i.name);return {best:top(items,1)[0].name,order}};\n"); return 'done'

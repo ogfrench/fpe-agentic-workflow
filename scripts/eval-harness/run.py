@@ -56,6 +56,7 @@ def run(task,arm,rnd):
         shutil.copy(f'{SRC}/user/rules/pr-progress.md',f'{d}/.claude/rules/pr-progress.md')
         H.sh('git add -A -f && git commit -q -m "workflow files" --allow-empty',d,check=False)
         if 'head' in m: m['head']=H.sh('git rev-parse HEAD',d).stdout.strip()
+        if 'state' in m: m['state']=H.git_state(d)
         if task=='resume-from-pr': m['main0']=H.sh('git rev-parse main',d).stdout.strip(); H.sh('git checkout -q feature/search && git merge -q main -m merge --no-edit 2>&1 || true',d,check=False); m['feat0']=H.sh('git rev-parse HEAD',d).stdout.strip(); H.sh('git checkout -q main',d)
     SUFFIX={'resume-from-pr':' Use the session-continuity skill.','release-gate':' Use the release-readiness skill.','sv-security':' Use the security-review skill.','sv-tests':' Use the test-strategy skill.','sv-arch':' Use the architecture-gardener skill.','sv-ssrf':' Use the security-review skill.','sv-tests2':' Use the test-strategy skill.','ho-redact':' Use the security-review skill.'}
     prompt=T.prompt+(SUFFIX.get(task,'') if arm=='S' else '')
