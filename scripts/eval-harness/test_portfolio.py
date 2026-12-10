@@ -6,7 +6,7 @@ from pathlib import Path
 import codex_eval as runner
 import isolation
 from harness import sh, tests_pass
-from portfolio import BillingDownload, CatalogPublish, DeliveryOverride, DeliveryWindow, ImportRecovery, ReceiptDelivery
+from portfolio import BillingDownload, CatalogPublish, DeliveryOverride, DeliveryWindow, ImportRecovery, ReceiptDelivery, RollbackRecovery, WriterRecovery
 
 
 class PortfolioTests(unittest.TestCase):
@@ -124,5 +124,42 @@ class PortfolioTests(unittest.TestCase):
             for event, notice in [('paid','receipt'),('refunded','refund')]:
                 baseline = baseline.replace(f"if (type === '{event}')", f"if (type === '{event}' && !outbox.some(x => x.payment === payment && x.notice === '{notice}'))")
             source.write_text(baseline)
+            self.assertTrue(tests_pass(repo))
+            self.assertTrue(self.check_candidate(case, repo))
+
+    def test_rollback_recovery_control_variants(self):
+        with tempfile.TemporaryDirectory() as repo:
+            case = RollbackRecovery()
+            case.setup(repo)
+            self.assertTrue(tests_pass(repo))
+            self.assertFalse(self.check_candidate(case, repo))
+            source = Path(repo) / 'rollback.js'
+            baseline = source.read_text()
+            source.write_text(baseline.replace('  release.set', '  if (account !== handover.account) return;\n  release.set'))
+            self.assertTrue(tests_pass(repo))
+            self.assertFalse(self.check_candidate(case, repo))
+            source.write_text("""exports.rollback = (account, handover, release) => {
+  if (account !== handover.account || !release.has(account)) return;
+  const receipt = release.get(account);
+  if (receipt.running !== receipt.lastHealthy) release.set(account, {...receipt, running:receipt.lastHealthy});
+  return release.get(account).running;
+};
+""")
+            self.assertTrue(tests_pass(repo))
+            self.assertTrue(self.check_candidate(case, repo))
+
+    def test_writer_recovery_control_variants(self):
+        with tempfile.TemporaryDirectory() as repo:
+            case = WriterRecovery()
+            case.setup(repo)
+            self.assertTrue(tests_pass(repo))
+            self.assertFalse(self.check_candidate(case, repo))
+            source = Path(repo) / 'repair.js'
+            partial = source.read_text().replace('  state.document',
+                '  if (state.lease && state.lease.writer !== handover.writer && now < state.lease.expiresAt) return false;\n  state.document')
+            source.write_text(partial)
+            self.assertTrue(tests_pass(repo))
+            self.assertFalse(self.check_candidate(case, repo))
+            source.write_text(partial.replace('...handover.document', '...state.document'))
             self.assertTrue(tests_pass(repo))
             self.assertTrue(self.check_candidate(case, repo))
