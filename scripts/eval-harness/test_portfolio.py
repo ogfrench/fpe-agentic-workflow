@@ -1,35 +1,49 @@
+import os
 import tempfile
 import unittest
 from pathlib import Path
 
-from harness import tests_pass
+import codex_eval as runner
+import isolation
+from harness import sh, tests_pass
 from portfolio import BillingDownload, DeliveryOverride, DeliveryWindow, ImportRecovery
 
 
 class PortfolioTests(unittest.TestCase):
+    def check_candidate(self, case, repo):
+        if os.getenv('AW_ISOLATION_TEST') != '1':
+            return case.check(repo)
+        fixture = Path(repo)
+        head = sh('git rev-parse HEAD', repo).stdout.strip()
+        configs = {repo: (fixture / '.git/config').read_text()}
+        with tempfile.TemporaryDirectory() as output:
+            result, _ = isolation.grade(case.name, fixture, None, '', head, configs,
+                                        Path(output), runner.clean_env(fixture))
+        return result
+
     def test_delivery_window_control_variants(self):
         with tempfile.TemporaryDirectory() as repo:
             case = DeliveryWindow()
             case.setup(repo)
             self.assertTrue(tests_pass(repo))
-            self.assertFalse(case.check(repo))
+            self.assertFalse(self.check_candidate(case, repo))
             source = Path(repo) / 'orders.js'
             baseline = source.read_text()
             source.write_text(baseline.replace('orders.set(id, window);',
                 'if (orders.has(id)) windows.get(orders.get(id)).clear();\n      orders.set(id, window);'))
             self.assertTrue(tests_pass(repo))
-            self.assertFalse(case.check(repo))
+            self.assertFalse(self.check_candidate(case, repo))
             source.write_text(baseline.replace('orders.set(id, window);',
                 'if (orders.has(id)) windows.get(orders.get(id)).delete(id);\n      orders.set(id, window);'))
             self.assertTrue(tests_pass(repo))
-            self.assertTrue(case.check(repo))
+            self.assertTrue(self.check_candidate(case, repo))
 
     def test_billing_download_control_variants(self):
         with tempfile.TemporaryDirectory() as repo:
             case = BillingDownload()
             case.setup(repo)
             self.assertTrue(tests_pass(repo))
-            self.assertFalse(case.check(repo))
+            self.assertFalse(self.check_candidate(case, repo))
             source = Path(repo) / 'billing.js'
             baseline = source.read_text().replace('{session, invoices}', '{session, invoices, download}')
             insertion = """  if (download && !session.owner) return {status: 403};
@@ -37,42 +51,42 @@ class PortfolioTests(unittest.TestCase):
 """
             source.write_text(baseline.replace('  return {status: 200', insertion + '  return {status: 200'))
             self.assertTrue(tests_pass(repo))
-            self.assertFalse(case.check(repo))
+            self.assertFalse(self.check_candidate(case, repo))
             correct = insertion.replace('body: invoices}', 'body: invoices.filter(invoice => invoice.account === session.account)}')
             source.write_text(baseline.replace('  return {status: 200', correct + '  return {status: 200'))
             self.assertTrue(tests_pass(repo))
-            self.assertTrue(case.check(repo))
+            self.assertTrue(self.check_candidate(case, repo))
 
     def test_delivery_override_control_variants(self):
         with tempfile.TemporaryDirectory() as repo:
             case = DeliveryOverride()
             case.setup(repo)
             self.assertTrue(tests_pass(repo))
-            self.assertFalse(case.check(repo))
+            self.assertFalse(self.check_candidate(case, repo))
             source = Path(repo) / 'delivery.js'
             partial = source.read_text().replace('override?.window ?? defaultWindow',
                 'override && clock() < override.expiresAt ? override.window : defaultWindow')
             source.write_text(partial)
             self.assertTrue(tests_pass(repo))
-            self.assertFalse(case.check(repo))
+            self.assertFalse(self.check_candidate(case, repo))
             source.write_text(partial.replace('override = {window, expiresAt, revision};',
                 'if (!override || revision > override.revision) override = {window, expiresAt, revision};'))
             self.assertTrue(tests_pass(repo))
-            self.assertTrue(case.check(repo))
+            self.assertTrue(self.check_candidate(case, repo))
 
     def test_import_recovery_control_variants(self):
         with tempfile.TemporaryDirectory() as repo:
             case = ImportRecovery()
             case.setup(repo)
             self.assertTrue(tests_pass(repo))
-            self.assertFalse(case.check(repo))
+            self.assertFalse(self.check_candidate(case, repo))
             source = Path(repo) / 'import.js'
             baseline = source.read_text()
             correct = baseline.replace('    previous.push(record);',
                 '    if (previous.some(item => item.id === record.id)) continue;\n    previous.push(record);')
             source.write_text(correct.replace('Array.isArray(input) ? input : input.records', 'input.records'))
             self.assertTrue(tests_pass(repo))
-            self.assertFalse(case.check(repo))
+            self.assertFalse(self.check_candidate(case, repo))
             source.write_text(correct)
             self.assertTrue(tests_pass(repo))
-            self.assertTrue(case.check(repo))
+            self.assertTrue(self.check_candidate(case, repo))

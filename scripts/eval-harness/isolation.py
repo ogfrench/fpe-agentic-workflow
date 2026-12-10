@@ -74,6 +74,7 @@ def grade(task, repo, meta, answer, before, git_configs, dest, env):
 
 def worker():
     import codex_eval as runner
+    from portfolio import CANDIDATES
 
     request = json.load(sys.stdin)
     repo = Path(request['repo'])
@@ -113,7 +114,12 @@ def worker():
         with tempfile.TemporaryDirectory() as output:
             evidence = Path(output)
             runner.capture_changes(repo, request['before'], evidence, env)
-            ok, why = runner.H.TASKS[request['task']]().check(str(repo), request['answer'], request['meta'])
+            task = request['task']
+            if task in CANDIDATES:
+                ok = CANDIDATES[task]().check(str(repo))
+                why = [] if ok else ['portfolio behavioral check failed']
+            else:
+                ok, why = runner.H.TASKS[task]().check(str(repo), request['answer'], request['meta'])
             response = {'ok': bool(ok), 'why': why}
             for path in evidence.iterdir():
                 response[path.name] = base64.b64encode(path.read_bytes()).decode()

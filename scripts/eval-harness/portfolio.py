@@ -230,3 +230,6 @@ try {
             return json.loads(result.stdout) == [[first], [first, second], [first, second, third]]
         except json.JSONDecodeError:
             return False
+
+
+CANDIDATES = {case.name: case for case in (DeliveryWindow, BillingDownload, DeliveryOverride, ImportRecovery)}
