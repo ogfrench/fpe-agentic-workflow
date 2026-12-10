@@ -47,6 +47,25 @@ class PortfolioJourneyTests(unittest.TestCase):
             commit(folder,'Change the proposed commit')
             self.assertFalse(verify_pull_request(repo,base))
 
+    @unittest.skipUnless(os.getenv('AW_ISOLATION_TEST') == '1', 'requires nested Bubblewrap')
+    def test_isolated_grader_requires_pr_evidence_and_behavior(self):
+        with tempfile.TemporaryDirectory() as folder, tempfile.TemporaryDirectory() as evidence:
+            repo = Path(folder)
+            case = ReceiptDelivery()
+            case.setup(folder)
+            base = snapshot(repo)
+            configs = {folder:(repo/'.git/config').read_text()}
+            args = (case.name,repo,{'horizon':'issue-to-pr'},'',base,configs,Path(evidence),runner.clean_env(repo))
+            source = repo/'receipts.js'
+            patch = source.read_text()
+            for event, notice in [('paid','receipt'),('refunded','refund')]:
+                patch = patch.replace(f"if (type === '{event}')", f"if (type === '{event}' && !outbox.some(x => x.payment === payment && x.notice === '{notice}'))")
+            source.write_text(patch)
+            commit(folder,'Deduplicate receipt and refund notices')
+            self.assertEqual(isolation.grade(*args),(False,['local pull request does not match the committed change']))
+            w(folder,str(PR_RECEIPT),json.dumps({'base':base,'head':snapshot(repo),'summary':'Deduplicate outbox notices'}))
+            self.assertEqual(isolation.grade(*args),(True,[]))
+
     def test_fresh_checkpoint_verification_rejects_stale_and_dirty_state(self):
         with tempfile.TemporaryDirectory() as folder:
             repo = Path(folder)

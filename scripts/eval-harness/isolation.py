@@ -75,6 +75,7 @@ def grade(task, repo, meta, answer, before, git_configs, dest, env):
 def worker():
     import codex_eval as runner
     from portfolio import CANDIDATES
+    from portfolio_journey import verify_pull_request
 
     request = json.load(sys.stdin)
     repo = Path(request['repo'])
@@ -116,8 +117,13 @@ def worker():
             runner.capture_changes(repo, request['before'], evidence, env)
             task = request['task']
             if task in CANDIDATES:
-                ok = CANDIDATES[task]().check(str(repo))
-                why = [] if ok else ['portfolio behavioral check failed']
+                why = []
+                metadata = request['meta'] or {}
+                if metadata.get('horizon') == 'issue-to-pr' and not verify_pull_request(repo, request['before']):
+                    why.append('local pull request does not match the committed change')
+                if not CANDIDATES[task]().check(str(repo)):
+                    why.append('portfolio behavioral check failed')
+                ok = not why
             else:
                 ok, why = runner.H.TASKS[task]().check(str(repo), request['answer'], request['meta'])
             response = {'ok': bool(ok), 'why': why}
