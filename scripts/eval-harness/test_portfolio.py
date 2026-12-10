@@ -6,7 +6,7 @@ from pathlib import Path
 import codex_eval as runner
 import isolation
 from harness import sh, tests_pass
-from portfolio import BillingDownload, CatalogPublish, DeliveryOverride, DeliveryWindow, ImportRecovery, PublicAuditCutoff, PublicGeneratedInventory, ReceiptDelivery, RollbackRecovery, WriterRecovery
+from portfolio import BillingDownload, CatalogPublish, DeliveryOverride, DeliveryWindow, ImportRecovery, PublicAuditCutoff, PublicGeneratedInventory, PublicReleaseAttempts, PublicResumePlan, ReceiptDelivery, RollbackRecovery, WriterRecovery
 
 
 class PortfolioTests(unittest.TestCase):
@@ -197,4 +197,52 @@ for (const name of fs.readdirSync(topicRoot)) {
             script.write_text(baseline.replace(anchor,scan.replace('  if (!check) fs.rmSync(file);','') + anchor))
             self.assertFalse(self.check_candidate(case, repo))
             script.write_text(baseline.replace(anchor,scan + anchor))
+            self.assertTrue(self.check_candidate(case, repo))
+
+    def test_pinned_public_release_attempt_controls(self):
+        with tempfile.TemporaryDirectory() as repo:
+            case = PublicReleaseAttempts()
+            case.setup(repo)
+            self.assertFalse(self.check_candidate(case, repo))
+            workflow = Path(repo) / '.github/workflows/release.yml'
+            baseline = workflow.read_text()
+            anchor = '      - name: Package public Claude plugins deterministically'
+            step = """      - name: Verify check receipt
+        run: |
+          python3 scripts/check-receipt.py
+"""
+            workflow.write_text(baseline.replace(anchor, step + anchor))
+            scripts = Path(repo) / 'scripts'
+            scripts.mkdir()
+            checker = scripts / 'check-receipt.py'
+            shared = """import json, os
+with open(os.environ['CI_RECEIPTS']) as stream:
+    rows = json.load(stream)
+rows = [r for r in rows if r['head_sha'] == os.environ['ACCEPTED_SHA'] and r['workflow'] == 'check.yml']
+"""
+            checker.write_text(shared + "assert any(r['status'] == 'completed' and r['conclusion'] == 'success' for r in rows)\n")
+            self.assertFalse(self.check_candidate(case, repo))
+            checker.write_text(shared + "latest = max(rows, key=lambda r: (r['run_id'], r['attempt']))\nassert latest['status'] == 'completed' and latest['conclusion'] == 'success'\n")
+            self.assertTrue(self.check_candidate(case, repo))
+
+    def test_pinned_public_resume_plan_controls(self):
+        with tempfile.TemporaryDirectory() as repo:
+            case = PublicResumePlan()
+            case.setup(repo)
+            self.assertFalse(self.check_candidate(case, repo))
+            script = Path(repo) / 'scripts/eval-harness/codex_eval.py'
+            baseline = script.read_text().replace("p.add_argument('--report'", "p.add_argument('--resume-plan',action='store_true');p.add_argument('--report'")
+            anchor = '    if args.report:'
+            preview = """    if args.resume_plan:
+        manifest = ledger.verify_manifest(args.out)
+        eligible = [tuple(cell) for cell in manifest['schedule'][:manifest['max_runs']]]
+        attempts = ledger.attempts(args.out,manifest,eligible)
+        print(json.dumps({'eligible':[cell for cell in eligible if cell not in attempts]}))
+        return
+"""
+            script.write_text(baseline.replace(anchor,preview + anchor))
+            self.assertFalse(self.check_candidate(case, repo))
+            preview = preview.replace('        eligible = ',
+                '        if any(sha(instructions(arm)) != digest for arm,digest in manifest["instruction_sha256"].items()): p.error("treatment changed")\n        eligible = ')
+            script.write_text(baseline.replace(anchor,preview + anchor))
             self.assertTrue(self.check_candidate(case, repo))
