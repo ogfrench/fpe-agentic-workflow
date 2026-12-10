@@ -6,7 +6,7 @@ from pathlib import Path
 import codex_eval as runner
 import isolation
 from harness import sh, tests_pass
-from portfolio import BillingDownload, CatalogPublish, DeliveryOverride, DeliveryWindow, ImportRecovery
+from portfolio import BillingDownload, CatalogPublish, DeliveryOverride, DeliveryWindow, ImportRecovery, ReceiptDelivery
 
 
 class PortfolioTests(unittest.TestCase):
@@ -106,5 +106,23 @@ class PortfolioTests(unittest.TestCase):
             source.write_text(partial.replace('  let published = [];','  let published = [];\n  let revision = -Infinity;')
                               .replace('if (build.ok) published = build.items;',
                                        'if (build.ok && build.revision > revision) { revision = build.revision; published = build.items; }'))
+            self.assertTrue(tests_pass(repo))
+            self.assertTrue(self.check_candidate(case, repo))
+
+    def test_receipt_delivery_control_variants(self):
+        with tempfile.TemporaryDirectory() as repo:
+            case = ReceiptDelivery()
+            case.setup(repo)
+            self.assertTrue(tests_pass(repo))
+            self.assertFalse(self.check_candidate(case, repo))
+            source = Path(repo) / 'receipts.js'
+            baseline = source.read_text()
+            source.write_text('const seen = new Set();\n' + baseline.replace(
+                '    if (type', '    if (seen.has(eventId)) return; seen.add(eventId);\n    if (type', 1))
+            self.assertTrue(tests_pass(repo))
+            self.assertFalse(self.check_candidate(case, repo))
+            for event, notice in [('paid','receipt'),('refunded','refund')]:
+                baseline = baseline.replace(f"if (type === '{event}')", f"if (type === '{event}' && !outbox.some(x => x.payment === payment && x.notice === '{notice}'))")
+            source.write_text(baseline)
             self.assertTrue(tests_pass(repo))
             self.assertTrue(self.check_candidate(case, repo))

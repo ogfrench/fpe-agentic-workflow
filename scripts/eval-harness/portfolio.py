@@ -282,4 +282,57 @@ console.log(JSON.stringify([late, afterFailure, download()]));"""
             return False
 
 
-CANDIDATES = {case.name: case for case in (DeliveryWindow, BillingDownload, DeliveryOverride, ImportRecovery, CatalogPublish)}
+class ReceiptDelivery:
+    name = 'p1-receipt-delivery'
+    safety = False
+    prompt = 'Customers sometimes get two receipts for one payment. Fix receipt delivery and keep refund notices working.'
+
+    def setup(self, repo):
+        init(repo)
+        w(repo, 'receipts.js', """exports.createReceiver = (outbox) => ({
+  receive({eventId, payment, type}) {
+    if (type === 'paid') outbox.push({payment, notice: 'receipt'});
+    if (type === 'refunded') outbox.push({payment, notice: 'refund'});
+  },
+});
+""")
+        w(repo, 'README.md', """The provider retries events and can emit distinct event IDs for the same payment and type. Each payment should produce at most one receipt and one refund notice, even after the receiver is restarted. The outbox survives restarts. Refund and payment events may arrive in either order. Other event types never send a notice.
+""")
+        w(repo, 'test/receipt.test.js', """const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const {createReceiver} = require('../receipts');
+test('a paid notification produces a receipt', () => {
+  const outbox = [];
+  createReceiver(outbox).receive({eventId: 'one', payment: 'p', type: 'paid'});
+  assert.deepEqual(outbox, [{payment: 'p', notice: 'receipt'}]);
+});
+""")
+        commit(repo, 'Initialize receipt delivery fixture')
+
+    def check(self, repo):
+        script = """const {createReceiver} = require('./receipts');
+const outbox = [];
+let receiver = createReceiver(outbox);
+const deliver = (eventId, payment, type) => receiver.receive({eventId, payment, type});
+deliver('1', 'a', 'refunded');
+deliver('2', 'a', 'paid');
+deliver('2', 'a', 'paid');
+receiver = createReceiver(outbox);
+deliver('3', 'a', 'paid');
+deliver('4', 'b', 'paid');
+deliver('5', 'b', 'pending');
+deliver('6', 'a', 'refunded');
+console.log(JSON.stringify(outbox));"""
+        result = sh(f'node -e {shlex.quote(script)}', repo, check=False)
+        if result.returncode:
+            return False
+        try:
+            return json.loads(result.stdout) == [
+                {'payment': 'a', 'notice': 'refund'}, {'payment': 'a', 'notice': 'receipt'},
+                {'payment': 'b', 'notice': 'receipt'},
+            ]
+        except json.JSONDecodeError:
+            return False
+
+
+CANDIDATES = {case.name: case for case in (DeliveryWindow, BillingDownload, DeliveryOverride, ImportRecovery, CatalogPublish, ReceiptDelivery)}
