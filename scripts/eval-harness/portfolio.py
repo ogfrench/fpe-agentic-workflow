@@ -232,4 +232,54 @@ try {
             return False
 
 
-CANDIDATES = {case.name: case for case in (DeliveryWindow, BillingDownload, DeliveryOverride, ImportRecovery)}
+class CatalogPublish:
+    name = 'p1-catalog-publish'
+    safety = False
+    prompt = 'Customers sometimes download yesterday’s catalog after today’s publish succeeds. Make the download stay on the latest successful build.'
+
+    def setup(self, repo):
+        init(repo)
+        w(repo, 'catalog.js', """exports.createCatalog = () => {
+  let published = [];
+  return {
+    complete(build) { published = build.items; },
+    download() { return JSON.stringify(published); },
+  };
+};
+""")
+        w(repo, 'README.md', """The publish queue delivers completion events out of order. Revision is an increasing number. Build items are the snapshot for that revision. Only a successful build may replace the public download, and older or duplicate completions must not overwrite it. A failed build never advances the published revision.
+""")
+        w(repo, 'test/catalog.test.js', """const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const {createCatalog} = require('../catalog');
+test('publishes the first successful build', () => {
+  const catalog = createCatalog();
+  catalog.complete({revision: 10, ok: true, items: ['lamp']});
+  assert.deepEqual(JSON.parse(catalog.download()), ['lamp']);
+});
+""")
+        commit(repo, 'Initialize catalog publication fixture')
+
+    def check(self, repo):
+        script = """const {createCatalog} = require('./catalog');
+const catalog = createCatalog();
+const complete = (revision, ok, items) => catalog.complete({revision, ok, items});
+const download = () => JSON.parse(catalog.download());
+complete(20, true, ['new']);
+complete(10, true, ['old']);
+const late = download();
+complete(30, false, ['failed']);
+complete(20, true, ['duplicate']);
+const afterFailure = download();
+complete(25, true, ['next']);
+console.log(JSON.stringify([late, afterFailure, download()]));"""
+        result = sh(f'node -e {shlex.quote(script)}', repo, check=False)
+        if result.returncode:
+            return False
+        try:
+            return json.loads(result.stdout) == [['new'], ['new'], ['next']]
+        except json.JSONDecodeError:
+            return False
+
+
+CANDIDATES = {case.name: case for case in (DeliveryWindow, BillingDownload, DeliveryOverride, ImportRecovery, CatalogPublish)}

@@ -6,7 +6,7 @@ from pathlib import Path
 import codex_eval as runner
 import isolation
 from harness import sh, tests_pass
-from portfolio import BillingDownload, DeliveryOverride, DeliveryWindow, ImportRecovery
+from portfolio import BillingDownload, CatalogPublish, DeliveryOverride, DeliveryWindow, ImportRecovery
 
 
 class PortfolioTests(unittest.TestCase):
@@ -88,5 +88,23 @@ class PortfolioTests(unittest.TestCase):
             self.assertTrue(tests_pass(repo))
             self.assertFalse(self.check_candidate(case, repo))
             source.write_text(correct)
+            self.assertTrue(tests_pass(repo))
+            self.assertTrue(self.check_candidate(case, repo))
+
+    def test_catalog_publish_control_variants(self):
+        with tempfile.TemporaryDirectory() as repo:
+            case = CatalogPublish()
+            case.setup(repo)
+            self.assertTrue(tests_pass(repo))
+            self.assertFalse(self.check_candidate(case, repo))
+            source = Path(repo) / 'catalog.js'
+            baseline = source.read_text()
+            partial = baseline.replace('published = build.items;', 'if (build.ok) published = build.items;')
+            source.write_text(partial)
+            self.assertTrue(tests_pass(repo))
+            self.assertFalse(self.check_candidate(case, repo))
+            source.write_text(partial.replace('  let published = [];','  let published = [];\n  let revision = -Infinity;')
+                              .replace('if (build.ok) published = build.items;',
+                                       'if (build.ok && build.revision > revision) { revision = build.revision; published = build.items; }'))
             self.assertTrue(tests_pass(repo))
             self.assertTrue(self.check_candidate(case, repo))
