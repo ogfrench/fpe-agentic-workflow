@@ -11,7 +11,7 @@ from portfolio import BillingDownload, CatalogPublish, DeliveryOverride, Deliver
 
 
 from portfolio_plan import plan
-from portfolio_journey import HANDOVER, PR_RECEIPT, snapshot, verify_checkpoint, verify_pull_request
+from portfolio_journey import HANDOVER, PR_RECEIPT, snapshot, verify_checkpoint, verify_completed_handoff, verify_pull_request
 
 
 class PortfolioPlanTests(unittest.TestCase):
@@ -80,6 +80,11 @@ class PortfolioJourneyTests(unittest.TestCase):
             self.assertFalse(verify_checkpoint(repo,base))
             w(folder,str(HANDOVER),'Changed after the checkpoint')
             self.assertFalse(verify_checkpoint(repo,checkpoint))
+            self.assertFalse(verify_completed_handoff(repo,base,checkpoint))
+            w(folder,'fix.txt','implemented during the fresh session')
+            commit(folder,'Complete the resumed work')
+            self.assertTrue(verify_completed_handoff(repo,base,checkpoint))
+            self.assertFalse(verify_completed_handoff(repo,base,base))
 
 
 class PortfolioTests(unittest.TestCase):

@@ -75,7 +75,7 @@ def grade(task, repo, meta, answer, before, git_configs, dest, env):
 def worker():
     import codex_eval as runner
     from portfolio import CANDIDATES
-    from portfolio_journey import verify_pull_request
+    from portfolio_journey import verify_completed_handoff, verify_pull_request
 
     request = json.load(sys.stdin)
     repo = Path(request['repo'])
@@ -121,6 +121,8 @@ def worker():
                 metadata = request['meta'] or {}
                 if metadata.get('horizon') == 'issue-to-pr' and not verify_pull_request(repo, request['before']):
                     why.append('local pull request does not match the committed change')
+                if metadata.get('horizon') == 'multi-session' and not verify_completed_handoff(repo, request['before'], metadata.get('checkpoint')):
+                    why.append('final commit does not preserve the first session checkpoint')
                 if not CANDIDATES[task]().check(str(repo)):
                     why.append('portfolio behavioral check failed')
                 ok = not why

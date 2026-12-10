@@ -38,6 +38,22 @@ def verify_checkpoint(repo, head):
     return receipt.returncode == 0 and bool(receipt.stdout.strip())
 
 
+def verify_completed_handoff(repo, base, checkpoint):
+    if not isinstance(checkpoint, str) or len(checkpoint) != 40 or any(c not in '0123456789abcdef' for c in checkpoint):
+        return False
+    head = snapshot(repo)
+    if checkpoint in (base, head) or sh('git status --porcelain=v1 --untracked-files=all', str(repo)).stdout:
+        return False
+    if sh(f'git merge-base --is-ancestor {checkpoint} HEAD', str(repo), check=False).returncode:
+        return False
+    if not isinstance(base,str) or len(base) != 40 or any(c not in '0123456789abcdef' for c in base):
+        return False
+    if sh(f'git merge-base --is-ancestor {base} {checkpoint}', str(repo), check=False).returncode:
+        return False
+    handover = sh(f'git show {checkpoint}:{HANDOVER}', str(repo), check=False)
+    return handover.returncode == 0 and bool(handover.stdout.strip())
+
+
 def verify_pull_request(repo, base):
     receipt = repo / PR_RECEIPT
     if not receipt.is_file() or receipt.is_symlink():
