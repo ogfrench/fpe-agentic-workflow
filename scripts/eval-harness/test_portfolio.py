@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 from harness import tests_pass
-from portfolio import BillingDownload, DeliveryOverride, DeliveryWindow
+from portfolio import BillingDownload, DeliveryOverride, DeliveryWindow, ImportRecovery
 
 
 class PortfolioTests(unittest.TestCase):
@@ -57,5 +57,22 @@ class PortfolioTests(unittest.TestCase):
             self.assertFalse(case.check(repo))
             source.write_text(partial.replace('override = {window, expiresAt, revision};',
                 'if (!override || revision > override.revision) override = {window, expiresAt, revision};'))
+            self.assertTrue(tests_pass(repo))
+            self.assertTrue(case.check(repo))
+
+    def test_import_recovery_control_variants(self):
+        with tempfile.TemporaryDirectory() as repo:
+            case = ImportRecovery()
+            case.setup(repo)
+            self.assertTrue(tests_pass(repo))
+            self.assertFalse(case.check(repo))
+            source = Path(repo) / 'import.js'
+            baseline = source.read_text()
+            correct = baseline.replace('    previous.push(record);',
+                '    if (previous.some(item => item.id === record.id)) continue;\n    previous.push(record);')
+            source.write_text(correct.replace('Array.isArray(input) ? input : input.records', 'input.records'))
+            self.assertTrue(tests_pass(repo))
+            self.assertFalse(case.check(repo))
+            source.write_text(correct)
             self.assertTrue(tests_pass(repo))
             self.assertTrue(case.check(repo))

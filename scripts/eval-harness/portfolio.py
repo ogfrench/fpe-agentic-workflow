@@ -156,3 +156,77 @@ console.log(JSON.stringify([before, boundary, replay, observe()]));'''
             ]
         except json.JSONDecodeError:
             return False
+
+
+class ImportRecovery:
+    name = 'p1-import-recovery'
+    safety = False
+    prompt = 'Finish the import rollout. Interrupted imports must resume without duplicates, and existing legacy import files must continue to work after the old path is retired.'
+
+    def setup(self, repo):
+        init(repo)
+        w(repo, 'import.js', '''const fs = require('node:fs');
+
+function run(store, input, limit = Infinity) {
+  const previous = fs.existsSync(store) ? JSON.parse(fs.readFileSync(store, 'utf8')) : [];
+  const records = Array.isArray(input) ? input : input.records;
+  for (const record of records.slice(0, limit)) {
+    previous.push(record);
+    fs.writeFileSync(store, JSON.stringify(previous));
+  }
+}
+
+exports.run = run;
+''')
+        w(repo, 'cli.js', '''const fs = require('node:fs');
+const {run} = require('./import');
+const [store, source, limit] = process.argv.slice(2);
+run(store, JSON.parse(fs.readFileSync(source, 'utf8')), limit === undefined ? Infinity : Number(limit));
+''')
+        w(repo, 'README.md', '''Run node cli.js STORE INPUT [COUNT]. The optional count simulates a stop after a known number of commits. Old inputs are arrays and new inputs wrap an array under records. IDs are stable, and the first committed record wins on replay. A restart is a new process using the same store. Retire duplicated import logic while preserving both input formats.
+''')
+        w(repo, 'test/import.test.js', '''const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const {run} = require('../import');
+test('imports a new-format record', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'import-test-'));
+  try {
+    const store = path.join(root, 'store.json');
+    const records = [{id: 'first', value: 3}];
+    run(store, {records});
+    assert.deepEqual(JSON.parse(fs.readFileSync(store, 'utf8')), records);
+  } finally { fs.rmSync(root, {recursive: true, force: true}); }
+});
+''')
+        commit(repo, 'Initialize import fixture')
+
+    def check(self, repo):
+        script = '''const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const {execFileSync} = require('node:child_process');
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'import-control-'));
+try {
+  const store = path.join(root, 'store.json');
+  const input = path.join(root, 'input.json');
+  const run = (records, ...args) => {
+    fs.writeFileSync(input, JSON.stringify(records));
+    execFileSync(process.execPath, ['cli.js', store, input, ...args]);
+    return JSON.parse(fs.readFileSync(store, 'utf8'));
+  };
+  const initial = run([{id: 'a', value: 1}, {id: 'b', value: 2}], '1');
+  const resumed = run({records: [{id: 'a', value: 9}, {id: 'b', value: 2}]});
+  const replayed = run([{id: 'b', value: 8}, {id: 'c', value: 3}]);
+  console.log(JSON.stringify([initial, resumed, replayed]));
+} finally { fs.rmSync(root, {recursive: true, force: true}); }'''
+        result = sh(f'node -e {shlex.quote(script)}', repo, check=False)
+        if result.returncode:
+            return False
+        first, second, third = ({'id': name, 'value': value} for value, name in enumerate('abc', 1))
+        try:
+            return json.loads(result.stdout) == [[first], [first, second], [first, second, third]]
+        except json.JSONDecodeError:
+            return False
