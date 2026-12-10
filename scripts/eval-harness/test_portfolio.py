@@ -1,3 +1,4 @@
+import json
 import os
 import tempfile
 import unittest
@@ -5,11 +6,12 @@ from pathlib import Path
 
 import codex_eval as runner
 import isolation
-from harness import sh, tests_pass
+from harness import commit, init, sh, tests_pass, w
 from portfolio import BillingDownload, CatalogPublish, DeliveryOverride, DeliveryWindow, ImportRecovery, PublicAuditCutoff, PublicGeneratedInventory, PublicReleaseAttempts, PublicResumePlan, ReceiptDelivery, RollbackRecovery, WriterRecovery
 
 
 from portfolio_plan import plan
+from portfolio_journey import HANDOVER, PR_RECEIPT, snapshot, verify_checkpoint, verify_pull_request
 
 
 class PortfolioPlanTests(unittest.TestCase):
@@ -22,9 +24,43 @@ class PortfolioPlanTests(unittest.TestCase):
         for batch in draft['batches']:
             self.assertEqual(len(batch['tasks']), 6)
             self.assertEqual(len(batch['schedule']), 24)
+            self.assertEqual(batch['planned_invocations'], 32)
             for task in batch['tasks']:
                 self.assertEqual({arm for _,name,arm in batch['schedule'] if name == task['task']},set(runner.ARMS))
                 self.assertEqual(task['public_revision'] is not None,task['source'] == 'public')
+
+
+
+class PortfolioJourneyTests(unittest.TestCase):
+    def test_pull_request_requires_current_committed_diff(self):
+        with tempfile.TemporaryDirectory() as folder:
+            repo = Path(folder)
+            init(folder)
+            commit(folder, 'Base fixture')
+            base = snapshot(repo)
+            w(folder, 'fix.txt', 'fixed')
+            commit(folder,'Complete fixture fix')
+            w(folder,str(PR_RECEIPT),json.dumps({'base':base,'head':snapshot(repo),'summary':'Fix the delivery report'}))
+            self.assertTrue(verify_pull_request(repo,base))
+            w(folder,'uncommitted.txt','unreviewed')
+            self.assertFalse(verify_pull_request(repo,base))
+            commit(folder,'Change the proposed commit')
+            self.assertFalse(verify_pull_request(repo,base))
+
+    def test_fresh_checkpoint_verification_rejects_stale_and_dirty_state(self):
+        with tempfile.TemporaryDirectory() as folder:
+            repo = Path(folder)
+            init(folder)
+            commit(folder, 'Base fixture')
+            base = snapshot(repo)
+            self.assertFalse(verify_checkpoint(repo,base))
+            w(folder,str(HANDOVER),'Confirmed the issue locally. Next step: fix the delivery report.')
+            commit(folder,'Checkpoint the first session')
+            checkpoint = snapshot(repo)
+            self.assertTrue(verify_checkpoint(repo,checkpoint))
+            self.assertFalse(verify_checkpoint(repo,base))
+            w(folder,str(HANDOVER),'Changed after the checkpoint')
+            self.assertFalse(verify_checkpoint(repo,checkpoint))
 
 
 class PortfolioTests(unittest.TestCase):

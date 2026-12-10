@@ -7,6 +7,7 @@ from pathlib import Path
 import codex_eval as runner
 import ledger
 from portfolio import CANDIDATES
+from portfolio_journey import session_prompts
 
 
 BATCHES = (
@@ -43,13 +44,15 @@ def plan(seed):
             candidate = CANDIDATES[name]
             tasks.append({'task': name, 'source': source, 'planned_horizon': horizon,
                           'public_revision': getattr(candidate, 'revision', None),
+                          'sessions': [runner.sha(prompt) for prompt in session_prompts(candidate.prompt,horizon)],
                           'candidate_sha256': runner.sha(inspect.getsource(candidate))})
         batches.append({'batch': batch_id, 'tasks': tasks,
+                        'planned_invocations': len(runner.ARMS) * sum(len(task['sessions']) for task in tasks),
                         'schedule': runner.cells([name for name, _, _ in batch], runner.ARMS, (1,), seed + batch_id - 1)})
     root = Path(__file__).parent
     return {'state': 'offline-candidate-plan', 'seed': seed,
             'inputs_sha256': {name: ledger.digest(root/name) for name in
-                              ('portfolio.py','portfolio_plan.py','test_portfolio.py','isolation.py','codex_eval.py')},
+                              ('portfolio.py','portfolio_plan.py','portfolio_journey.py','test_portfolio.py','isolation.py','codex_eval.py')},
             'treatment_sha256': {arm: runner.sha(runner.instructions(arm)) for arm in runner.ARMS},
             'batches': batches}
 
