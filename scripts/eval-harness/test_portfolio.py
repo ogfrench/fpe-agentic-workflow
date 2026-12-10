@@ -34,6 +34,27 @@ class PortfolioPlanTests(unittest.TestCase):
 
 
 
+    def test_batch_cli_rejects_stale_plan_and_insufficient_cap(self):
+        import sys
+
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder)/'plan.json'
+            draft = plan(41)
+            path.write_text(json.dumps(draft))
+            args = [sys.executable,str(Path(runner.__file__)), '--portfolio-plan',str(path),'--portfolio-batch','1']
+            dry = subprocess.run(args,capture_output=True,text=True,check=True)
+            self.assertIn('24 scheduled trajectories; 32 planned invocations',dry.stdout)
+            capped = subprocess.run([*args,'--execute','--max-runs','24','--max-invocations','31'],
+                                    capture_output=True,text=True)
+            self.assertNotEqual(capped.returncode,0)
+            self.assertIn('caps matching the complete planned batch',capped.stderr)
+            draft['batches'][0]['tasks'][0]['sessions'][0] = 'changed'
+            path.write_text(json.dumps(draft))
+            stale = subprocess.run(args,capture_output=True,text=True)
+            self.assertNotEqual(stale.returncode,0)
+            self.assertIn('portfolio plan or its frozen inputs changed',stale.stderr)
+
+
 class PortfolioJourneyTests(unittest.TestCase):
     def test_pull_request_requires_current_committed_diff(self):
         with tempfile.TemporaryDirectory() as folder:

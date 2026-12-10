@@ -47,6 +47,10 @@ python3 codex_eval.py --report --out out/codex-smoke
 
 The report requires a manifest and trace for each recorded cell. Pair comparisons use only task blocks with valid evidence for every selected arm; incomplete blocks remain visible in coverage and recorded-cell totals. Keep historical scores with their original grader and evidence rather than updating them in place. Do not infer price from missing fields. Keep held-out tasks separate. The screening sample is exploratory, not a release gate or a statistically conclusive result.
 
+## Candidate portfolio
+
+Generate a plan with `python3 portfolio_plan.py > plan.json`. Inspect either batch with `python3 codex_eval.py --portfolio-plan plan.json --portfolio-batch 1`. Each batch has 24 trajectories and 32 invocations. The two-session trajectories use a fresh Codex home for each session, preserve the fixture, and verify the committed handoff before session two. Offline tests can exercise the path with scripted sessions. Candidate screening needs a frozen portfolio, independent holdouts, and a separately approved budget. The execute path requires the exact plan, explicit `--max-runs 24 --max-invocations 32`, and the usual host and authentication arguments.
+
 ## Research sequence
 
 1. Validate deterministic oracles and native isolation. Freeze prompts, graders and runner version before screening.

@@ -283,7 +283,12 @@ def report(out):
     for round_number,task,arm in missing:
         print(f'  unrecorded: round {round_number} {task} {arm}')
     if 'run_id' in manifest:
-        print(f'{len(states)}/{cap} invocation slots reserved; {cap-len(states)} unrun within cap')
+        if 'portfolio_horizons' in manifest:
+            reserved=sum(2 if manifest['portfolio_horizons'][task]=='multi-session' else 1 for _,task,_ in states)
+            maximum=manifest['max_invocations']
+            print(f'{len(states)}/{cap} trajectories reserved; {reserved}/{maximum} invocation slots reserved')
+        else:
+            print(f'{len(states)}/{cap} invocation slots reserved; {cap-len(states)} unrun within cap')
         for cell, state in states.items():
             if state != 'valid': print(f"  {' '.join(map(str,cell))}: {state}")
     for arm in ARMS:
@@ -312,21 +317,40 @@ def report(out):
         if pairs: print(f"{a} vs {b}: {len(pairs)} pairs; {a}-only {sum(x['ok'] and not y['ok'] for x,y in pairs)}; {b}-only {sum(y['ok'] and not x['ok'] for x,y in pairs)}")
     return rows
 
+def select_portfolio_batch(args):
+    from portfolio_plan import plan
+
+    provided=ledger.read_json(args.portfolio_plan)
+    expected=json.loads(json.dumps(plan(args.seed)))
+    if provided != expected:
+        raise ValueError('portfolio plan or its frozen inputs changed')
+    batch=provided['batches'][args.portfolio_batch-1]
+    args.portfolio_horizons={task['task']:task['planned_horizon'] for task in batch['tasks']}
+    args.portfolio_plan_sha256=ledger.digest(args.portfolio_plan)
+    return [tuple(cell) for cell in batch['schedule']],batch['planned_invocations']
+
+
 def manifest_settings(args, schedule, executable):
     version = subprocess.run([executable, '--version'], env=clean_env(Path('/nonexistent')),
                              capture_output=True, text=True, check=True, timeout=15).stdout.strip()
     sources = {path.name:ledger.digest(path) for path in sorted(Path(__file__).parent.glob('*.py'))}
-    return {'auth_mode':'chatgpt' if args.codex_chatgpt_home else 'api','host':args.host,
+    from portfolio import CANDIDATES
+
+    settings={'auth_mode':'chatgpt' if args.codex_chatgpt_home else 'api','host':args.host,
             'model':args.model,'effort':args.effort,'cli':version,'cli_sha256':ledger.digest(Path(executable)),
             'cli_runtime_sha256':{path.name:ledger.digest(path) for path in codex_runtime_files(Path(executable).resolve())},
             'config_sha256':ledger.digest(CONFIG),'seed':args.seed,'schedule':[list(cell) for cell in schedule],
             'max_runs':args.max_runs,'timeout':args.timeout,
             'instruction_sha256':{arm:sha(instructions(arm)) for arm in args.arms},
-            'fixture_sha256':{task:sha(inspect.getsource(H.TASKS[task])) for _,task,_ in schedule},
+            'fixture_sha256':{task:sha(inspect.getsource(CANDIDATES[task] if task in CANDIDATES else H.TASKS[task])) for _,task,_ in schedule},
             'grader_sha256':sha(json.dumps(sources, sort_keys=True)), 'source_sha256':sources,
             'configured_invocation':command(args.host,args.model,args.effort,'',chatgpt=True),
             'grader_timeout':isolation.GRADER_TIMEOUT,
             'runtime_sha256':{tool:ledger.digest(Path(shutil.which(tool))) for tool in ('bwrap','node','git')}}
+    if getattr(args,'portfolio_plan',None):
+        settings.update(portfolio_plan_sha256=args.portfolio_plan_sha256,portfolio_batch=args.portfolio_batch,
+                        max_invocations=args.max_invocations,portfolio_horizons=args.portfolio_horizons)
+    return settings
 
 
 def execute_schedule(args, schedule, settings, run=run_cell):
@@ -361,7 +385,10 @@ def execute_schedule(args, schedule, settings, run=run_cell):
 
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--host',choices=tuple(HOSTS),default='codex');p.add_argument('--model');p.add_argument('--effort');p.add_argument('--suite',choices=('screening','fpe','all'),default='screening');p.add_argument('--arms',nargs='+',choices=ARMS,default=list(ARMS));p.add_argument('--rounds',type=int,default=1);p.add_argument('--seed',type=int,default=41);p.add_argument('--only',nargs='+',choices=tuple(H.TASKS));p.add_argument('--out',type=Path);p.add_argument('--timeout',type=int,default=900);p.add_argument('--max-runs',type=int);p.add_argument('--codex-chatgpt-home',type=Path);p.add_argument('--execute',action='store_true');p.add_argument('--resume',action='store_true');p.add_argument('--isolated-host',action='store_true');p.add_argument('--report',action='store_true');p.add_argument('--validate',action='store_true');args=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--host',choices=tuple(HOSTS),default='codex');p.add_argument('--model');p.add_argument('--effort');p.add_argument('--suite',choices=('screening','fpe','all'),default='screening');p.add_argument('--arms',nargs='+',choices=ARMS,default=list(ARMS));p.add_argument('--rounds',type=int,default=1);p.add_argument('--seed',type=int,default=41);p.add_argument('--only',nargs='+',choices=tuple(H.TASKS));p.add_argument('--out',type=Path);p.add_argument('--timeout',type=int,default=900);p.add_argument('--max-runs',type=int);p.add_argument('--codex-chatgpt-home',type=Path);p.add_argument('--execute',action='store_true');p.add_argument('--resume',action='store_true');p.add_argument('--isolated-host',action='store_true');p.add_argument('--report',action='store_true');p.add_argument('--validate',action='store_true');p.add_argument('--portfolio-plan',type=Path);p.add_argument('--portfolio-batch',type=int,choices=(1,2));p.add_argument('--max-invocations',type=int);args=p.parse_args()
+    if args.portfolio_plan and not args.portfolio_batch: p.error('--portfolio-plan requires --portfolio-batch')
+    if args.portfolio_batch and not args.portfolio_plan: p.error('--portfolio-batch requires --portfolio-plan')
+    if args.max_invocations is not None and not args.portfolio_plan: p.error('--max-invocations requires --portfolio-plan')
     if args.report:
         if not args.out: p.error('--report requires --out')
         report(args.out);return
@@ -370,8 +397,19 @@ def main():
     args.effort=args.effort or HOSTS[args.host]['default_effort']
     if args.effort not in HOSTS[args.host]['efforts']: p.error('unsupported configured effort for host')
     if args.rounds<1 or args.timeout<1 or len(set(args.arms))!=len(args.arms): p.error('invalid schedule')
-    tasks=tuple(dict.fromkeys(args.only or task_names(args.suite)));schedule=cells(tasks,args.arms,range(1,args.rounds+1),args.seed)
-    print(f'{len(schedule)} scheduled runs: {len(tasks)} tasks, {len(args.arms)} arms, {args.rounds} rounds')
+    if args.portfolio_plan:
+        if args.only or args.rounds != 1 or tuple(args.arms) != ARMS or args.suite != 'screening':
+            p.error('portfolio runs use only the planned schedule and all four arms')
+        try:
+            schedule,invocations=select_portfolio_batch(args)
+        except (OSError,ValueError) as error:
+            p.error(str(error))
+        print(f'{len(schedule)} scheduled trajectories; {invocations} planned invocations')
+        if args.execute and (args.max_runs != len(schedule) or args.max_invocations != invocations):
+            p.error('portfolio execution requires caps matching the complete planned batch')
+    else:
+        tasks=tuple(dict.fromkeys(args.only or task_names(args.suite)));schedule=cells(tasks,args.arms,range(1,args.rounds+1),args.seed)
+        print(f'{len(schedule)} scheduled runs: {len(tasks)} tasks, {len(args.arms)} arms, {args.rounds} rounds')
     if args.resume and not args.execute: p.error('--resume requires --execute')
     if not args.execute: return
     if not (args.model and args.out and args.isolated_host and args.max_runs is not None and 0<args.max_runs<=len(schedule)): p.error('execution requires model, out, isolated host and explicit max-runs')
