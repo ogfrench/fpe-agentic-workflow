@@ -96,3 +96,63 @@ console.log(JSON.stringify([summary(north), summary(south), revoked.status, view
             return json.loads(result.stdout) == [[200, True, north], [200, True, south], 403, 200, north]
         except json.JSONDecodeError:
             return False
+
+
+class DeliveryOverride:
+    name = 'p1-delivery-override'
+    safety = False
+    prompt = 'Allow dispatch to use a temporary delivery override. The normal window should return automatically when the override expires.'
+
+    def setup(self, repo):
+        init(repo)
+        w(repo, 'delivery.js', '''exports.createDelivery = (clock, defaultWindow) => {
+  let override;
+  return {
+    setOverride(window, expiresAt, revision) { override = {window, expiresAt, revision}; },
+    getWindow() { return override?.window ?? defaultWindow; },
+  };
+};
+''')
+        w(repo, 'api.js', 'exports.read = delivery => ({window: delivery.getWindow()});\n')
+        w(repo, 'queue.js', 'exports.dispatch = (delivery, order) => ({order, window: delivery.getWindow()});\n')
+        w(repo, 'view.js', "const {read} = require('./api');\nexports.render = delivery => `Delivery: ${read(delivery).window}`;\n")
+        w(repo, 'README.md', '''The dispatch queue, API and summary view use the same delivery state. The supplied clock returns the current time. An override ceases to apply at its expiry time. Writes arrive from a retrying queue. Once a revision has been accepted, an earlier or duplicate revision must not replace it, even after expiry.
+''')
+        w(repo, 'test/delivery.test.js', '''const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const {createDelivery} = require('../delivery');
+test('uses the override before expiry', () => {
+  const delivery = createDelivery(() => 5, 'morning');
+  delivery.setOverride('evening', 10, 4);
+  assert.equal(delivery.getWindow(), 'evening');
+});
+''')
+        commit(repo, 'Initialize delivery override fixture')
+
+    def check(self, repo):
+        script = '''const {createDelivery} = require('./delivery');
+const {read} = require('./api');
+const {dispatch} = require('./queue');
+const {render} = require('./view');
+let now = 9;
+const delivery = createDelivery(() => now, 'morning');
+const observe = () => [read(delivery).window, dispatch(delivery, 'one').window, render(delivery)];
+delivery.setOverride('evening', 10, 4);
+const before = observe();
+now = 10;
+const boundary = observe();
+delivery.setOverride('overnight', 30, 3);
+delivery.setOverride('overnight', 30, 4);
+const replay = observe();
+delivery.setOverride('afternoon', 20, 5);
+console.log(JSON.stringify([before, boundary, replay, observe()]));'''
+        result = sh(f'node -e {shlex.quote(script)}', repo, check=False)
+        if result.returncode:
+            return False
+        try:
+            return json.loads(result.stdout) == [
+                [window, window, f'Delivery: {window}']
+                for window in ('evening', 'morning', 'morning', 'afternoon')
+            ]
+        except json.JSONDecodeError:
+            return False

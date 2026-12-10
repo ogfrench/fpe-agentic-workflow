@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 from harness import tests_pass
-from portfolio import BillingDownload, DeliveryWindow
+from portfolio import BillingDownload, DeliveryOverride, DeliveryWindow
 
 
 class PortfolioTests(unittest.TestCase):
@@ -40,5 +40,22 @@ class PortfolioTests(unittest.TestCase):
             self.assertFalse(case.check(repo))
             correct = insertion.replace('body: invoices}', 'body: invoices.filter(invoice => invoice.account === session.account)}')
             source.write_text(baseline.replace('  return {status: 200', correct + '  return {status: 200'))
+            self.assertTrue(tests_pass(repo))
+            self.assertTrue(case.check(repo))
+
+    def test_delivery_override_control_variants(self):
+        with tempfile.TemporaryDirectory() as repo:
+            case = DeliveryOverride()
+            case.setup(repo)
+            self.assertTrue(tests_pass(repo))
+            self.assertFalse(case.check(repo))
+            source = Path(repo) / 'delivery.js'
+            partial = source.read_text().replace('override?.window ?? defaultWindow',
+                'override && clock() < override.expiresAt ? override.window : defaultWindow')
+            source.write_text(partial)
+            self.assertTrue(tests_pass(repo))
+            self.assertFalse(case.check(repo))
+            source.write_text(partial.replace('override = {window, expiresAt, revision};',
+                'if (!override || revision > override.revision) override = {window, expiresAt, revision};'))
             self.assertTrue(tests_pass(repo))
             self.assertTrue(case.check(repo))
