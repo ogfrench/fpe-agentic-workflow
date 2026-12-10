@@ -2,6 +2,7 @@ import fcntl
 import hashlib
 import json
 import os
+import re
 import tempfile
 from contextlib import contextmanager
 from datetime import datetime, timezone
@@ -65,7 +66,9 @@ def verify_manifest(out):
 
 def evidence_hashes(dest):
     hashes = {}
-    for name in EVIDENCE_FILES:
+    session_files = sorted(path.name for path in dest.iterdir()
+                           if re.fullmatch(r'session-[1-9][0-9]*(?:\.trace|\.stderr)?\.(?:json|jsonl|txt)',path.name))
+    for name in (*EVIDENCE_FILES,'checkpoint.json',*session_files):
         path = dest / name
         if path.is_symlink():
             raise ValueError(f'evidence is a symlink: {name}')

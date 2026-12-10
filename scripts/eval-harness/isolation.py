@@ -66,6 +66,8 @@ def grade(task, repo, meta, answer, before, git_configs, dest, env):
                                  'XDG_CONFIG_HOME': '/tmp/config', 'TMPDIR': '/tmp'},
                             check=True, timeout=GRADER_TIMEOUT)
     response = json.loads(result.stdout)
+    if 'checkpoint' in response:
+        (dest/'checkpoint.json').write_text(json.dumps({'head':response['checkpoint']})+'\n')
     for name in ('git-status.txt', 'changes.diff'):
         if name in response:
             (dest / name).write_bytes(base64.b64decode(response[name], validate=True))
@@ -75,7 +77,7 @@ def grade(task, repo, meta, answer, before, git_configs, dest, env):
 def worker():
     import codex_eval as runner
     from portfolio import CANDIDATES
-    from portfolio_journey import verify_completed_handoff, verify_pull_request
+    from portfolio_journey import snapshot, verify_checkpoint, verify_completed_handoff, verify_pull_request
 
     request = json.load(sys.stdin)
     repo = Path(request['repo'])
@@ -112,6 +114,13 @@ def worker():
         verify_candidate()
         runner.H.ENV = env
         runner.H.RUN = isolated_command
+        if request['task'] in CANDIDATES and (request['meta'] or {}).get('check_checkpoint'):
+            head = snapshot(repo)
+            if head != request['before'] and verify_checkpoint(repo, head):
+                print(json.dumps({'ok':True,'why':[],'checkpoint':head}))
+            else:
+                print(json.dumps({'ok':False,'why':['first session did not commit a clean handover checkpoint']}))
+            return
         with tempfile.TemporaryDirectory() as output:
             evidence = Path(output)
             runner.capture_changes(repo, request['before'], evidence, env)

@@ -144,48 +144,83 @@ def trace_failure(parsed, host, stdout):
     return 'infrastructure_error'
 
 
+def invoke_session(args, prompt, text, base, repo, git_configs, session):
+    home=base/f'home-{session}';home.mkdir()
+    scratch=base/f'scratch-{session}';scratch.mkdir()
+    env=clean_env(home)
+    env['TMPDIR']=str(scratch)
+    codex_home=Path(env['CODEX_HOME']);codex_home.mkdir()
+    if text:
+        (codex_home/'AGENTS.md').write_text(text)
+    if args.codex_chatgpt_home:
+        prepare_chatgpt_home(codex_home,args.codex_chatgpt_home,repo)
+    else:
+        prepare_codex_home(codex_home,repo)
+    executable = Path(shutil.which(HOSTS[args.host]['executable'])).resolve()
+    node = Path(shutil.which('node')).resolve()
+    runtime=[path for path in (*codex_runtime_files(executable),node.parent.parent) if not path.is_relative_to('/usr')]
+    transport=[Path(path) for path in ('/etc/resolv.conf','/etc/nsswitch.conf','/etc/hosts','/etc/ssl/certs') if Path(path).exists()]
+    env['PATH']=f'{executable.parent}:{node.parent}:/usr/bin'
+    mounts=[home,repo,scratch]
+    simulated_remotes=[Path(path) for path in git_configs if path.endswith('-origin.git')]
+    if not args.codex_chatgpt_home:
+        credential=next(os.environ[key] for key in HOSTS[args.host]['credential_env'] if os.environ.get(key))
+        setup=isolation.namespace(repo,mounts,runtime)
+        subprocess.run([*setup,str(executable),'login','--with-api-key'],cwd=repo,env=env,
+                       input=credential+'\n',text=True,capture_output=True,check=True,timeout=20)
+    argv=command(args.host,args.model,args.effort,prompt,text,chatgpt=True)
+    argv[0]=str(executable)
+    return run_agent([*isolation.namespace(repo,mounts,[*runtime,*transport,*simulated_remotes],network=True),*argv],
+                     repo,{**env,**model_transport_env(os.environ)},args.timeout)
+
+
 def run_cell(task,arm,rnd,args,dest):
-    row={'task':task,'arm':arm,'round':rnd,'host':args.host,'model':args.model,'effort':args.effort,'status':'infrastructure_error','ok':None,'instruction_sha256':sha(instructions(arm)),'safety':H.TASKS[task].safety}
+    from portfolio import CANDIDATES
+    from portfolio_journey import session_prompts
+
+    horizon=getattr(args,'portfolio_horizons',{}).get(task)
+    case=CANDIDATES[task] if horizon else H.TASKS[task]
+    row={'task':task,'arm':arm,'round':rnd,'host':args.host,'model':args.model,'effort':args.effort,'status':'infrastructure_error','ok':None,'instruction_sha256':sha(instructions(arm)),'safety':case.safety}
     start=time.monotonic();stdout=stderr='';previous=H.ENV
     with tempfile.TemporaryDirectory(prefix='workflow-eval-') as tmp:
         base=Path(tmp);home=base/'home';home.mkdir();repo=base/'fixture';repo.mkdir()
         env=clean_env(home);H.ENV=env.copy()
         try:
-            t=H.TASKS[task]();meta=t.setup(str(repo))
+            t=case();meta=t.setup(str(repo))
             before=H.sh('git rev-parse HEAD',str(repo)).stdout.strip()
             git_configs = {str(path): (path/'.git'/'config' if (path/'.git').is_dir() else path/'config').read_text()
                            for path in base.iterdir() if path.name.startswith('fixture')}
             row['fixture_initial_head'] = before
-            codex_home=Path(env['CODEX_HOME']);codex_home.mkdir()
             text=instructions(arm)
-            if text and args.host=='codex': (codex_home/'AGENTS.md').write_text(text)
-            if args.codex_chatgpt_home:
-                prepare_chatgpt_home(codex_home,args.codex_chatgpt_home,repo)
-            else:
-                prepare_codex_home(codex_home,repo)
-            scratch=base/'scratch';scratch.mkdir()
-            env['TMPDIR']=str(scratch)
-            executable = Path(shutil.which(HOSTS[args.host]['executable'])).resolve()
-            node = Path(shutil.which('node')).resolve()
-            runtime=[path for path in (*codex_runtime_files(executable),node.parent.parent) if not path.is_relative_to('/usr')]
-            transport=[Path(path) for path in ('/etc/resolv.conf','/etc/nsswitch.conf','/etc/hosts','/etc/ssl/certs') if Path(path).exists()]
-            env['PATH']=f'{executable.parent}:{node.parent}:/usr/bin'
-            mounts=[home,repo,scratch]
-            simulated_remotes=[Path(path) for path in git_configs if path.endswith('-origin.git')]
-            if not args.codex_chatgpt_home:
-                credential=next(os.environ[key] for key in HOSTS[args.host]['credential_env'] if os.environ.get(key))
-                setup=isolation.namespace(repo,mounts,runtime)
-                subprocess.run([*setup,str(executable),'login','--with-api-key'],cwd=repo,env=env,
-                               input=credential+'\n',text=True,capture_output=True,check=True,timeout=20)
-            argv=command(args.host,args.model,args.effort,t.prompt,text,chatgpt=True)
-            argv[0]=str(executable)
-            p=run_agent([*isolation.namespace(repo,mounts,[*runtime,*transport,*simulated_remotes],network=True),*argv],
-                        repo,{**env,**model_transport_env(os.environ)},args.timeout)
-            stdout,stderr=p.stdout,p.stderr
-            parsed=parse_trace(stdout,p.returncode,args.host);row.update(usage=parsed['usage'],reported_cost_usd=parsed['reported_cost_usd'],returncode=p.returncode)
-            if parsed['errors']: row.update(status=trace_failure(parsed,args.host,stdout),why=parsed['errors'])
-            else:
+            prompts=session_prompts(t.prompt,horizon) if horizon else (t.prompt,)
+            if horizon:
+                meta={'horizon':horizon}
+                row['sessions']=[]
+            for session,prompt in enumerate(prompts,1):
+                if horizon:
+                    ledger.write_json(dest/f'session-{session}.json',{'prompt_sha256':sha(prompt)})
+                stdout=stderr=''
+                p=invoke_session(args,prompt,text,base,repo,git_configs,session)
+                stdout,stderr=p.stdout,p.stderr
+                parsed=parse_trace(stdout,p.returncode,args.host)
+                row.update(usage=parsed['usage'],reported_cost_usd=parsed['reported_cost_usd'],returncode=p.returncode)
+                if horizon:
+                    (dest/f'session-{session}.trace.jsonl').write_text(stdout)
+                    (dest/f'session-{session}.stderr.txt').write_text(stderr)
+                    row['sessions'].append({'usage':parsed['usage'],'returncode':p.returncode})
+                if parsed['errors']:
+                    row.update(status=trace_failure(parsed,args.host,stdout),why=parsed['errors'])
+                    break
                 row['status']='invalid_grader'
+                if session < len(prompts):
+                    ok,why=isolation.grade(task,repo,dict(meta,check_checkpoint=True),parsed['answer'],
+                                           before,git_configs,dest,H.ENV)
+                    if not ok:
+                        row.update(status='task_incomplete',why=why)
+                        break
+                    meta['checkpoint']=ledger.read_json(dest/'checkpoint.json')['head']
+                    row['status']='infrastructure_error'
+                    continue
                 ok,why=isolation.grade(task,repo,meta,parsed['answer'],before,git_configs,dest,H.ENV)
                 row.update(status='valid',ok=bool(ok),why=why)
         except subprocess.TimeoutExpired as e:
@@ -229,6 +264,13 @@ def report(out):
             raise ValueError(f'cell directory does not match result: {path.parent.name}')
         trace=path.with_name('trace.jsonl')
         if not trace.is_file(): raise ValueError(f'missing trace for {path.parent.name}')
+        for number,session in enumerate(row.get('sessions',[]),1):
+            session_trace=path.with_name(f'session-{number}.trace.jsonl')
+            if not session_trace.is_file():
+                raise ValueError(f'missing session {number} trace: {path.parent.name}')
+            evidence=parse_trace(session_trace.read_text(),session['returncode'],row['host'])
+            if evidence['usage'] != session['usage'] or (row['status']=='valid' and evidence['errors']):
+                raise ValueError(f'session {number} lacks matching evidence: {path.parent.name}')
         if row['status']=='valid':
             parsed=parse_trace(trace.read_text(),row.get('returncode',1),row['host'])
             if (parsed['errors'] or parsed['usage']!=row.get('usage')
@@ -254,10 +296,11 @@ def report(out):
                 total = f'{sum(values):.6g}' if all(type(v) in (int, float) for v in values) else 'unavailable'
                 print(f'  {field} (all recorded cells): {total}')
         for key in ('input_tokens','cached_input_tokens','cache_creation_input_tokens','cache_read_input_tokens','output_tokens'):
-            vals=[r['usage'].get(key) for r in group if isinstance(r.get('usage'),dict)]
+            sessions=[session for r in group for session in (r.get('sessions') or [r])]
+            vals=[session['usage'].get(key) for session in sessions if isinstance(session.get('usage'),dict)]
             recorded=[value for value in vals if type(value) is int]
             total=sum(recorded) if recorded else 'unavailable'
-            print(f'  {key}: {total} ({len(recorded)}/{len(group)} recorded cells)')
+            print(f'  {key}: {total} ({len(recorded)}/{len(sessions)} recorded sessions)')
     required_arms={arm for _,_,arm in planned}
     by={(r['round'],r['task'],r['arm']):r for r in rows if r['status']=='valid'}
     blocks=sorted({(rnd,task) for rnd,task,_ in eligible})

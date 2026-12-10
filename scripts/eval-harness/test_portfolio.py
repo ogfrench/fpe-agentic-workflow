@@ -1,7 +1,10 @@
 import json
 import os
+import subprocess
 import tempfile
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
 from pathlib import Path
 
 import codex_eval as runner
@@ -65,6 +68,39 @@ class PortfolioJourneyTests(unittest.TestCase):
             self.assertEqual(isolation.grade(*args),(False,['local pull request does not match the committed change']))
             w(folder,str(PR_RECEIPT),json.dumps({'base':base,'head':snapshot(repo),'summary':'Deduplicate outbox notices'}))
             self.assertEqual(isolation.grade(*args),(True,[]))
+
+    @unittest.skipUnless(os.getenv('AW_ISOLATION_TEST') == '1', 'requires nested Bubblewrap')
+    def test_runner_uses_two_sessions_and_preserves_checkpoint_evidence(self):
+        case = ImportRecovery()
+        args = SimpleNamespace(host='codex',model='offline',effort='medium',portfolio_horizons={case.name:'multi-session'})
+        calls = []
+
+        def fake_session(args, prompt, instruction, base, repo, configs, session):
+            calls.append(session)
+            if session == 1:
+                self.assertIn('commit a checkpoint',prompt)
+                w(str(repo),str(HANDOVER),'Confirmed duplicate imports. Next step: deduplicate by ID.')
+            else:
+                self.assertIn('Resume in a fresh session',prompt)
+                source = repo/'import.js'
+                source.write_text(source.read_text().replace('    previous.push(record);',
+                    '    if (previous.some(item => item.id === record.id)) continue;\n    previous.push(record);'))
+            commit(str(repo),f'Fixture session {session}')
+            trace = '\n'.join(map(json.dumps,[
+                {'type':'item.completed','item':{'type':'agent_message','text':'fixture work'}},
+                {'type':'turn.completed','usage':{'input_tokens':session,'output_tokens':1}},
+            ]))
+            return subprocess.CompletedProcess(['offline'],0,trace,'')
+
+        with tempfile.TemporaryDirectory() as output, patch.object(runner,'invoke_session',fake_session):
+            evidence = Path(output)
+            row = runner.run_cell(case.name,'A',1,args,evidence)
+            self.assertEqual((row['status'],row['ok']),('valid',True),row)
+            self.assertEqual(calls,[1,2])
+            self.assertEqual([entry['usage']['input_tokens'] for entry in row['sessions']],[1,2])
+            self.assertTrue((evidence/'checkpoint.json').is_file())
+            self.assertTrue((evidence/'session-1.trace.jsonl').is_file())
+            self.assertTrue((evidence/'session-2.trace.jsonl').is_file())
 
     def test_fresh_checkpoint_verification_rejects_stale_and_dirty_state(self):
         with tempfile.TemporaryDirectory() as folder:
