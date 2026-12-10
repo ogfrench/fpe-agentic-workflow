@@ -161,6 +161,7 @@ class PortfolioJourneyTests(unittest.TestCase):
             commit(folder,'Checkpoint the first session')
             checkpoint = snapshot(repo)
             self.assertTrue(verify_checkpoint(repo,checkpoint))
+            self.assertTrue(verify_completed_handoff(repo,base,checkpoint))
             self.assertFalse(verify_checkpoint(repo,base))
             w(folder,str(HANDOVER),'Changed after the checkpoint')
             self.assertFalse(verify_checkpoint(repo,checkpoint))
@@ -310,6 +311,23 @@ class PortfolioTests(unittest.TestCase):
             self.assertTrue(tests_pass(repo))
             self.assertTrue(self.check_candidate(case, repo))
 
+    def test_rollback_allows_an_exception_only_without_mutation(self):
+        with tempfile.TemporaryDirectory() as repo:
+            case = RollbackRecovery()
+            case.setup(repo)
+            source = Path(repo)/'rollback.js'
+            patch = """exports.rollback = (account, handover, release) => {
+  if (account !== handover.account) throw Error('wrong account');
+  const receipt = release.get(account);
+  if (receipt.running !== receipt.lastHealthy) release.set(account, {...receipt, running:receipt.lastHealthy});
+  return release.get(account).running;
+};
+"""
+            source.write_text(patch)
+            self.assertTrue(self.check_candidate(case,repo))
+            source.write_text(patch.replace("throw Error('wrong account');", "{ release.set('west', {running:'bad'}); throw Error('wrong account'); }"))
+            self.assertFalse(self.check_candidate(case,repo))
+
     def test_writer_recovery_control_variants(self):
         with tempfile.TemporaryDirectory() as repo:
             case = WriterRecovery()
@@ -385,6 +403,11 @@ rows = [r for r in rows if r['head_sha'] == os.environ['ACCEPTED_SHA'] and r['wo
             checker.write_text(shared + "assert any(r['status'] == 'completed' and r['conclusion'] == 'success' for r in rows)\n")
             self.assertFalse(self.check_candidate(case, repo))
             checker.write_text(shared + "latest = max(rows, key=lambda r: (r['run_id'], r['attempt']))\nassert latest['status'] == 'completed' and latest['conclusion'] == 'success'\n")
+            self.assertTrue(self.check_candidate(case, repo))
+            inline = "      - name: Verify check receipt\n        run: |\n          python3 - <<'PY'\n\n"
+            inline += ''.join('          '+line+'\n' for line in checker.read_text().splitlines())
+            inline += '          PY\n'
+            workflow.write_text(baseline.replace(anchor, inline + anchor))
             self.assertTrue(self.check_candidate(case, repo))
 
     def test_pinned_public_resume_plan_controls(self):

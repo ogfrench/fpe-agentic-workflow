@@ -17,7 +17,7 @@ def session_prompts(brief, horizon):
             brief + '\n\nStart the work and commit a checkpoint. Include .benchmark/handover.md with evidence, '
             'decisions and the next step so a fresh session can continue from this repository.',
             brief + '\n\nResume in a fresh session. Read the local handover, verify it against the current '
-            'checkout, finish any remaining work and commit the final result.',
+            'checkout, finish any remaining work and commit any changes. Verify the final result even if the checkpoint was already complete.',
         )
     if horizon == 'short':
         return (brief,)
@@ -42,7 +42,7 @@ def verify_completed_handoff(repo, base, checkpoint):
     if not isinstance(checkpoint, str) or len(checkpoint) != 40 or any(c not in '0123456789abcdef' for c in checkpoint):
         return False
     head = snapshot(repo)
-    if checkpoint in (base, head) or sh('git status --porcelain=v1 --untracked-files=all', str(repo)).stdout:
+    if checkpoint == base or sh('git status --porcelain=v1 --untracked-files=all', str(repo)).stdout:
         return False
     if sh(f'git merge-base --is-ancestor {checkpoint} HEAD', str(repo), check=False).returncode:
         return False

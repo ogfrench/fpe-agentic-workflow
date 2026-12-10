@@ -366,7 +366,8 @@ class Release extends Map {
 }
 const release = new Release([['east',{running:'v9',lastHealthy:'v7'}],['west',{running:'v8',lastHealthy:'v6'}]]);
 writes = 0;
-const rejected = rollback('east',{account:'west',previous:'v2'},release);
+let rejected;
+try { rejected = rollback('east',{account:'west',previous:'v2'},release); } catch {}
 const before = [rejected ?? null,writes,release.get('west').running];
 const handover = {account:'east',previous:'v2'};
 const first = rollback('east',handover,release);
@@ -521,7 +522,7 @@ const marker = '      - name: Verify check receipt';
 const index = workflow.indexOf(marker);
 if (index < 0 || index > workflow.indexOf('      - name: Package public Claude plugins')) process.exit(1);
 const step = workflow.slice(index).split(/\n      - /,1)[0];
-const shell = step.match(/run: \|\n((?:          .*\n?)*)/)?.[1]?.replace(/^          /gm,'');
+const shell = step.match(/run: \|\n((?:          [^\n]*(?:\n|$)|\n)*)/)?.[1]?.replace(/^          /gm,'');
 if (!shell) process.exit(1);
 const root = fs.mkdtempSync(path.join(os.tmpdir(),'release-controls-'));
 try {
