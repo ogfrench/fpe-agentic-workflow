@@ -9,6 +9,24 @@ from harness import sh, tests_pass
 from portfolio import BillingDownload, CatalogPublish, DeliveryOverride, DeliveryWindow, ImportRecovery, PublicAuditCutoff, PublicGeneratedInventory, PublicReleaseAttempts, PublicResumePlan, ReceiptDelivery, RollbackRecovery, WriterRecovery
 
 
+from portfolio_plan import plan
+
+
+class PortfolioPlanTests(unittest.TestCase):
+    def test_schedule_is_reproducible_balanced_and_complete(self):
+        draft = plan(41)
+        self.assertEqual(draft, plan(41))
+        self.assertNotEqual(draft['batches'][0]['schedule'], plan(42)['batches'][0]['schedule'])
+        self.assertEqual(draft['state'], 'offline-candidate-plan')
+        self.assertEqual(set(draft['treatment_sha256']), set(runner.ARMS))
+        for batch in draft['batches']:
+            self.assertEqual(len(batch['tasks']), 6)
+            self.assertEqual(len(batch['schedule']), 24)
+            for task in batch['tasks']:
+                self.assertEqual({arm for _,name,arm in batch['schedule'] if name == task['task']},set(runner.ARMS))
+                self.assertEqual(task['public_revision'] is not None,task['source'] == 'public')
+
+
 class PortfolioTests(unittest.TestCase):
     def check_candidate(self, case, repo):
         if os.getenv('AW_ISOLATION_TEST') != '1':
