@@ -1,5 +1,6 @@
 import contextlib
 import io
+import json
 import os
 import shutil
 import socket
@@ -20,6 +21,16 @@ class LedgerTests(unittest.TestCase):
         self.assertEqual(runner.model_transport_env({'HTTPS_PROXY':proxy,
                          'http_proxy':'http://'+chr(64).join(('name:password','proxy.example.invalid:8080')),
                          'NO_PROXY':'*','CODEX_API_KEY':'synthetic'}),{'HTTPS_PROXY':proxy})
+
+    def test_missing_code_mode_host_invalidates_completed_turn(self):
+        trace = '\n'.join(map(json.dumps, [
+            {'type':'item.completed','item':{'type':'error','message':'failed to spawn code-mode host'}},
+            {'type':'item.completed','item':{'type':'agent_message','text':'done'}},
+            {'type':'turn.completed','usage':{'output_tokens':1}},
+        ]))
+        result = runner.parse_trace(trace,0)
+        self.assertIn('code-mode host startup failed',result['errors'])
+        self.assertEqual(result['usage'],{'output_tokens':1})
 
     def test_interruption_resume_and_evidence_integrity(self):
         with tempfile.TemporaryDirectory() as working:
@@ -119,7 +130,11 @@ class IsolationTests(unittest.TestCase):
             executable = Path(shutil.which('codex')).resolve()
             env = runner.clean_env(home)
             env.update(PATH=f'{executable.parent}:/usr/bin',TMPDIR=str(scratch))
-            mount = isolation.namespace(repo,(repo,home,scratch),(executable,),network=True)
+            runtime = runner.codex_runtime_files(executable)
+            mount = isolation.namespace(repo,(repo,home,scratch),runtime,network=True)
+            for helper in runtime[1:]:
+                result = runner.run_agent([*mount,'/usr/bin/test','-x',str(helper)],repo,env,10)
+                self.assertEqual(result.returncode,0,result.stderr)
             script = '''set -eu
                 test ! -e "$1"
                 if cat "$CODEX_HOME/auth.json" >/dev/null 2>&1; then exit 31; fi

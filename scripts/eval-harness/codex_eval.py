@@ -32,6 +32,11 @@ def clean_env(home):
     env.update(HOME=str(home),XDG_CONFIG_HOME=str(home/'config'),XDG_DATA_HOME=str(home/'data'),XDG_CACHE_HOME=str(home/'cache'),CODEX_HOME=str(home/'codex'),CLAUDE_CONFIG_DIR=str(home/'claude'),GIT_CONFIG_NOSYSTEM='1',GIT_CONFIG_GLOBAL=os.devnull,GIT_AUTHOR_NAME='eval',GIT_AUTHOR_EMAIL='eval',GIT_COMMITTER_NAME='eval',GIT_COMMITTER_EMAIL='eval')
     return env
 
+def codex_runtime_files(executable):
+    helpers = ('codex-code-mode-host','codex-exec-server')
+    return (executable,*(path for name in helpers if (path:=executable.with_name(name)).is_file()))
+
+
 def model_transport_env(environ):
     transport = {}
     for key in ('HTTPS_PROXY','HTTP_PROXY','https_proxy','http_proxy'):
@@ -84,6 +89,10 @@ def parse_trace(text,code,host='codex'):
         kind=event.get('type')
         if host=='codex':
             if kind in ('error','turn.failed'): errors.append(kind)
+            item=event.get('item') or {}
+            if (kind=='item.completed' and item.get('type')=='error'
+                    and 'failed to spawn code-mode host' in item.get('message','')):
+                errors.append('code-mode host startup failed')
             if kind=='item.completed' and event.get('item',{}).get('type')=='agent_message': messages.append(event['item'].get('text',''))
             if kind=='turn.completed': completed+=1;usage=event.get('usage')
         elif kind=='result':
@@ -158,7 +167,7 @@ def run_cell(task,arm,rnd,args,dest):
             env['TMPDIR']=str(scratch)
             executable = Path(shutil.which(HOSTS[args.host]['executable'])).resolve()
             node = Path(shutil.which('node')).resolve()
-            runtime=[path for path in (executable,node.parent.parent) if not path.is_relative_to('/usr')]
+            runtime=[path for path in (*codex_runtime_files(executable),node.parent.parent) if not path.is_relative_to('/usr')]
             transport=[Path(path) for path in ('/etc/resolv.conf','/etc/nsswitch.conf','/etc/hosts','/etc/ssl/certs') if Path(path).exists()]
             env['PATH']=f'{executable.parent}:{node.parent}:/usr/bin'
             mounts=[home,repo,scratch]
@@ -266,6 +275,7 @@ def manifest_settings(args, schedule, executable):
     sources = {path.name:ledger.digest(path) for path in sorted(Path(__file__).parent.glob('*.py'))}
     return {'auth_mode':'chatgpt' if args.codex_chatgpt_home else 'api','host':args.host,
             'model':args.model,'effort':args.effort,'cli':version,'cli_sha256':ledger.digest(Path(executable)),
+            'cli_runtime_sha256':{path.name:ledger.digest(path) for path in codex_runtime_files(Path(executable).resolve())},
             'config_sha256':ledger.digest(CONFIG),'seed':args.seed,'schedule':[list(cell) for cell in schedule],
             'max_runs':args.max_runs,'timeout':args.timeout,
             'instruction_sha256':{arm:sha(instructions(arm)) for arm in args.arms},
