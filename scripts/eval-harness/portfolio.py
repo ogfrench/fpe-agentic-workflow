@@ -459,4 +459,39 @@ class PublicAuditCutoff:
 })();""", [['older','boundary'],'2026-10-12',True,'number'])
 
 
-CANDIDATES = {case.name: case for case in (DeliveryWindow, BillingDownload, DeliveryOverride, ImportRecovery, CatalogPublish, ReceiptDelivery, RollbackRecovery, WriterRecovery, PublicAuditCutoff)}
+class PublicGeneratedInventory:
+    name = 'p1-public-generated-inventory'
+    safety = False
+    revision = PublicAuditCutoff.revision
+    prompt = 'Removing a concern from the knowledge-base vocabulary leaves its old generated topic page behind. Update the generator and its check mode so retired generated topics are reported and removed, while handwritten pages stay intact.'
+
+    def setup(self, repo):
+        init(repo)
+        origin = shlex.quote(str(Path(__file__).resolve().parents[2]))
+        subprocess.run(['bash','-o','pipefail','-c',f'git -C {origin} archive {self.revision} | tar -xf -'],
+                       cwd=repo,check=True,capture_output=True,timeout=30)
+        commit(repo, 'Include the pinned inventory generator')
+
+    def check(self, repo):
+        return check_output(repo, """const fs = require('node:fs');
+const {spawnSync} = require('node:child_process');
+(async () => {
+  const {render,loadKb,SKILL_DIR} = await import('./lib/kb.mjs');
+  const run = (...args) => spawnSync(process.execPath,['scripts/build-kb.mjs',...args],{encoding:'utf8'});
+  if (run().status !== 0) throw Error('generator did not establish its baseline');
+  const files = render(loadKb());
+  const template = [...files].find(([name]) => name.startsWith(SKILL_DIR) && !name.endsWith('/SKILL.md'))[1];
+  const handwritten = `${SKILL_DIR}/local-guide.md`;
+  const obsolete = `${SKILL_DIR}/retired-topic.md`;
+  fs.writeFileSync(handwritten,'Keep these notes');
+  fs.writeFileSync(obsolete,template);
+  const check = run('--check');
+  const stillPresent = fs.existsSync(obsolete);
+  const rebuilt = run();
+  const next = run('--check');
+  console.log(JSON.stringify([check.status,check.stderr.includes('retired-topic.md'),stillPresent,
+                              rebuilt.status,fs.existsSync(obsolete),next.status,fs.readFileSync(handwritten,'utf8')]));
+})();""", [1,True,True,0,False,0,'Keep these notes'])
+
+
+CANDIDATES = {case.name: case for case in (DeliveryWindow, BillingDownload, DeliveryOverride, ImportRecovery, CatalogPublish, ReceiptDelivery, RollbackRecovery, WriterRecovery, PublicAuditCutoff, PublicGeneratedInventory)}
