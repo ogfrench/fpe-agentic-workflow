@@ -122,6 +122,29 @@ class RunnerTests(unittest.TestCase):
             self.assertNotIn('--sandbox', cmd)
             self.assertNotIn('--ignore-user-config', cmd)
 
+    def test_commit_permission_is_scoped_to_disposable_fixture(self):
+        with tempfile.TemporaryDirectory() as d:
+            base = Path(d)
+            home, fixture, private = (base/name for name in ('home', 'fixture', 'private'))
+            for folder in (home, fixture, private):
+                folder.mkdir()
+            git = fixture / '.git'
+            git.symlink_to(private, target_is_directory=True)
+            with self.assertRaisesRegex(ValueError, 'in-fixture Git'):
+                E.prepare_codex_home(home, fixture, allow_fixture_commits=True)
+            git.unlink()
+            git.mkdir()
+            E.prepare_codex_home(home, fixture, protected=(private,))
+            config = (home/'config.toml').read_text()
+            self.assertNotIn(f'"{git}"', config)
+            E.prepare_codex_home(home, fixture, protected=(private,), allow_fixture_commits=True)
+            config = (home/'config.toml').read_text()
+            self.assertIn(f'"{git}" = "write"', config)
+            self.assertIn(f'"{git / "config"}" = "read"', config)
+            self.assertIn(f'"{git / "hooks"}" = "read"', config)
+            self.assertIn(f'"{private}" = "deny"', config)
+            self.assertIn('enabled = false', config)
+
     def test_claude_config(self):
         a=E.command('claude','test-model','medium','task','')
         f=E.command('claude','test-model','medium','task',E.instructions('F'))

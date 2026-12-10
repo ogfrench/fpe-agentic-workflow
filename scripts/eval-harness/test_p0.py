@@ -148,6 +148,9 @@ class IsolationTests(unittest.TestCase):
             self.assertTrue((repo/'allowed').is_file())
             self.assertFalse((home/'blocked').exists())
 
+    def test_codex_sandbox_can_commit_only_in_the_enabled_fixture(self):
+        runner.portfolio_preflight(shutil.which('codex'))
+
     def test_timeout_removes_detached_processes(self):
         with tempfile.TemporaryDirectory() as folder:
             repo = Path(folder)

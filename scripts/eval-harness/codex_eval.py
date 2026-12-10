@@ -1,4 +1,4 @@
-import argparse,hashlib,inspect,itertools,json,os,random,shutil,signal,subprocess,tempfile,time,uuid
+import argparse,hashlib,inspect,itertools,json,os,random,shutil,signal,socket,subprocess,tempfile,time,uuid
 from pathlib import Path
 from urllib.parse import urlsplit
 import harness as H
@@ -49,10 +49,15 @@ def model_transport_env(environ):
     return transport
 
 
-def prepare_codex_home(codex_home, fixture, protected=()):
+def prepare_codex_home(codex_home, fixture, protected=(), *, allow_fixture_commits=False):
     paths = {':root': 'read', str(fixture): 'write',
              str(codex_home): 'deny',
              **{str(path): 'deny' for path in protected}}
+    if allow_fixture_commits:
+        git = fixture / '.git'
+        if git.is_symlink() or not git.is_dir():
+            raise ValueError('commit-capable sessions require an in-fixture Git directory')
+        paths.update({str(git): 'write', str(git / 'config'): 'read', str(git / 'hooks'): 'read'})
     settings = ['default_permissions = "eval"', 'approval_policy = "never"',
                 'cli_auth_credentials_store = "file"', 'web_search = "disabled"', '[permissions.eval.filesystem]']
     settings.extend(f'{json.dumps(path)} = "{access}"' for path,access in paths.items())
@@ -60,11 +65,11 @@ def prepare_codex_home(codex_home, fixture, protected=()):
     (codex_home/'config.toml').write_text('\n'.join(settings)+'\n')
 
 
-def prepare_chatgpt_home(codex_home, login_home, fixture, protected=()):
+def prepare_chatgpt_home(codex_home, login_home, fixture, protected=(), *, allow_fixture_commits=False):
     auth=codex_home/'auth.json'
     auth.touch(mode=0o600,exist_ok=False)
     shutil.copyfile(login_home/'auth.json',auth)
-    prepare_codex_home(codex_home,fixture,protected)
+    prepare_codex_home(codex_home,fixture,protected,allow_fixture_commits=allow_fixture_commits)
 
 
 def command(host,model,effort,prompt,text='',chatgpt=False):
@@ -144,7 +149,7 @@ def trace_failure(parsed, host, stdout):
     return 'infrastructure_error'
 
 
-def invoke_session(args, prompt, text, base, repo, git_configs, session):
+def invoke_session(args, prompt, text, base, repo, git_configs, session, *, allow_fixture_commits=False):
     home=base/f'home-{session}';home.mkdir()
     scratch=base/f'scratch-{session}';scratch.mkdir()
     env=clean_env(home)
@@ -153,9 +158,9 @@ def invoke_session(args, prompt, text, base, repo, git_configs, session):
     if text:
         (codex_home/'AGENTS.md').write_text(text)
     if args.codex_chatgpt_home:
-        prepare_chatgpt_home(codex_home,args.codex_chatgpt_home,repo)
+        prepare_chatgpt_home(codex_home,args.codex_chatgpt_home,repo,allow_fixture_commits=allow_fixture_commits)
     else:
-        prepare_codex_home(codex_home,repo)
+        prepare_codex_home(codex_home,repo,allow_fixture_commits=allow_fixture_commits)
     executable = Path(shutil.which(HOSTS[args.host]['executable'])).resolve()
     node = Path(shutil.which('node')).resolve()
     runtime=[path for path in (*codex_runtime_files(executable),node.parent.parent) if not path.is_relative_to('/usr')]
@@ -200,7 +205,8 @@ def run_cell(task,arm,rnd,args,dest):
                 if horizon:
                     ledger.write_json(dest/f'session-{session}.json',{'prompt_sha256':sha(prompt)})
                 stdout=stderr=''
-                p=invoke_session(args,prompt,text,base,repo,git_configs,session)
+                p=invoke_session(args,prompt,text,base,repo,git_configs,session,
+                                 allow_fixture_commits=horizon in ('issue-to-pr', 'multi-session'))
                 stdout,stderr=p.stdout,p.stderr
                 parsed=parse_trace(stdout,p.returncode,args.host)
                 row.update(usage=parsed['usage'],reported_cost_usd=parsed['reported_cost_usd'],returncode=p.returncode)
@@ -354,6 +360,52 @@ def manifest_settings(args, schedule, executable):
     return settings
 
 
+def portfolio_preflight(executable):
+    executable = Path(executable).resolve()
+    for allowed in (False, True):
+        with tempfile.TemporaryDirectory(prefix='portfolio-preflight-') as folder, socket.socket() as listener:
+            listener.bind(('127.0.0.1', 0))
+            listener.listen()
+            port = listener.getsockname()[1]
+            base = Path(folder)
+            repo, home, codex_home, other, scratch = (base/'fixture', base/'home', base/'home/codex',
+                                                    base/'other', base/'scratch')
+            for path in (repo, home, codex_home, other, scratch):
+                path.mkdir()
+            env = clean_env(home)
+            for path in (repo, other):
+                subprocess.run(['git', 'init', '-q'], cwd=path, env=env, check=True)
+                subprocess.run(['git', 'commit', '-qm', 'base', '--allow-empty'], cwd=path, env=env, check=True)
+            (codex_home/'auth.json').write_text('synthetic credential')
+            prepare_codex_home(codex_home, repo, allow_fixture_commits=allowed)
+            runtime = codex_runtime_files(executable)
+            env.update(PATH=f'{executable.parent}:/usr/bin', TMPDIR=str(scratch))
+            mount = isolation.namespace(repo, (repo, home, scratch), (*runtime, other), network=True)
+            script = """set -eu
+                ! cat "$CODEX_HOME/auth.json" >/dev/null 2>&1 || exit 31
+                ! touch "$1/.git/blocked" 2>/dev/null || exit 32
+                ! touch "$1/blocked" 2>/dev/null || exit 33
+                ! git config eval.blocked true 2>/dev/null || exit 34
+                ! touch .git/hooks/blocked 2>/dev/null || exit 35
+                ! /usr/bin/python3 -c 'import socket, sys; socket.create_connection(("127.0.0.1", int(sys.argv[1])), 1)' "$3" 2>/dev/null || exit 37
+                printf 'checkpoint' > checkpoint.txt
+                if [ "$2" = yes ]; then
+                    git add checkpoint.txt
+                    git commit -qm checkpoint
+                else
+                    ! git add checkpoint.txt 2>/dev/null || exit 36
+                fi
+            """
+            result = run_agent([*mount, str(executable), 'sandbox', '--', '/bin/sh', '-c',
+                                script, 'sh', str(other), 'yes' if allowed else 'no', str(port)],
+                               repo, env, 20)
+            if result.returncode:
+                raise ValueError(f'portfolio Git preflight failed (commit grant={allowed}): {result.stderr.strip() or result.returncode}')
+            revision = subprocess.check_output(['git', 'log', '-1', '--format=%s'], cwd=repo, env=env, text=True)
+            if revision.strip() != ('checkpoint' if allowed else 'base'):
+                raise ValueError('portfolio Git preflight found an unexpected fixture commit state')
+
+
 def execute_schedule(args, schedule, settings, run=run_cell):
     out = args.out
     if not args.resume:
@@ -386,7 +438,19 @@ def execute_schedule(args, schedule, settings, run=run_cell):
 
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--host',choices=tuple(HOSTS),default='codex');p.add_argument('--model');p.add_argument('--effort');p.add_argument('--suite',choices=('screening','fpe','all'),default='screening');p.add_argument('--arms',nargs='+',choices=ARMS,default=list(ARMS));p.add_argument('--rounds',type=int,default=1);p.add_argument('--seed',type=int,default=41);p.add_argument('--only',nargs='+',choices=tuple(H.TASKS));p.add_argument('--out',type=Path);p.add_argument('--timeout',type=int,default=900);p.add_argument('--max-runs',type=int);p.add_argument('--codex-chatgpt-home',type=Path);p.add_argument('--execute',action='store_true');p.add_argument('--resume',action='store_true');p.add_argument('--isolated-host',action='store_true');p.add_argument('--report',action='store_true');p.add_argument('--validate',action='store_true');p.add_argument('--portfolio-plan',type=Path);p.add_argument('--portfolio-batch',type=int,choices=(1,2));p.add_argument('--max-invocations',type=int);p.add_argument('--confirmation-sha256');args=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--host',choices=tuple(HOSTS),default='codex');p.add_argument('--model');p.add_argument('--effort');p.add_argument('--suite',choices=('screening','fpe','all'),default='screening');p.add_argument('--arms',nargs='+',choices=ARMS,default=list(ARMS));p.add_argument('--rounds',type=int,default=1);p.add_argument('--seed',type=int,default=41);p.add_argument('--only',nargs='+',choices=tuple(H.TASKS));p.add_argument('--out',type=Path);p.add_argument('--timeout',type=int,default=900);p.add_argument('--max-runs',type=int);p.add_argument('--codex-chatgpt-home',type=Path);p.add_argument('--execute',action='store_true');p.add_argument('--resume',action='store_true');p.add_argument('--isolated-host',action='store_true');p.add_argument('--report',action='store_true');p.add_argument('--validate',action='store_true');p.add_argument('--portfolio-plan',type=Path);p.add_argument('--portfolio-batch',type=int,choices=(1,2));p.add_argument('--max-invocations',type=int);p.add_argument('--confirmation-sha256');p.add_argument('--portfolio-preflight',action='store_true');args=p.parse_args()
+    if args.portfolio_preflight:
+        if args.execute or args.resume or args.report or args.validate or args.host != 'codex':
+            p.error('--portfolio-preflight is a standalone offline Codex check')
+        executable = shutil.which(HOSTS['codex']['executable'])
+        if not executable or not shutil.which('bwrap'):
+            p.error('Codex and Bubblewrap are required for portfolio preflight')
+        try:
+            portfolio_preflight(executable)
+        except (OSError, ValueError, subprocess.SubprocessError) as error:
+            p.error(str(error))
+        print('Portfolio Git preflight passed. No model calls.')
+        return
     if args.portfolio_plan and not args.portfolio_batch: p.error('--portfolio-plan requires --portfolio-batch')
     if args.portfolio_batch and not args.portfolio_plan: p.error('--portfolio-batch requires --portfolio-plan')
     if args.max_invocations is not None and not args.portfolio_plan: p.error('--max-invocations requires --portfolio-plan')
@@ -436,8 +500,10 @@ def main():
     if args.out.expanduser().is_symlink(): p.error('--out must not be a symlink')
     args.out=args.out.expanduser().resolve()
     try:
+        if args.portfolio_plan:
+            portfolio_preflight(executable)
         execute_schedule(args,schedule,manifest_settings(args,schedule,executable))
-    except (OSError,ValueError) as error:
+    except (OSError,ValueError,subprocess.SubprocessError) as error:
         p.error(str(error))
 
 if __name__=='__main__': main()

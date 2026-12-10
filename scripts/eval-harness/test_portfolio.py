@@ -1,3 +1,5 @@
+import contextlib
+import io
 import json
 import os
 import subprocess
@@ -18,6 +20,26 @@ from portfolio_journey import HANDOVER, PR_RECEIPT, snapshot, verify_checkpoint,
 
 
 class PortfolioPlanTests(unittest.TestCase):
+    def test_failed_preflight_creates_no_ledger_and_dispatches_no_batch(self):
+        with tempfile.TemporaryDirectory() as folder:
+            plan_path, out = Path(folder)/'plan.json', Path(folder)/'out'
+            plan_path.write_text(json.dumps(plan(41)))
+            argv = ['codex_eval.py', '--portfolio-plan', str(plan_path), '--portfolio-batch', '1',
+                    '--max-runs', '24', '--max-invocations', '32', '--confirmation-sha256', 'a'*64,
+                    '--execute', '--isolated-host', '--model', 'test-model', '--out', str(out)]
+            with (patch('sys.argv', argv), patch.dict(os.environ, {'CODEX_API_KEY':'synthetic'}, clear=True),
+                  patch.object(runner.shutil, 'which', side_effect=lambda name: '/usr/bin/'+name),
+                  patch.object(runner, 'portfolio_preflight', side_effect=ValueError('preflight blocked')) as preflight,
+                  patch.object(runner, 'execute_schedule') as dispatch,
+                  contextlib.redirect_stderr(io.StringIO()) as stderr, contextlib.redirect_stdout(io.StringIO())):
+                with self.assertRaises(SystemExit) as stopped:
+                    runner.main()
+            self.assertEqual(stopped.exception.code, 2)
+            self.assertIn('preflight blocked', stderr.getvalue())
+            preflight.assert_called_once()
+            dispatch.assert_not_called()
+            self.assertFalse(out.exists())
+
     def test_schedule_is_reproducible_balanced_and_complete(self):
         draft = plan(41)
         self.assertEqual(draft, plan(41))
@@ -100,7 +122,8 @@ class PortfolioJourneyTests(unittest.TestCase):
         args = SimpleNamespace(host='codex',model='offline',effort='medium',portfolio_horizons={case.name:'multi-session'})
         calls = []
 
-        def fake_session(args, prompt, instruction, base, repo, configs, session):
+        def fake_session(args, prompt, instruction, base, repo, configs, session, *, allow_fixture_commits):
+            self.assertTrue(allow_fixture_commits)
             calls.append(session)
             if session == 1:
                 self.assertIn('commit a checkpoint',prompt)
