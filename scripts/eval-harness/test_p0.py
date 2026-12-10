@@ -15,6 +15,12 @@ import ledger
 
 
 class LedgerTests(unittest.TestCase):
+    def test_model_transport_uses_only_credential_free_http_proxy(self):
+        proxy = 'http://proxy.example.invalid:8080'
+        self.assertEqual(runner.model_transport_env({'HTTPS_PROXY':proxy,
+                         'http_proxy':'http://'+chr(64).join(('name:password','proxy.example.invalid:8080')),
+                         'NO_PROXY':'*','CODEX_API_KEY':'synthetic'}),{'HTTPS_PROXY':proxy})
+
     def test_interruption_resume_and_evidence_integrity(self):
         with tempfile.TemporaryDirectory() as working:
             out = Path(working)/'run'

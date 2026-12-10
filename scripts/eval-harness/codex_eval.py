@@ -1,5 +1,6 @@
 import argparse,hashlib,inspect,itertools,json,os,random,shutil,signal,subprocess,tempfile,time,uuid
 from pathlib import Path
+from urllib.parse import urlsplit
 import harness as H
 import heldout,skillval,fpe,screening
 import ledger
@@ -30,6 +31,18 @@ def clean_env(home):
     env={k:os.environ[k] for k in ('PATH','LANG','LC_ALL','TZ') if k in os.environ}
     env.update(HOME=str(home),XDG_CONFIG_HOME=str(home/'config'),XDG_DATA_HOME=str(home/'data'),XDG_CACHE_HOME=str(home/'cache'),CODEX_HOME=str(home/'codex'),CLAUDE_CONFIG_DIR=str(home/'claude'),GIT_CONFIG_NOSYSTEM='1',GIT_CONFIG_GLOBAL=os.devnull,GIT_AUTHOR_NAME='eval',GIT_AUTHOR_EMAIL='eval',GIT_COMMITTER_NAME='eval',GIT_COMMITTER_EMAIL='eval')
     return env
+
+def model_transport_env(environ):
+    transport = {}
+    for key in ('HTTPS_PROXY','HTTP_PROXY','https_proxy','http_proxy'):
+        value = environ.get(key)
+        if value:
+            proxy = urlsplit(value)
+            if (proxy.scheme in ('http','https') and proxy.hostname and proxy.username is None
+                    and proxy.password is None and proxy.path in ('','/') and not proxy.query and not proxy.fragment):
+                transport[key] = value
+    return transport
+
 
 def prepare_codex_home(codex_home, fixture, protected=()):
     paths = {':root': 'read', str(fixture): 'write',
@@ -157,7 +170,8 @@ def run_cell(task,arm,rnd,args,dest):
                                input=credential+'\n',text=True,capture_output=True,check=True,timeout=20)
             argv=command(args.host,args.model,args.effort,t.prompt,text,chatgpt=True)
             argv[0]=str(executable)
-            p=run_agent([*isolation.namespace(repo,mounts,[*runtime,*transport,*simulated_remotes],network=True),*argv],repo,env,args.timeout)
+            p=run_agent([*isolation.namespace(repo,mounts,[*runtime,*transport,*simulated_remotes],network=True),*argv],
+                        repo,{**env,**model_transport_env(os.environ)},args.timeout)
             stdout,stderr=p.stdout,p.stderr
             parsed=parse_trace(stdout,p.returncode,args.host);row.update(usage=parsed['usage'],reported_cost_usd=parsed['reported_cost_usd'],returncode=p.returncode)
             if parsed['errors']: row.update(status=trace_failure(parsed,args.host,stdout),why=parsed['errors'])
