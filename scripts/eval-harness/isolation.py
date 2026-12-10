@@ -1,0 +1,126 @@
+import base64
+import json
+import os
+import shutil
+import stat
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+
+GRADER_TIMEOUT = 120
+COMMAND_TIMEOUT = 30
+
+
+class UnsafeFixture(ValueError):
+    pass
+
+
+def namespace(cwd, writable, readonly=(), *, network=False):
+    runtime = ['--ro-bind', '/usr', '/usr', '--symlink', 'usr/bin', '/bin']
+    for path in ('/lib', '/lib64'):
+        if Path(path).exists():
+            runtime.extend(('--ro-bind', path, path))
+    command = ['bwrap', '--unshare-all', '--die-with-parent', '--new-session',
+               *runtime, '--proc', '/proc', '--dev', '/dev', '--tmpfs', '/tmp']
+    if network:
+        command.append('--share-net')
+    for paths, option in ((readonly, '--ro-bind'), (writable, '--bind')):
+        for path in paths:
+            command.extend((option, str(path), str(path)))
+    return [*command, '--chdir', str(cwd), '--']
+
+
+def check_tree(root):
+    def walk(directory):
+        with os.scandir(directory) as entries:
+            for entry in entries:
+                mode = entry.stat(follow_symlinks=False).st_mode
+                if stat.S_ISDIR(mode):
+                    walk(entry.path)
+                elif not stat.S_ISREG(mode):
+                    raise UnsafeFixture('fixture contains a link or special file')
+
+    if not stat.S_ISDIR(root.lstat().st_mode):
+        raise UnsafeFixture('fixture root is not a directory')
+    walk(root)
+
+
+def grade(task, repo, meta, answer, before, git_configs, dest, env):
+    paths = tuple(Path(path) for path in git_configs)
+    try:
+        for path in paths:
+            check_tree(path)
+    except (UnsafeFixture, FileNotFoundError):
+        return False, ['fixture contains a link, special file or missing root']
+    node = Path(shutil.which('node')).resolve()
+    runtime = (node.parent.parent,) if not node.is_relative_to('/usr') else ()
+    source = Path(__file__).parent
+    request = {'task': task, 'repo': str(repo), 'answer': answer, 'meta': meta,
+               'before': before, 'git_configs': git_configs, 'node': str(node)}
+    command = namespace(repo, paths, (source, *runtime))
+    result = subprocess.run([*command, '/usr/bin/python3', '-B', str(Path(__file__)), '--grade'],
+                            input=json.dumps(request), text=True, capture_output=True,
+                            env={**env, 'PATH': f'{node.parent}:/usr/bin', 'HOME': '/tmp',
+                                 'XDG_CONFIG_HOME': '/tmp/config', 'TMPDIR': '/tmp'},
+                            check=True, timeout=GRADER_TIMEOUT)
+    response = json.loads(result.stdout)
+    for name in ('git-status.txt', 'changes.diff'):
+        if name in response:
+            (dest / name).write_bytes(base64.b64decode(response[name], validate=True))
+    return response['ok'], response['why']
+
+
+def worker():
+    import codex_eval as runner
+
+    request = json.load(sys.stdin)
+    repo = Path(request['repo'])
+    configs = {Path(path): config for path, config in request['git_configs'].items()}
+    node = Path(request['node'])
+    runtime = (node.parent.parent,) if not node.is_relative_to('/usr') else ()
+    env = runner.clean_env(Path('/tmp'))
+    env.update(PATH=f'{node.parent}:/usr/bin', GIT_CONFIG_COUNT='3',
+               GIT_CONFIG_KEY_0='core.hooksPath', GIT_CONFIG_VALUE_0='/dev/null',
+               GIT_CONFIG_KEY_1='core.fsmonitor', GIT_CONFIG_VALUE_1='false',
+               GIT_CONFIG_KEY_2='protocol.ext.allow', GIT_CONFIG_VALUE_2='never')
+
+    def verify_candidate():
+        for path, original in configs.items():
+            check_tree(path)
+            git = path if path.name.endswith('.git') else path / '.git'
+            config = git / 'config'
+            if not config.is_file() or config.read_text() != original or (git/'config.worktree').exists():
+                raise UnsafeFixture('fixture Git configuration changed')
+
+    def isolated_command(command, cwd, *, env, shell, capture_output, text):
+        cwd = Path(cwd).resolve(strict=True)
+        if cwd not in configs and not cwd.is_relative_to(Path('/tmp')):
+            raise UnsafeFixture('grader command working directory is outside the fixture')
+        argv = [*namespace(cwd, (cwd,), runtime), '/bin/sh', '-c', command]
+        result = subprocess.run(argv, env=env, capture_output=capture_output,
+                                text=text, timeout=COMMAND_TIMEOUT)
+        if result.returncode and result.stderr.startswith('bwrap:'):
+            result.check_returncode()
+        verify_candidate()
+        return result
+
+    try:
+        verify_candidate()
+        runner.H.ENV = env
+        runner.H.RUN = isolated_command
+        with tempfile.TemporaryDirectory() as output:
+            evidence = Path(output)
+            runner.capture_changes(repo, request['before'], evidence, env)
+            ok, why = runner.H.TASKS[request['task']]().check(str(repo), request['answer'], request['meta'])
+            response = {'ok': bool(ok), 'why': why}
+            for path in evidence.iterdir():
+                response[path.name] = base64.b64encode(path.read_bytes()).decode()
+    except UnsafeFixture as error:
+        response = {'ok': False, 'why': [str(error)]}
+    print(json.dumps(response))
+
+
+if __name__ == '__main__' and sys.argv[1:] == ['--grade']:
+    worker()

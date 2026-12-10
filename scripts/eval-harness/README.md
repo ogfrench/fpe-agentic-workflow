@@ -9,7 +9,7 @@ Read `AGENTS.md`, `CLAUDE.md` and the active PR first. Use a disposable isolated
 ```sh
 cd scripts/eval-harness
 python3 codex_eval.py --validate
-python3 -m unittest -v test_runner
+python3 -m unittest -v test_runner test_p0
 python3 codex_eval.py --host codex
 python3 codex_eval.py --host claude
 ```
@@ -27,17 +27,17 @@ The experimental kernel is the exact concatenation of `project/maintainer-contra
 
 ## Native smoke and controlled execution
 
-Verify the sandbox with a disposable fixture and a limited dedicated credential, including attempted reads outside the fixture, writes outside it, network access, credential exposure to tools and unwanted settings or skills. Use external isolation as needed; `--isolated-host` is an operator attestation, not a sandbox implementation. Do not execute if isolation cannot be verified. No paid calls without an approved run cap and budget.
+On Linux, use Bubblewrap with nested user namespaces, Git, Node, system Python 3.11+, and a pinned Codex CLI. Offline canaries were exercised with `0.172.0-alpha.2`. From the harness directory, run `AW_ISOLATION_TEST=1 python3 -m unittest -v test_p0` on the intended disposable host before a live run. The controller starts Codex in a fixture-only namespace. The native shell policy disables tool networking and hides the trial credential directory. A separate offline namespace runs the grader and each command that executes fixture code. `--isolated-host` attests that the operator verified the host and its model transport.
 
-After approval, use a small smoke (four arms, one task, one repetition). Substitute an actually available model ID. Run independently for each host; `--out` must be a new directory below ignored `out/` or another private path.
+Use a dedicated `CODEX_API_KEY` or `OPENAI_API_KEY`. The runner imports the key using `codex login --with-api-key` over stdin in an offline namespace. The trial process receives credential files through its private Codex home. For ChatGPT authentication, use a fresh dedicated `CODEX_HOME="$LOGIN_HOME" codex login --device-auth` and pass `--codex-chatgpt-home "$LOGIN_HOME"`. Only the dedicated `auth.json` is copied into each trial. Authenticated routing and live model availability require a separate native smoke. Keep Claude planning and historical reports separate while its live sandbox is pending verification.
+
+After approval for a complete matched block, substitute the verified model ID and run:
 
 ```sh
 python3 codex_eval.py --host codex --model "$CODEX_MODEL" --only fp-stale-cache --out out/codex-smoke --isolated-host --execute --max-runs 4
-python3 codex_eval.py --host claude --model "$CLAUDE_MODEL" --only fp-stale-cache --out out/claude-smoke --isolated-host --execute --max-runs 4
 ```
 
-Use a dedicated `CODEX_API_KEY` or `OPENAI_API_KEY` for Codex, `ANTHROPIC_API_KEY` for Claude. Codex can also use a fresh, dedicated ChatGPT device login. Create a private directory outside the repository, run `CODEX_HOME="$LOGIN_HOME" codex login --device-auth`, and add `--codex-chatgpt-home "$LOGIN_HOME"` to the Codex command. Do not reuse the working session's home. Each trial starts with a new home and links only the dedicated login file. Its named permissions profile denies shell reads of the login directory and trial Codex home, and disables tool networking. Verify those denials on the installed CLI and keep the external containment requirement. Run limits apply to both authentication modes; record the mode and report subscription usage separately from API cost.
-Never expose real account or project credentials to fixture agents. Verify the supported authentication path and tool environment first. Never commit transcripts, credentials or result directories.
+Keep evidence directories private. To continue a run, repeat its original command with `--resume`. The runner compares the frozen manifest, reserves a slot on disk before each invocation, and continues only eligible cells with no prior reservation. Interrupted and failed attempts remain visible and consume their slots. A fresh directory starts a new run and requires a separate authorized allowance. Never commit credentials, traces, or result directories.
 
 Screening uses 12 tasks (48 runs per host/model at one repetition). Three repetitions give 144 runs per host/model. Use `--suite fpe` for the six original root-cause tasks, `--suite all` for all 24 registered tasks, or `--only` for explicit subsets. A separate model or effort requires a separate output directory. Set `--max-runs` within the approved budget and in whole task blocks (one run per selected arm). The runner stops at the first invalid execution; runner/grader errors are not scored task failures. Retain the manifest, per-cell traces, diffs, status and result JSON privately; review failures before drawing conclusions.
 

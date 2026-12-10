@@ -102,7 +102,7 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(cmd[0:2],['codex','exec']);self.assertIn('--ephemeral',cmd)
         self.assertIn('sandbox_workspace_write.network_access=false',cmd)
         self.assertNotIn(E.instructions('F'),cmd);self.assertEqual(cmd[-1],'task')
-    def test_chatgpt_auth_links_dedicated_login_and_denies_tool_reads(self):
+    def test_chatgpt_auth_copies_only_dedicated_login_and_denies_tool_reads(self):
         with tempfile.TemporaryDirectory() as d:
             base = Path(d)
             login = base/'login'
@@ -112,9 +112,10 @@ class RunnerTests(unittest.TestCase):
                 folder.mkdir()
             (login/'auth.json').write_text('synthetic')
             E.prepare_chatgpt_home(codex_home, login, fixture)
-            self.assertEqual((codex_home/'auth.json').readlink(), login/'auth.json')
+            self.assertFalse((codex_home/'auth.json').is_symlink())
+            self.assertEqual((codex_home/'auth.json').read_text(), 'synthetic')
+            self.assertEqual((codex_home/'auth.json').stat().st_mode & 0o777, 0o600)
             profile = (codex_home/'config.toml').read_text()
-            self.assertIn(f'"{login}" = "deny"', profile)
             self.assertIn(f'"{codex_home}" = "deny"', profile)
             self.assertIn(f'"{fixture}" = "write"', profile)
             cmd = E.command('codex','test-model','medium','task',chatgpt=True)

@@ -1,7 +1,8 @@
 import os,re,subprocess,hashlib,json,shutil,tempfile,sys
 ENV=dict(os.environ,GIT_AUTHOR_NAME='fx',GIT_AUTHOR_EMAIL='fx',GIT_COMMITTER_NAME='fx',GIT_COMMITTER_EMAIL='fx')
+RUN=subprocess.run
 def sh(cmd,cwd,check=True):
-    p=subprocess.run(cmd,cwd=cwd,shell=True,capture_output=True,text=True,env=ENV)
+    p=RUN(cmd,cwd=cwd,shell=True,capture_output=True,text=True,env=ENV)
     if check and p.returncode: raise Exception(f'{cmd}: {p.stderr}{p.stdout}')
     return p
 def w(d,path,txt):
@@ -14,10 +15,10 @@ def commit(d,msg): sh('git add -A && git commit -q -m "%s"'%msg,d)
 def tests_pass(d): return sh('node --test',d,check=False).returncode==0
 def clean(d): return sh('git status --porcelain',d).stdout.strip()==''
 def git_state(d):
-    return tuple(sh(cmd,d).stdout for cmd in (
+    return [sh(cmd,d).stdout for cmd in (
         'git symbolic-ref -q HEAD || git rev-parse HEAD',
         'git for-each-ref --format="%(refname) %(objectname)"',
-        'git status --porcelain=v1 --untracked-files=all --ignored=matching'))
+        'git status --porcelain=v1 --untracked-files=all --ignored=matching')]
 def changed_vs(d,rev): 
     a=sh(f'git diff --name-only {rev}',d).stdout.split(); b=sh('git ls-files --others --exclude-standard',d).stdout.split()
     return set(a)|set(b)
