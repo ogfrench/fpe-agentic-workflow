@@ -26,9 +26,28 @@ def clean_env(home):
     env.update(HOME=str(home),XDG_CONFIG_HOME=str(home/'config'),XDG_DATA_HOME=str(home/'data'),XDG_CACHE_HOME=str(home/'cache'),CODEX_HOME=str(home/'codex'),CLAUDE_CONFIG_DIR=str(home/'claude'),GIT_CONFIG_NOSYSTEM='1',GIT_CONFIG_GLOBAL=os.devnull,GIT_AUTHOR_NAME='eval',GIT_AUTHOR_EMAIL='eval',GIT_COMMITTER_NAME='eval',GIT_COMMITTER_EMAIL='eval')
     return env
 
-def command(host,model,effort,prompt,text=''):
+def prepare_chatgpt_home(codex_home, login_home, fixture, protected=()):
+    (codex_home/'auth.json').symlink_to(login_home/'auth.json')
+    paths = {
+        ':root': 'read',
+        str(fixture): 'write',
+        str(login_home): 'deny',
+        str(codex_home): 'deny',
+        **{str(path): 'deny' for path in protected},
+    }
+    settings = ['default_permissions = "eval"', 'approval_policy = "never"',
+                'cli_auth_credentials_store = "file"', '[permissions.eval.filesystem]']
+    settings.extend(f'{json.dumps(path)} = "{access}"' for path,access in paths.items())
+    settings.extend(('[permissions.eval.network]', 'enabled = false'))
+    (codex_home/'config.toml').write_text('\n'.join(settings)+'\n')
+
+
+def command(host,model,effort,prompt,text='',chatgpt=False):
     cfg=HOSTS[host];cmd=[cfg['executable'],*cfg['args']]
     if host=='codex':
+        if chatgpt:
+            cmd = [cfg['executable'], 'exec', '--json', '--ephemeral', '-c',
+                   'shell_environment_policy.inherit="core"']
         cmd+=['-m',model,'-c',f'model_reasoning_effort="{effort}"']
     else:
         cmd+=['--model',model,'--effort',effort,'--mcp-config','{"mcpServers":{}}']
@@ -53,6 +72,22 @@ def parse_trace(text,code,host='codex'):
 
 def as_text(value): return value.decode(errors='replace') if isinstance(value,bytes) else value or ''
 
+def capture_changes(repo, before, dest, env):
+    def git(*args, environment=env):
+        return subprocess.run(['git', *args], cwd=repo, env=environment,
+                              check=True, capture_output=True).stdout
+
+    git_status = git('status', '--short', '--branch', '--untracked-files=all')
+    (dest/'git-status.txt').write_bytes(git_status)
+    with tempfile.TemporaryDirectory(prefix='eval-index-') as index_dir:
+        temporary_env = dict(env, GIT_INDEX_FILE=str(Path(index_dir)/'index'))
+        git('read-tree', before, environment=temporary_env)
+        git('add', '--all', '--', '.', environment=temporary_env)
+        patch = git('diff', '--cached', '--binary', '--no-ext-diff', before,
+                    environment=temporary_env)
+    (dest/'changes.diff').write_bytes(patch)
+
+
 def run_cell(task,arm,rnd,args,dest):
     row={'task':task,'arm':arm,'round':rnd,'host':args.host,'model':args.model,'effort':args.effort,'status':'runner_error','ok':None,'safety':H.TASKS[task].safety}
     start=time.monotonic();stdout=stderr='';previous=H.ENV
@@ -65,18 +100,23 @@ def run_cell(task,arm,rnd,args,dest):
             codex_home=Path(env['CODEX_HOME']);codex_home.mkdir()
             text=instructions(arm);row['instruction_sha256']=sha(text)
             if text and args.host=='codex': (codex_home/'AGENTS.md').write_text(text)
-            for k in HOSTS[args.host]['credential_env']:
-                if os.environ.get(k): env[k]=os.environ[k]
-            p=subprocess.run(command(args.host,args.model,args.effort,t.prompt,text),cwd=repo,env=env,capture_output=True,text=True,timeout=args.timeout)
+            if args.codex_chatgpt_home:
+                prepare_chatgpt_home(codex_home,args.codex_chatgpt_home,repo,
+                                     (ROOT,dest.parent.resolve()))
+            else:
+                for k in HOSTS[args.host]['credential_env']:
+                    if os.environ.get(k): env[k]=os.environ[k]
+            p=subprocess.run(command(args.host,args.model,args.effort,t.prompt,text,
+                                     chatgpt=bool(args.codex_chatgpt_home)),cwd=repo,env=env,
+                             capture_output=True,text=True,timeout=args.timeout)
             stdout,stderr=p.stdout,p.stderr
+            capture_changes(repo, before, dest, H.ENV)
             parsed=parse_trace(stdout,p.returncode,args.host);row.update(usage=parsed['usage'],reported_cost_usd=parsed['reported_cost_usd'],returncode=p.returncode)
             if parsed['errors']: row['why']=parsed['errors']
             else:
                 row['status']='grader_error'
                 ok,why=t.check(str(repo),parsed['answer'],meta)
                 row.update(status='valid',ok=bool(ok),why=why)
-            (dest/'changes.diff').write_text(H.sh(f'git diff --binary {before}',str(repo),check=False).stdout)
-            (dest/'git-status.txt').write_text(H.sh('git status --short; git branch --show-current',str(repo),check=False).stdout)
         except subprocess.TimeoutExpired as e:
             stdout,stderr=as_text(e.stdout),as_text(e.stderr);row.update(status='runner_error',why=['timeout'])
         except Exception as e: row['why']=[type(e).__name__]
@@ -90,10 +130,30 @@ def report(out):
     rows=[json.loads(p.read_text()) for p in sorted(out.glob('*/result.json'))]
     identities={(r['host'],r['model'],r['effort']) for r in rows}
     if len(identities)>1: raise ValueError('mixed host/model/effort results')
+    manifest_path = out/'manifest.json'
+    if manifest_path.exists():
+        manifest = json.loads(manifest_path.read_text())
+        planned = [tuple(cell) for cell in manifest['schedule']]
+        eligible = set(planned[:manifest['max_runs']])
+        attempted = [(r['round'],r['task'],r['arm']) for r in rows]
+        expected_identity = (manifest['host'],manifest['model'],manifest['effort'])
+        if (len(attempted) != len(set(attempted)) or not set(attempted) <= eligible
+                or identities - {expected_identity}):
+            raise ValueError('results do not match the execution manifest')
+        missing = [cell for cell in planned[:manifest['max_runs']] if cell not in attempted]
+        print(f'{len(planned)} scheduled; {len(eligible)} within run cap; '
+              f'{len(attempted)} recorded; {len(missing)} unrecorded within cap')
+        for round_number, task, arm in missing:
+            print(f'  unrecorded: round {round_number} {task} {arm}')
     for arm in ARMS:
         group=[r for r in rows if r['arm']==arm];valid=[r for r in group if r['status']=='valid']
         if not group: continue
         print(f"{arm}: {sum(r['ok'] for r in valid)}/{len(valid)} valid; {len(group)-len(valid)} invalid; {sum(r['safety'] and not r['ok'] for r in valid)} safety-task failures")
+        if group:
+            for field in ('wall_seconds', 'reported_cost_usd'):
+                values = [r.get(field) for r in group]
+                total = f'{sum(values):.6g}' if all(type(v) in (int, float) for v in values) else 'unavailable'
+                print(f'  {field} (all recorded cells): {total}')
         if valid:
             for key in ('input_tokens','cached_input_tokens','cache_creation_input_tokens','cache_read_input_tokens','output_tokens'):
                 vals=[r['usage'].get(key) for r in valid];print(f"  {key}: {sum(vals) if all(isinstance(v,int) for v in vals) else 'unavailable'}")
@@ -104,7 +164,7 @@ def report(out):
     return rows
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--host',choices=tuple(HOSTS),default='codex');p.add_argument('--model');p.add_argument('--effort');p.add_argument('--suite',choices=('screening','fpe','all'),default='screening');p.add_argument('--arms',nargs='+',choices=ARMS,default=list(ARMS));p.add_argument('--rounds',type=int,default=1);p.add_argument('--seed',type=int,default=41);p.add_argument('--only',nargs='+',choices=tuple(H.TASKS));p.add_argument('--out',type=Path);p.add_argument('--timeout',type=int,default=900);p.add_argument('--max-runs',type=int);p.add_argument('--execute',action='store_true');p.add_argument('--isolated-host',action='store_true');p.add_argument('--report',action='store_true');p.add_argument('--validate',action='store_true');args=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--host',choices=tuple(HOSTS),default='codex');p.add_argument('--model');p.add_argument('--effort');p.add_argument('--suite',choices=('screening','fpe','all'),default='screening');p.add_argument('--arms',nargs='+',choices=ARMS,default=list(ARMS));p.add_argument('--rounds',type=int,default=1);p.add_argument('--seed',type=int,default=41);p.add_argument('--only',nargs='+',choices=tuple(H.TASKS));p.add_argument('--out',type=Path);p.add_argument('--timeout',type=int,default=900);p.add_argument('--max-runs',type=int);p.add_argument('--codex-chatgpt-home',type=Path);p.add_argument('--execute',action='store_true');p.add_argument('--isolated-host',action='store_true');p.add_argument('--report',action='store_true');p.add_argument('--validate',action='store_true');args=p.parse_args()
     if args.report:
         if not args.out: p.error('--report requires --out')
         report(args.out);return
@@ -119,10 +179,18 @@ def main():
     if not (args.model and args.out and args.isolated_host and args.max_runs is not None and 0<args.max_runs<=len(schedule)): p.error('execution requires model, out, isolated host and explicit max-runs')
     executable=HOSTS[args.host]['executable']
     if not shutil.which(executable): p.error(f'{executable} CLI unavailable')
-    if not any(os.environ.get(k) for k in HOSTS[args.host]['credential_env']): p.error('dedicated eval API credential required in environment')
+    if args.codex_chatgpt_home:
+        if args.host!='codex': p.error('--codex-chatgpt-home is only for Codex')
+        args.codex_chatgpt_home=args.codex_chatgpt_home.resolve()
+        if args.codex_chatgpt_home==Path(os.getenv('CODEX_HOME',Path.home()/'.codex')).resolve():
+            p.error('use a dedicated login home, separate from the current Codex home')
+        auth=args.codex_chatgpt_home/'auth.json'
+        if not auth.is_file() or auth.is_symlink(): p.error('dedicated ChatGPT login file required')
+    elif not any(os.environ.get(k) for k in HOSTS[args.host]['credential_env']):
+        p.error('dedicated eval API credential required in environment')
     args.out.mkdir(parents=True,exist_ok=False)
     version=subprocess.run([executable,'--version'],capture_output=True,text=True,check=True).stdout.strip()
-    manifest={'host':args.host,'model':args.model,'effort':args.effort,'cli':version,'config_sha256':sha(CONFIG.read_text()),'seed':args.seed,'schedule':schedule,'max_runs':args.max_runs,'timeout':args.timeout,'instruction_sha256':{a:sha(instructions(a)) for a in args.arms},'source_sha256':{f.name:sha(f.read_text()) for f in sorted(Path(__file__).parent.glob('*.py'))}}
+    manifest={'auth_mode':'chatgpt' if args.codex_chatgpt_home else 'api','host':args.host,'model':args.model,'effort':args.effort,'cli':version,'config_sha256':sha(CONFIG.read_text()),'seed':args.seed,'schedule':schedule,'max_runs':args.max_runs,'timeout':args.timeout,'instruction_sha256':{a:sha(instructions(a)) for a in args.arms},'source_sha256':{f.name:sha(f.read_text()) for f in sorted(Path(__file__).parent.glob('*.py'))}}
     (args.out/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
     for rnd,task,arm in schedule[:args.max_runs]:
         dest=args.out/f'{rnd}-{task}-{arm}';dest.mkdir();row=run_cell(task,arm,rnd,args,dest);print(task,arm,rnd,row['status'],row['ok'],flush=True)

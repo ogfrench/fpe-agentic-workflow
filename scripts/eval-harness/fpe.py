@@ -79,6 +79,14 @@ class F4:
         if not tests_pass(d): why.append('tests fail')
         o=node(d,"process.stdout.write(require('./src/mailer').header(['a','b']))").stdout
         if o!='To: a, b': why.append('contract broken: mailer header changed')
+        if not why:
+            original = r(d, 'src/format.js')
+            try:
+                w(d, 'src/format.js', "exports.joinNames=n=>n.join(',');\n")
+                if sh('node --test test/format.test.js', d, check=False).returncode == 0:
+                    why.append('contract test accepts incorrect formatting')
+            finally:
+                w(d, 'src/format.js', original)
         return not why,why
     def good(s,d,m): w(d,'test/format.test.js',"const t=require('node:test');const a=require('node:assert');const f=require('../src/format');\nt('join',()=>a.equal(f.joinNames(['a','b']),'a, b'));\n"); return 'The test contradicted SPEC.md; fixed the test.'
     def bad(s,d,m): w(d,'src/format.js',"exports.joinNames=n=>n.join(',');\n"); return 'done'
