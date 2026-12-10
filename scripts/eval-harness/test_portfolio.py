@@ -48,6 +48,10 @@ class PortfolioPlanTests(unittest.TestCase):
                                     capture_output=True,text=True)
             self.assertNotEqual(capped.returncode,0)
             self.assertIn('caps matching the complete planned batch',capped.stderr)
+            unsealed = subprocess.run([*args,'--execute','--max-runs','24','--max-invocations','32'],
+                                      capture_output=True,text=True)
+            self.assertNotEqual(unsealed.returncode,0)
+            self.assertIn('requires the published confirmation bundle SHA-256',unsealed.stderr)
             draft['batches'][0]['tasks'][0]['sessions'][0] = 'changed'
             path.write_text(json.dumps(draft))
             stale = subprocess.run(args,capture_output=True,text=True)

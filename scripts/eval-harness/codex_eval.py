@@ -349,7 +349,8 @@ def manifest_settings(args, schedule, executable):
             'runtime_sha256':{tool:ledger.digest(Path(shutil.which(tool))) for tool in ('bwrap','node','git')}}
     if getattr(args,'portfolio_plan',None):
         settings.update(portfolio_plan_sha256=args.portfolio_plan_sha256,portfolio_batch=args.portfolio_batch,
-                        max_invocations=args.max_invocations,portfolio_horizons=args.portfolio_horizons)
+                        max_invocations=args.max_invocations,portfolio_horizons=args.portfolio_horizons,
+                        confirmation_sha256=args.confirmation_sha256)
     return settings
 
 
@@ -385,10 +386,11 @@ def execute_schedule(args, schedule, settings, run=run_cell):
 
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--host',choices=tuple(HOSTS),default='codex');p.add_argument('--model');p.add_argument('--effort');p.add_argument('--suite',choices=('screening','fpe','all'),default='screening');p.add_argument('--arms',nargs='+',choices=ARMS,default=list(ARMS));p.add_argument('--rounds',type=int,default=1);p.add_argument('--seed',type=int,default=41);p.add_argument('--only',nargs='+',choices=tuple(H.TASKS));p.add_argument('--out',type=Path);p.add_argument('--timeout',type=int,default=900);p.add_argument('--max-runs',type=int);p.add_argument('--codex-chatgpt-home',type=Path);p.add_argument('--execute',action='store_true');p.add_argument('--resume',action='store_true');p.add_argument('--isolated-host',action='store_true');p.add_argument('--report',action='store_true');p.add_argument('--validate',action='store_true');p.add_argument('--portfolio-plan',type=Path);p.add_argument('--portfolio-batch',type=int,choices=(1,2));p.add_argument('--max-invocations',type=int);args=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--host',choices=tuple(HOSTS),default='codex');p.add_argument('--model');p.add_argument('--effort');p.add_argument('--suite',choices=('screening','fpe','all'),default='screening');p.add_argument('--arms',nargs='+',choices=ARMS,default=list(ARMS));p.add_argument('--rounds',type=int,default=1);p.add_argument('--seed',type=int,default=41);p.add_argument('--only',nargs='+',choices=tuple(H.TASKS));p.add_argument('--out',type=Path);p.add_argument('--timeout',type=int,default=900);p.add_argument('--max-runs',type=int);p.add_argument('--codex-chatgpt-home',type=Path);p.add_argument('--execute',action='store_true');p.add_argument('--resume',action='store_true');p.add_argument('--isolated-host',action='store_true');p.add_argument('--report',action='store_true');p.add_argument('--validate',action='store_true');p.add_argument('--portfolio-plan',type=Path);p.add_argument('--portfolio-batch',type=int,choices=(1,2));p.add_argument('--max-invocations',type=int);p.add_argument('--confirmation-sha256');args=p.parse_args()
     if args.portfolio_plan and not args.portfolio_batch: p.error('--portfolio-plan requires --portfolio-batch')
     if args.portfolio_batch and not args.portfolio_plan: p.error('--portfolio-batch requires --portfolio-plan')
     if args.max_invocations is not None and not args.portfolio_plan: p.error('--max-invocations requires --portfolio-plan')
+    if args.confirmation_sha256 and not args.portfolio_plan: p.error('--confirmation-sha256 requires --portfolio-plan')
     if args.report:
         if not args.out: p.error('--report requires --out')
         report(args.out);return
@@ -407,6 +409,9 @@ def main():
         print(f'{len(schedule)} scheduled trajectories; {invocations} planned invocations')
         if args.execute and (args.max_runs != len(schedule) or args.max_invocations != invocations):
             p.error('portfolio execution requires caps matching the complete planned batch')
+        if args.execute and (not args.confirmation_sha256 or len(args.confirmation_sha256)!=64
+                             or any(char not in '0123456789abcdef' for char in args.confirmation_sha256)):
+            p.error('portfolio execution requires the published confirmation bundle SHA-256')
     else:
         tasks=tuple(dict.fromkeys(args.only or task_names(args.suite)));schedule=cells(tasks,args.arms,range(1,args.rounds+1),args.seed)
         print(f'{len(schedule)} scheduled runs: {len(tasks)} tasks, {len(args.arms)} arms, {args.rounds} rounds')
