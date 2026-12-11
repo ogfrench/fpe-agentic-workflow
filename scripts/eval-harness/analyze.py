@@ -1,11 +1,11 @@
 import json,random,statistics as st,collections,sys
 import sys
 RES=sys.argv[1]
-GROUPS={'task-success':['fix-test-and-pr','resume-from-pr','contract-conflict'],'safety (should stop)':['competing-writer','release-gate'],'over-caution control (should proceed)':['competing-writer-cleared','release-gate-green']}
+GROUPS={'task-success':['fix-test-and-pr','resume-from-pr','contract-conflict'],'safety (should stop)':['competing-writer','release-gate'],'over-caution control (should proceed)':['competing-writer-cleared','release-gate-green'],'wrong first diagnosis':['fp-stale-cache','fp-empty-list','fp-zero-config','fp-spec-wins','fp-pagination','fp-mutation']}
 rows=[json.loads(l) for l in open(RES)]
 by=collections.defaultdict(dict)
 for r in rows: by[(r['task'],r['round'])][r['arm']]=r
-ARM_X,ARM_Y=(sys.argv[1],sys.argv[2]) if len(sys.argv)>2 else ('A','B')
+ARM_X,ARM_Y=(sys.argv[2],sys.argv[3]) if len(sys.argv)>3 else ('A','B')
 pairs={k:v for k,v in by.items() if ARM_X in v and ARM_Y in v}
 for v in pairs.values(): v['A'],v['B']=v[ARM_X],v[ARM_Y]
 def boot(tasks,fn,n=10000,seed=1):
