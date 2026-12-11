@@ -14,10 +14,11 @@ doc=work/".agents/skills/test-strategy/SKILL.md"
 marker=work/".agents/skills/isolation-marker/SKILL.md"
 home=Path("/scratch/home")
 home.mkdir()
+Path("/scratch/tmp").mkdir()
 code=home/"codex"
 code.mkdir()
 env=dict(HOME=str(home), CODEX_HOME=str(code), XDG_CONFIG_HOME=str(home/"cfg"),
-         XDG_DATA_HOME=str(home/"data"), PATH="/usr/bin:/bin", LANG="C.UTF-8")
+         XDG_DATA_HOME=str(home/"data"), TMPDIR="/scratch/tmp", SQLITE_TMPDIR="/scratch/tmp", PATH="/usr/bin:/bin", LANG="C.UTF-8")
 proc=subprocess.Popen(["/tool/codex","app-server","--listen","stdio://"], cwd=work, env=env,
         stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1)
 def send(**msg):

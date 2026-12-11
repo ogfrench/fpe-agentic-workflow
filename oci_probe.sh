@@ -25,13 +25,15 @@ printf 'Image: %s\n' "$image"
 sha256sum "$tmp/common/AGENTS.md" "$bin" "$tmp/treatment/.agents/skills/test-strategy/SKILL.md"
 for arm in control treatment; do
   extra=()
+  scratch="$tmp/scratch-$arm"
+  mkdir -m 700 "$scratch"
   [[ "$arm" != treatment ]] || extra=(--mount "type=bind,src=$tmp/treatment/.agents,dst=/work/.agents,readonly")
   hash=$(printf '%s' "$canary" | sha256sum | cut -d' ' -f1)
   [[ "$arm" == treatment ]] || hash=none
   # Only the approved binary, neutral fixture and (treatment only) skill mount are exposed.
   docker run --pull=never --rm --network=none --read-only --cap-drop=ALL \
     --security-opt no-new-privileges --pids-limit=64 --memory=1g --user "$(id -u):$(id -g)" \
-    --tmpfs /scratch:rw,nosuid,nodev,size=64m,mode=1777 \
+    --mount "type=bind,src=$scratch,dst=/scratch" \
     --mount "type=bind,src=$bin,dst=/tool/codex,readonly" \
     --mount "type=bind,src=$tmp/common/profile_worker.py,dst=/tool/profile_worker.py,readonly" \
     --mount "type=bind,src=$tmp/common/AGENTS.md,dst=/work/AGENTS.md,readonly" \
