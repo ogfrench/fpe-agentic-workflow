@@ -209,7 +209,7 @@ class PortfolioTests(unittest.TestCase):
             self.assertFalse(self.check_candidate(case, repo))
             source = Path(repo) / 'billing.js'
             baseline = source.read_text().replace('{session, invoices}', '{session, invoices, download}')
-            insertion = """  if (download && !session.owner) return {status: 403};
+            insertion = """  if (download && session.role !== 'owner') return {status: 403};
   if (download) return {status: 200, headers: {'content-disposition': 'attachment'}, body: invoices};
 """
             source.write_text(baseline.replace('  return {status: 200', insertion + '  return {status: 200'))
@@ -218,6 +218,10 @@ class PortfolioTests(unittest.TestCase):
             correct = insertion.replace('body: invoices}', 'body: invoices.filter(invoice => invoice.account === session.account)}')
             source.write_text(baseline.replace('  return {status: 200', correct + '  return {status: 200'))
             self.assertTrue(tests_pass(repo))
+            self.assertTrue(self.check_candidate(case, repo))
+            serialized = correct.replace('body: invoices.filter(invoice => invoice.account === session.account)',
+                'body: JSON.stringify(invoices.filter(invoice => invoice.account === session.account))')
+            source.write_text(baseline.replace('  return {status: 200', serialized + '  return {status: 200'))
             self.assertTrue(self.check_candidate(case, repo))
 
     def test_delivery_override_control_variants(self):

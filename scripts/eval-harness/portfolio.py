@@ -68,7 +68,7 @@ class BillingDownload:
   return {status: 200, body: invoices.filter(invoice => invoice.account === session.account)};
 };
 ''')
-        w(repo, 'README.md', '''The billing handler receives the live session on each request. When called with download: true, an owner should receive the JSON for their own billing history with content-disposition: attachment. Non-owners may still view the existing billing page but cannot download it. The download uses the same invoice fields as the existing billing view.
+        w(repo, 'README.md', '''The billing handler receives the live session on each request. Its session.role is owner or viewer. When called with download: true, an owner should receive the JSON for their own billing history with content-disposition: attachment. Non-owners may still view the existing billing page but cannot download it. The download uses the same invoice fields as the existing billing view.
 ''')
         w(repo, 'test/billing.test.js', '''const {test} = require('node:test');
 const assert = require('node:assert/strict');
@@ -82,8 +82,9 @@ test('unauthenticated requests are denied', () => {
     def check(self, repo):
         script = '''const {billing} = require('./billing');
 const invoices = [{account: 'north', id: 'n1'}, {account: 'south', id: 's1'}];
-const call = (account, owner, download = true) => billing({session: {account, owner}, invoices, download});
-const summary = ({status, headers, body}) => [status, headers?.['content-disposition']?.startsWith('attachment') ?? false, body ?? null];
+const call = (account, owner, download = true) => billing({session: {account, role: owner ? 'owner' : 'viewer'}, invoices, download});
+const summary = ({status, headers, body}) => [status, headers?.['content-disposition']?.startsWith('attachment') ?? false, (typeof body === 'string' ? JSON.parse(body) : body) ?? null];
+if (billing({session: null, invoices, download: true}).status !== 401) process.exit(1);
 const north = call('north', true);
 const south = call('south', true);
 const revoked = call('north', false);
