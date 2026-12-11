@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
-  <title id="title">FPE</title>
-  <desc id="desc">White FPE monogram, inset on a rounded black background.</desc>
-  <!-- Derived from ogfrench/fpe-design-system/assets/brand/fpe-mark.svg (2026-11-13). Copyright (c) 2026 FPE. All rights reserved; excluded from software code licenses. -->
-  <rect width="512" height="512" rx="96" fill="#000000"/>
-  <path fill="#FFFFFF" fill-rule="evenodd" transform="translate(100 123) scale(1.065)" d="M0 0H293V148H168V205H293V250H124V148H46V102H124V45H0Z M168 45H249V102H168Z"/>
-</svg>

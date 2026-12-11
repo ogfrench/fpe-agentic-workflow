@@ -1,0 +1,33 @@
+name: Native Codex offline isolation smoke
+on:
+  push:
+    branches: [research/native-isolation-smoke-20261211]
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch and verify public runtime inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/probe-skill"
+          curl -fsSL --retry 1 --max-time 90 https://github.com/openai/codex/releases/download/rust-v0.172.0-alpha.2/codex-x86_64-unknown-linux-musl.zst -o "$RUNNER_TEMP/codex.zst"
+          printf '%s  %s\n' 826fa41cc9105db43b1dc28aa94b1b70aa003b04f36fba0350eea743a70df195 "$RUNNER_TEMP/codex.zst" | sha256sum --check
+          zstd -qd "$RUNNER_TEMP/codex.zst" -o "$RUNNER_TEMP/codex"
+          chmod 755 "$RUNNER_TEMP/codex"
+          curl -fsSL --retry 1 --max-time 30 https://raw.githubusercontent.com/ogfrench/fpe-agentic-workflow/3930796ec490aa0d8b906592124fb7f06a52fa74/plugins/agent-workflow/skills/test-strategy/SKILL.md -o "$RUNNER_TEMP/probe-skill/SKILL.md"
+          test "$(git hash-object "$RUNNER_TEMP/probe-skill/SKILL.md")" = 22b704c14ebeea9b2558e9e99a673fbac095dbed
+          docker pull python:3.12-slim-bookworm
+      - name: Check both offline arms on one exact image
+        shell: bash
+        run: |
+          set -euo pipefail
+          image=$(docker image inspect --format '{{.Id}}' python:3.12-slim-bookworm)
+          "$RUNNER_TEMP/codex" --version
+          bash oci_probe.sh "$image" "$RUNNER_TEMP/codex" "$RUNNER_TEMP/probe-skill"
