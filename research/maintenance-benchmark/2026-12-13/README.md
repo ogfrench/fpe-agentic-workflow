@@ -1,16 +1,22 @@
 # Agentic Workflow maintenance benchmark
 
-**66 of 80 graded** including two supplemental Luna baselines. 48 patches passed. Timed-out patches count for correctness only.
+**76 of 80 graded** including two supplemental Luna baselines. 53 patches passed. Timed-out patches count for correctness only.
 
 See [the full ledger including native hook traces](ledger.json), [paired differences](comparisons.csv) and [the research record](https://github.com/ogfrench/fpe-agentic-workflow/pull/141). No release or default changes.
+
+## Decision
+
+Keep lean instructions as the working baseline. Adding the two rules to lean alone raised uncached input by 35,709 on Ansible and 8,166 on Element, with longer runs on both. Against no instructions, lean saved 62,984 tokens and 65.29 seconds on Ansible. On Element the difference was 783 fewer tokens and half a second longer. The lightest sufficient setup appears task-dependent.
+
+Use these observations to choose a follow-up, not to change defaults. There are only three distinct Sol tasks and two Luna tasks. Additional runs on different, independently graded tasks with room for both successes and failures would be more informative than treating multiple settings on one task as independent replications. The two Luna A-off checks are supplemental. Keep Claude results separate. See [the SymPy replication handoff](replication/).
 
 ## Correctness and protected tests
 
 | Series | Fully correct | Graded | Patches with regressions | Passing timeouts |
 |---|---:|---:|---:|---:|
-|Sol-Ansible|20|20|0|0|
-|Sol-Element|21|21|0|1|
-|Sol-SymPy|2|19|17|0|
+|Sol-Ansible|23|23|0|0|
+|Sol-Element|23|23|0|1|
+|Sol-SymPy|2|24|22|0|
 |Luna-Ansible|2|2|0|0|
 |Luna-Element|1|2|0|0|
 
@@ -24,19 +30,19 @@ Within each task, compare the same instruction and skill settings against Ponyta
 |---|---:|---:|---:|---:|---:|
 |rules|10|1|3829.0|20.54|0.0|
 |upstream|10|2|9609.5|5.96|0.0|
-|native|4|1|-2096.0|17.98|1.0|
+|native|9|3|2901|-1.93|0|
 
 ## Interpretation
 
 Lean alone passed Ansible and Element. Adding the two rules to lean without skills took more time and uncached input on both tasks. One observation per setup cannot establish a stable effect. No workflow default change is justified.
 
-Sol SymPy C-rules passed 4 of 4 issue and 9 of 9 protected tests. A separate offline reproduction of the issue author’s example raised ValueError on this patch and on the reference. The issue wording and reference behavior diverge. Keep the official grade and report the discrepancy separately. Repeated failures of the same protected checks limit conclusions about the instructions.
+Only Sol SymPy C-rules and L-native passed all four issue checks and all nine protected tests. A separate offline reproduction of the issue author’s example raised ValueError on both patches and on the reference. The issue wording and reference behavior diverge. Keep the official grade and report the discrepancy separately. Repeated failures of the same protected checks limit conclusions about the instructions.
 
-File counts indicate scope only. The Ansible lean-with-skills rules patch also touched the shared boolean parser and its tests. That expands the review surface beyond the configuration manager. Necessity has not been independently adjudicated.
+On Element B, native changed 12 files and 365 lines versus 10 files and 501 lines with the plugin off. The two extra paths were Playback.ts and the English translation file. File counts indicate scope only. The Ansible lean-with-skills rules patch also touched the shared boolean parser and its tests. That expands the review surface beyond the configuration manager. Necessity has not been independently adjudicated.
 
 ## Evidence and exclusions
 
-The 16 historical candidates are unmatched. OpenLibrary stays separate at 4/6 Sol, including two timeout passes. Earlier Luna host parity was unverified. Three capacity interruptions with no patch were archived outside the scored runs. Recovered Element C-off and B-upstream patches have no observed CLI finish time.
+The 16 historical candidates are unmatched. OpenLibrary stays separate at 4/6 Sol, including two timeout passes. Earlier Luna host parity was unverified. Three capacity stops produced no patches. A fourth, Sol Ansible F-native, saved a 14,108-byte patch that passed all 107 checks on diagnostic replay. It lacked retained live hook evidence and is excluded from all matched comparisons. Recovered Element C-off and B-upstream patches have no observed CLI finish time.
 
 The external grader checks issue fixes and protected cases after stripping candidate tests. No-op controls failed all issue checks and preserved all protected checks. References passed both sets. Element uses the pinned test parser because obsolete snapshots also cause a nonzero process exit on the reference.
 
@@ -93,18 +99,28 @@ Cells show issue checks fixed and protected checks preserved. Time excludes time
 |Sol-SymPy-C-off|fail|4/4|7/9|40793|138.72|2|b47609617f2ff42e|
 |Sol-Element-F-rules|pass|24/24|39/39|52970|340.58|11|0cbdeb02ce813f88|
 |Sol-Ansible-A-off|pass|26/26|81/81|105552|221.98|2|bf5ec9338ff36d07|
+|Sol-SymPy-E-native|fail|3/4|7/9|37659|169.75|2|3f72c608d1757c5a|
+|Sol-SymPy-F-native|fail|3/4|7/9|41036|140.03|2|70b2b0eef61e588c|
 |Sol-Element-C-rules|pass|24/24|39/39|52178|321.66|11|0042e59a33f1ce83|
 |Sol-Ansible-F-rules|pass|26/26|81/81|54604|183.11|2|7f7e38030f7d0f41|
+|Sol-SymPy-B-native|fail|3/4|7/9|20661|94.04|2|9e9334e9c6675546|
+|Sol-Ansible-L-native|pass|26/26|81/81|53296|179.9|2|bf6a60339386b913|
+|Sol-Ansible-A-native|pass|26/26|81/81|41696|215.03|2|b807f455151ecb5a|
 |Sol-SymPy-E-upstream|fail|3/4|7/9|34292|110.89|2|c0fffb5f6ed7fca3|
 |Sol-Ansible-C-off|pass|26/26|81/81|67338|195.42|2|634e2250f1f9df2b|
 |Sol-SymPy-F-upstream|fail|3/4|7/9|29368|116.38|2|97f343437a616656|
 |Sol-SymPy-F-rules|fail|3/4|7/9|42272|201.65|2|74042c6a6bc57815|
 |Sol-Element-F-upstream|pass|24/24|39/39|71493|459.91|12|b347587b5f89af69|
 |Sol-Ansible-E-rules|pass|26/26|81/81|47811|249.17|2|996444deea70711f|
+|Sol-SymPy-A-native|fail|3/4|7/9|40577|92.76|2|52311e11e2889340|
 |Sol-SymPy-E-rules|fail|4/4|7/9|45065|187.67|3|eda0e27db5b92acb|
 |Sol-SymPy-C-rules|pass|4/4|9/9|42114|95.12|2|6a3b40e908cb1b5f|
+|Sol-Element-F-native|pass|24/24|39/39|56840|313.95|11|79b89fb5aa6e5451|
 |Sol-Ansible-C-rules|pass|26/26|81/81|46788|238.15|2|04e3773996c13d18|
+|Sol-SymPy-C-native|fail|3/4|7/9|39129|213.78|2|359896dae0849fdc|
 |Sol-SymPy-B-rules|fail|3/4|7/9|31889|193.51|2|0109d1ee98dfc6db|
+|Sol-Element-E-native|pass|24/24|39/39|64121|296.78|11|36ab59a71674d7cc|
+|Sol-Ansible-C-native|pass|26/26|81/81|40575|157.26|2|edabe5ac1ab63016|
 |Sol-SymPy-L-upstream|fail|3/4|7/9|71847|202.93|2|123ffeb0bc99023f|
 |Sol-Element-A-upstream|pass|24/24|39/39|74629|340.84|12|b337d4ab1654645a|
 |Sol-SymPy-F-off|fail|4/4|7/9|37470|133.35|2|7b86e1bcfd728153|
@@ -115,6 +131,6 @@ Cells show issue checks fixed and protected checks preserved. Time excludes time
 |Luna-Ansible-A-off|pass|26/26|81/81|57988|142.16|2|cb3bdc8a13cbe461|
 |Luna-Element-A-off|pass|24/24|39/39|39414|95.89|6|b044ba72cf76ac76|
 
-47 pass, 18 fail, 14 native pending, 1 pass (timeout)
+52 pass, 23 fail, 3 native pending, 1 pass (timeout), 1 capacity stop
 
 Native Ponytail 5.4.0 offline qualification passed 18/18 starting configurations. Codex CLI 0.172.0-alpha.2 registered three untrusted hooks. Trusting only the pinned declarations and content in each disposable offline profile yielded one activation, prompt tracker, map and matching full instruction block per request. No subagents requested. All 20 native setups passed offline checks using the dedicated client, a separate networkless hook worker, exact context matching, skill inventory and three command checks per cell. These preflights count as zero model scores. Native grades require fresh activation and prompt traces on the actual attempt. No historical cells reused. File counts measure scope only.
