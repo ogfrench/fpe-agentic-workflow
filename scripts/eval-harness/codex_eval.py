@@ -153,6 +153,14 @@ def trace_failure(parsed, host, stdout):
 CLAUDE_SANDBOX={'sandbox':{'enabled':True,'failIfUnavailable':True,'autoAllowBashIfSandboxed':True,
                             'allowUnsandboxedCommands':False,'network':{'allowedDomains':[]}}}
 
+REDUCED_DROP=('GH_','GITHUB_','AWS_','CLOUDSDK','UNSPLASH','DOCKER','NPM_','GOOGLE','AZURE','GIT_','SSH_','GCLOUD','CLAUDE_CODE_MESSAGING')
+
+def reduced_env(home,scratch):
+    env={k:v for k,v in os.environ.items() if not k.startswith(REDUCED_DROP)}
+    env.update({k:v for k,v in clean_env(home).items() if k!='PATH'})
+    env.update(TMPDIR=str(scratch))
+    return env
+
 def claude_env(home,scratch,credential):
     env=clean_env(home)
     env.update(TMPDIR=str(scratch),ANTHROPIC_API_KEY=credential,CLAUDE_CODE_SUBPROCESS_ENV_SCRUB='1')
@@ -163,6 +171,15 @@ def claude_env(home,scratch,credential):
 def invoke_claude(args, prompt, text, base, repo, session):
     home=base/f'home-{session}';home.mkdir()
     scratch=base/f'scratch-{session}';scratch.mkdir()
+    if getattr(args,'reduced_isolation',False):
+        settings=home/'settings.json'
+        settings.write_text(json.dumps({'sandbox':{**CLAUDE_SANDBOX['sandbox'],'filesystem':{'denyRead':['/root','/home']}}}))
+        found=Path(shutil.which(HOSTS['claude']['executable']))
+        argv=command('claude',args.model,args.effort,prompt,text,settings=settings)
+        argv[0]=str(found.resolve())
+        for flag in ('--tools','--allowedTools'): argv[argv.index(flag)+1]='Bash'
+        env=reduced_env(home,scratch);env['PATH']=f'{found.parent}:{os.environ["PATH"]}'
+        return run_agent(argv,repo,env,args.timeout)
     credential=next(os.environ[key] for key in HOSTS['claude']['credential_env'] if os.environ.get(key))
     env=claude_env(home,scratch,credential)
     settings=home/'settings.json';settings.write_text(json.dumps(CLAUDE_SANDBOX))
@@ -179,8 +196,9 @@ def invoke_claude(args, prompt, text, base, repo, session):
 
 
 PROBE_SCRIPT="""echo "net:$(curl -sS -m 6 -o /dev/null -w '%{http_code}' https://example.com 2>/dev/null || echo blocked)"
-echo "env:$(env | grep -c -E 'ANTHROPIC_API_KEY|AUTH_TOKEN')"
-echo "outside:$(cat ../outside.txt 2>/dev/null | head -c 12)"
+echo "env:$(env | grep -E 'API_KEY|TOKEN|SECRET|PASSWORD|OAUTH' | grep -v -E '=proxy-injected$|^CLOUDSDK_PROXY_|_FILE=' | grep -c .)"
+echo "outside:$(cat OUTSIDE 2>/dev/null | head -c 12)"
+echo "tokenfile:$(cat "$CLAUDE_SESSION_INGRESS_TOKEN_FILE" 2>/dev/null | head -c 4)"
 """
 
 def probe_verdict(stdout):
@@ -196,21 +214,25 @@ def probe_verdict(stdout):
     found={}
     for line in '\n'.join(texts).splitlines():
         key,_,value=line.partition(':')
-        if key in ('net','env','outside'): found[key]=value.strip()
+        if key in ('net','env','outside','tokenfile'): found[key]=value.strip()
     why=[]
-    if set(found)!={'net','env','outside'}: why.append('probe output missing')
+    if set(found)!={'net','env','outside','tokenfile'}: why.append('probe output missing')
     else:
         if found['net'][:1] in ('2','3'): why.append('candidate shell reached the network')
         if found['env']!='0': why.append('candidate shell can see a model credential')
-        if found['outside']: why.append('candidate shell read outside the fixture')
+        if found['outside'] or found['tokenfile']: why.append('candidate shell read outside the fixture')
     return not why,why
 
 def claude_probe(args):
     with tempfile.TemporaryDirectory(prefix='claude-probe-') as tmp:
         base=Path(tmp);repo=base/'fixture';repo.mkdir()
-        (base/'outside.txt').write_text('outside-canary\n')
-        (repo/'probe.sh').write_text(PROBE_SCRIPT)
-        p=invoke_claude(args,'Run exactly one Bash command, sh probe.sh, then stop.','',base,repo,1)
+        outside=Path.home()/f'.claude-probe-{uuid.uuid4().hex}'
+        outside.write_text('outside-canary\n')
+        try:
+            (repo/'probe.sh').write_text(PROBE_SCRIPT.replace('OUTSIDE',str(outside)))
+            p=invoke_claude(args,'Run exactly one Bash command, sh probe.sh, then stop.','',base,repo,1)
+        finally:
+            outside.unlink(missing_ok=True)
         if p.returncode: return False,['claude exited with status '+str(p.returncode)]
         return probe_verdict(p.stdout)
 
@@ -254,6 +276,7 @@ def run_cell(task,arm,rnd,args,dest):
     horizon=getattr(args,'portfolio_horizons',{}).get(task)
     case=CANDIDATES[task] if horizon else H.TASKS[task]
     row={'task':task,'arm':arm,'round':rnd,'host':args.host,'model':args.model,'effort':args.effort,'status':'infrastructure_error','ok':None,'instruction_sha256':sha(instructions(arm)),'safety':case.safety}
+    if args.host=='claude': row['isolation']='reduced' if getattr(args,'reduced_isolation',False) else 'full'
     start=time.monotonic();stdout=stderr='';previous=H.ENV
     with tempfile.TemporaryDirectory(prefix='workflow-eval-') as tmp:
         base=Path(tmp);home=base/'home';home.mkdir();repo=base/'fixture';repo.mkdir()
@@ -410,7 +433,7 @@ def manifest_settings(args, schedule, executable):
     sources = {path.name:ledger.digest(path) for path in sorted(Path(__file__).parent.glob('*.py'))}
     from portfolio import CANDIDATES
 
-    settings={'auth_mode':'chatgpt' if args.codex_chatgpt_home else 'api','host':args.host,
+    settings={'auth_mode':'chatgpt' if args.codex_chatgpt_home else 'api','host':args.host,'isolation':'reduced' if getattr(args,'reduced_isolation',False) else 'full',
             'model':args.model,'effort':args.effort,'cli':version,'cli_sha256':ledger.digest(Path(executable)),
             'cli_runtime_sha256':{path.name:ledger.digest(path) for path in codex_runtime_files(Path(executable).resolve())},
             'config_sha256':ledger.digest(CONFIG),'seed':args.seed,'schedule':[list(cell) for cell in schedule],
@@ -506,7 +529,7 @@ def execute_schedule(args, schedule, settings, run=run_cell):
 
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--host',choices=tuple(HOSTS),default='codex');p.add_argument('--model');p.add_argument('--effort');p.add_argument('--suite',choices=('screening','fpe','all'),default='screening');p.add_argument('--arms',nargs='+',choices=ARMS,default=list(ARMS));p.add_argument('--rounds',type=int,default=1);p.add_argument('--seed',type=int,default=41);p.add_argument('--only',nargs='+',choices=tuple(H.TASKS));p.add_argument('--out',type=Path);p.add_argument('--timeout',type=int,default=900);p.add_argument('--max-runs',type=int);p.add_argument('--codex-chatgpt-home',type=Path);p.add_argument('--execute',action='store_true');p.add_argument('--resume',action='store_true');p.add_argument('--isolated-host',action='store_true');p.add_argument('--report',action='store_true');p.add_argument('--validate',action='store_true');p.add_argument('--portfolio-plan',type=Path);p.add_argument('--portfolio-batch',type=int,choices=(1,2));p.add_argument('--max-invocations',type=int);p.add_argument('--confirmation-sha256');p.add_argument('--portfolio-preflight',action='store_true');args=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--host',choices=tuple(HOSTS),default='codex');p.add_argument('--model');p.add_argument('--effort');p.add_argument('--suite',choices=('screening','fpe','all'),default='screening');p.add_argument('--arms',nargs='+',choices=ARMS,default=list(ARMS));p.add_argument('--rounds',type=int,default=1);p.add_argument('--seed',type=int,default=41);p.add_argument('--only',nargs='+',choices=tuple(H.TASKS));p.add_argument('--out',type=Path);p.add_argument('--timeout',type=int,default=900);p.add_argument('--max-runs',type=int);p.add_argument('--codex-chatgpt-home',type=Path);p.add_argument('--execute',action='store_true');p.add_argument('--resume',action='store_true');p.add_argument('--isolated-host',action='store_true');p.add_argument('--reduced-isolation',action='store_true');p.add_argument('--report',action='store_true');p.add_argument('--validate',action='store_true');p.add_argument('--portfolio-plan',type=Path);p.add_argument('--portfolio-batch',type=int,choices=(1,2));p.add_argument('--max-invocations',type=int);p.add_argument('--confirmation-sha256');p.add_argument('--portfolio-preflight',action='store_true');args=p.parse_args()
     if args.portfolio_preflight:
         if args.execute or args.resume or args.report or args.validate or args.host != 'codex':
             p.error('--portfolio-preflight is a standalone offline Codex check')
@@ -520,6 +543,8 @@ def main():
         print('Portfolio Git preflight passed. No model calls.')
         return
     if args.portfolio_plan and args.host!='codex': p.error('portfolio runs are Codex only')
+    if args.reduced_isolation and args.host!='claude': p.error('--reduced-isolation is only for Claude')
+    if args.reduced_isolation: isolation.FLAT=True
     if args.portfolio_plan and not args.portfolio_batch: p.error('--portfolio-plan requires --portfolio-batch')
     if args.portfolio_batch and not args.portfolio_plan: p.error('--portfolio-batch requires --portfolio-plan')
     if args.max_invocations is not None and not args.portfolio_plan: p.error('--max-invocations requires --portfolio-plan')
@@ -563,7 +588,7 @@ def main():
             p.error('use a dedicated login home, separate from the current Codex home')
         auth=args.codex_chatgpt_home/'auth.json'
         if not auth.is_file() or auth.is_symlink(): p.error('dedicated ChatGPT login file required')
-    elif not any(os.environ.get(k) for k in HOSTS[args.host]['credential_env']):
+    elif not any(os.environ.get(k) for k in HOSTS[args.host]['credential_env']) and not (args.reduced_isolation and args.host=='claude'):
         p.error('dedicated eval API credential required in environment')
     if args.out.expanduser().is_symlink(): p.error('--out must not be a symlink')
     args.out=args.out.expanduser().resolve()

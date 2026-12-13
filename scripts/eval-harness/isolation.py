@@ -10,6 +10,7 @@ from pathlib import Path
 
 
 GRADER_TIMEOUT = 120
+FLAT = False
 COMMAND_TIMEOUT = 30
 
 
@@ -58,7 +59,7 @@ def grade(task, repo, meta, answer, before, git_configs, dest, env):
     runtime = (node.parent.parent,) if not node.is_relative_to('/usr') else ()
     source = Path(__file__).parent
     request = {'task': task, 'repo': str(repo), 'answer': answer, 'meta': meta,
-               'before': before, 'git_configs': git_configs, 'node': str(node)}
+               'before': before, 'git_configs': git_configs, 'node': str(node), 'flat': FLAT}
     command = namespace(repo, paths, (source, *runtime))
     result = subprocess.run([*command, '/usr/bin/python3', '-B', str(Path(__file__)), '--grade'],
                             input=json.dumps(request), text=True, capture_output=True,
@@ -102,6 +103,11 @@ def worker():
         cwd = Path(cwd).resolve(strict=True)
         if cwd not in configs and not cwd.is_relative_to(Path('/tmp')):
             raise UnsafeFixture('grader command working directory is outside the fixture')
+        if request.get('flat'):
+            result = subprocess.run(['/bin/sh', '-c', command], cwd=cwd, env=env,
+                                    capture_output=capture_output, text=text, timeout=COMMAND_TIMEOUT)
+            verify_candidate()
+            return result
         argv = [*namespace(cwd, (cwd,), runtime), '/bin/sh', '-c', command]
         result = subprocess.run(argv, env=env, capture_output=capture_output,
                                 text=text, timeout=COMMAND_TIMEOUT)
