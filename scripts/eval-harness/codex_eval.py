@@ -15,7 +15,7 @@ FPE_RULE='Frame first: state the outcome and the proof you will accept. Propose 
 def sha(text): return hashlib.sha256(text.encode()).hexdigest()
 
 def instructions(arm,root=ROOT):
-    kernel='\n\n'.join((root/p).read_text().strip() for p in ('project/maintainer-contract.md','user/rules/pr-progress.md'))+'\n'
+    kernel='\n\n'.join((root/p).read_text().strip() for p in ('project/standing-instructions.md','user/rules/pr-progress.md'))+'\n'
     return {'A':'','C':kernel,'E':FPE_RULE,'F':kernel+'\n'+FPE_RULE}[arm]
 
 def task_names(suite):

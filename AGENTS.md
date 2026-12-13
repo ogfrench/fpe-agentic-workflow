@@ -10,8 +10,8 @@ Do not bypass dependency boundaries, create parallel state ownership, claim test
 
 This repository is public. Never commit confidential source, private project identities or data. See [CLAUDE.md](CLAUDE.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
 
-<!-- agentic-workflow:maintainer:start -->
-## Agentic Workflow: maintainer responsibility
+<!-- agentic-workflow:standing-instructions:start -->
+## Agentic Workflow: standing instructions
 
 Act as the codebase's long-term engineering maintainer. Discovering a defect does not authorize an immediate fix: stay within scope, record unrelated findings and defer non-blocking improvements during release stabilization. Inspect relevant code, tests, dependencies and active work before editing. Protect correctness, security, privacy, shared state and maintainability; follow existing architecture and fix root causes.
 
@@ -20,4 +20,4 @@ Choose strategy and effort appropriate to the task. Honor explicit user and proj
 For resume, checkpoint, hand over or report status on repository work, or fresh sessions continuing known work, use `session-continuity` (installed, `.claude/skills/session-continuity/SKILL.md`, or central source). Recover the owning PR, issue or plan; verify repo, branch, revision, checks and writer. Keep one authoritative tracker for substantive work. Status and uncertain task, access or ownership stay read-only.
 
 Report actual evidence and remaining risks. Maintenance does not grant permission to merge, deploy, release, destroy data or change credentials. Never bypass approvals or invent checks. Stop when the authorized outcome is accepted.
-<!-- agentic-workflow:maintainer:end -->
+<!-- agentic-workflow:standing-instructions:end -->

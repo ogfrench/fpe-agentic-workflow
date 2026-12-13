@@ -82,13 +82,13 @@ test("dual standalone entrypoints receive identical recovery guidance and preser
   write(path.join(target, ".claude/settings.json"), { permissions });
   apply(target);
   const manifest = read(path.join(target, ".claude/claude-code-setup.json"));
-  assert.deepEqual(manifest.maintainer_entrypoints, ["AGENTS.md", "CLAUDE.md"]);
-  const contract = fs.readFileSync(path.join(ROOT, "project/maintainer-contract.md"), "utf8").trimEnd();
+  assert.deepEqual(manifest.instruction_entrypoints, ["AGENTS.md", "CLAUDE.md"]);
+  const contract = fs.readFileSync(path.join(ROOT, "project/standing-instructions.md"), "utf8").trimEnd();
   for (const [file, text] of Object.entries(originals)) {
     const installed = fs.readFileSync(path.join(target, file), "utf8");
     assert.ok(installed.startsWith(text));
     assert.ok(installed.includes(contract));
-    assert.equal(installed.split("<!-- agentic-workflow:maintainer:start -->").length, 2);
+    assert.equal(installed.split("<!-- agentic-workflow:standing-instructions:start -->").length, 2);
   }
   for (const file of ["SKILL.md", "references/recovery.md"]) {
     assert.equal(fs.readFileSync(path.join(target, ".claude/skills/session-continuity", file), "utf8"),
@@ -452,7 +452,7 @@ test("the buffer counts merged PRs, not the commits inside them", () => {
 });
 
 
-test("maintainer contract is installed once, preserves local rules and detects managed drift", () => {
+test("standing instructions are installed once, preserves local rules and detects managed drift", () => {
   const t = tmp();
   const agentRules = "# Existing agent rules\n\nKeep project decisions intact.\n";
   const claudeRules = "# Existing Claude rules\r\n\r\nUse the local stack.\r\n";
@@ -468,12 +468,12 @@ test("maintainer contract is installed once, preserves local rules and detects m
     assert.match(content, /Discovering a defect does not authorize an immediate fix/);
     assert.match(content, /defer non-blocking improvements during release stabilization/);
     assert.match(content, /does not grant permission to merge, deploy/);
-    assert.equal(content.split("<!-- agentic-workflow:maintainer:start -->").length, 2);
-    assert.equal(content.split("<!-- agentic-workflow:maintainer:end -->").length, 2);
+    assert.equal(content.split("<!-- agentic-workflow:standing-instructions:start -->").length, 2);
+    assert.equal(content.split("<!-- agentic-workflow:standing-instructions:end -->").length, 2);
   }
   assert.ok(fs.readFileSync(path.join(t, "AGENTS.md"), "utf8").startsWith(agentRules));
   assert.ok(fs.readFileSync(path.join(t, "CLAUDE.md"), "utf8").startsWith(claudeRules));
-  assert.match(fs.readFileSync(path.join(t, "CLAUDE.md"), "utf8"), /\r\n<!-- agentic-workflow:maintainer:start -->\r\n/);
+  assert.match(fs.readFileSync(path.join(t, "CLAUDE.md"), "utf8"), /\r\n<!-- agentic-workflow:standing-instructions:start -->\r\n/);
   assert.equal(checkSync(t).status, "current");
 
   const baseline = snapshot(t);
@@ -489,12 +489,12 @@ test("maintainer contract is installed once, preserves local rules and detects m
   assert.equal(checkSync(t).status, "current");
   assert.match(fs.readFileSync(path.join(t, "AGENTS.md"), "utf8"), /Additional local rule/);
 
-  fs.writeFileSync(claude, fs.readFileSync(claude, "utf8").replace("<!-- agentic-workflow:maintainer:end -->", ""));
+  fs.writeFileSync(claude, fs.readFileSync(claude, "utf8").replace("<!-- agentic-workflow:standing-instructions:end -->", ""));
   assert.equal(checkSync(t).status, "modified", "missing marker cannot be treated as current");
   assert.throws(() => apply(t), /Incomplete or duplicated/);
 });
 
-test("maintainer contract refuses symlinked agent entrypoints before writes", { skip: process.platform === "win32" }, () => {
+test("standing instructions refuses symlinked agent entrypoints before writes", { skip: process.platform === "win32" }, () => {
   const t = tmp();
   const outside = path.join(tmp(), "instructions.md");
   write(outside, "Do not alter me.\n");
@@ -505,17 +505,17 @@ test("maintainer contract refuses symlinked agent entrypoints before writes", { 
 });
 
 
-test("sync does not treat a missing maintainer contract fingerprint as current", () => {
+test("sync does not treat a missing standing instructions fingerprint as current", () => {
   const dir = tmp();
   apply(dir);
   const manifestFile = path.join(dir, ".claude/claude-code-setup.json");
   const original = read(manifestFile);
   const missing = { ...original };
-  delete missing.maintainer_contract_sha256;
+  delete missing.standing_instructions_sha256;
   write(manifestFile, missing);
   assert.equal(checkSync(dir).status, "legacy", "missing managed hash requires resync");
 
-  write(manifestFile, { ...original, maintainer_contract_sha256: "not-a-digest" });
+  write(manifestFile, { ...original, standing_instructions_sha256: "not-a-digest" });
   assert.equal(checkSync(dir).status, "invalid", "malformed fingerprint must not pass");
 
   write(manifestFile, original);
@@ -523,10 +523,10 @@ test("sync does not treat a missing maintainer contract fingerprint as current",
 });
 
 
-test("rejected skill source leaves repository maintainer instructions untouched", { skip: process.platform === "win32" }, () => {
+test("rejected skill source leaves repository standing instructions untouched", { skip: process.platform === "win32" }, () => {
   const source = tmp();
   write(path.join(source, "project/settings.json"), {});
-  write(path.join(source, "project/maintainer-contract.md"), "Maintain correctness and respect permissions.\n");
+  write(path.join(source, "project/standing-instructions.md"), "Maintain correctness and respect permissions.\n");
   const dir = path.join(source, "plugins/p/skills/broken");
   fs.mkdirSync(dir, { recursive: true });
   fs.symlinkSync(path.join(tmp(), "outside.md"), path.join(dir, "SKILL.md"));
@@ -539,7 +539,7 @@ test("rejected skill source leaves repository maintainer instructions untouched"
   assert.ok(!fs.existsSync(path.join(target, "CLAUDE.md")));
 });
 
-test("fenced maintainer marker examples are preserved and rejected before sync writes", () => {
+test("fenced standing-instructions marker examples are preserved and rejected before sync writes", () => {
   const target = tmp();
   const original = [
     "# Project instructions",
@@ -547,14 +547,14 @@ test("fenced maintainer marker examples are preserved and rejected before sync w
     "The following is documentation, not a managed contract:",
     "",
     "~~~markdown",
-    "<!-- agentic-workflow:maintainer:start -->",
+    "<!-- agentic-workflow:standing-instructions:start -->",
     "EXAMPLE: never replace this text.",
-    "<!-- agentic-workflow:maintainer:end -->",
+    "<!-- agentic-workflow:standing-instructions:end -->",
     "~~~",
     "",
   ].join("\n");
   write(path.join(target, "AGENTS.md"), original);
-  assert.throws(() => apply(target), /Refusing unowned Agentic Workflow maintainer markers in AGENTS\.md/);
+  assert.throws(() => apply(target), /Refusing unowned Agentic Workflow standing-instructions markers in AGENTS\.md/);
   assert.equal(fs.readFileSync(path.join(target, "AGENTS.md"), "utf8"), original);
   assert.ok(!fs.existsSync(path.join(target, "CLAUDE.md")));
   assert.ok(!fs.existsSync(path.join(target, ".claude")), "preflight must reject before copying");
@@ -563,22 +563,22 @@ test("fenced maintainer marker examples are preserved and rejected before sync w
 test("inline marker examples remain untouched during install and repeat sync", () => {
   const target = tmp();
   const tick = String.fromCharCode(96);
-  const original = "# Agent instructions\n\nIn prose, " + tick + "<!-- agentic-workflow:maintainer:start -->" + tick + " is an example, not a marker.\n";
+  const original = "# Agent instructions\n\nIn prose, " + tick + "<!-- agentic-workflow:standing-instructions:start -->" + tick + " is an example, not a marker.\n";
   write(path.join(target, "AGENTS.md"), original);
   apply(target);
   const installed = fs.readFileSync(path.join(target, "AGENTS.md"), "utf8");
   assert.ok(installed.startsWith(original), "project prose must survive unchanged");
-  assert.equal(installed.split("<!-- agentic-workflow:maintainer:start -->").length, 3);
+  assert.equal(installed.split("<!-- agentic-workflow:standing-instructions:start -->").length, 3);
   assert.equal(checkSync(target).status, "current");
   apply(target);
   assert.equal(fs.readFileSync(path.join(target, "AGENTS.md"), "utf8"), installed);
 });
 
-test("orphaned maintainer markers stop sync before any target modification", () => {
+test("orphaned standing-instructions markers stop sync before any target modification", () => {
   const target = tmp();
-  const original = "# Rules\n\n<!-- agentic-workflow:maintainer:start -->\nDo not overwrite this.\n";
+  const original = "# Rules\n\n<!-- agentic-workflow:standing-instructions:start -->\nDo not overwrite this.\n";
   write(path.join(target, "CLAUDE.md"), original);
-  assert.throws(() => apply(target), /Incomplete or duplicated Agentic Workflow maintainer markers/);
+  assert.throws(() => apply(target), /Incomplete or duplicated Agentic Workflow standing-instructions markers/);
   assert.equal(fs.readFileSync(path.join(target, "CLAUDE.md"), "utf8"), original);
   assert.ok(!fs.existsSync(path.join(target, "AGENTS.md")));
   assert.ok(!fs.existsSync(path.join(target, ".claude")));
@@ -586,17 +586,17 @@ test("orphaned maintainer markers stop sync before any target modification", () 
 
 test("managed contracts require recorded provenance before replacing existing text", () => {
   const target = tmp();
-  const original = "# Rules\n\n<!-- agentic-workflow:maintainer:start -->\nExisting local example.\n<!-- agentic-workflow:maintainer:end -->\n";
+  const original = "# Rules\n\n<!-- agentic-workflow:standing-instructions:start -->\nExisting local example.\n<!-- agentic-workflow:standing-instructions:end -->\n";
   write(path.join(target, "CLAUDE.md"), original);
-  assert.throws(() => apply(target), /Refusing unowned Agentic Workflow maintainer markers in CLAUDE\.md/);
+  assert.throws(() => apply(target), /Refusing unowned Agentic Workflow standing-instructions markers in CLAUDE\.md/);
   assert.equal(fs.readFileSync(path.join(target, "CLAUDE.md"), "utf8"), original);
   assert.ok(!fs.existsSync(path.join(target, "AGENTS.md")));
   assert.ok(!fs.existsSync(path.join(target, ".claude")));
 });
 
-test("maintainer capability rule remains canonical across agent entrypoints", () => {
-  const contract = fs.readFileSync(path.join(ROOT, "project/maintainer-contract.md"), "utf8").trimEnd();
-  const block = "<!-- agentic-workflow:maintainer:start -->\n" + contract + "\n<!-- agentic-workflow:maintainer:end -->";
+test("standing-instructions capability rule remains canonical across agent entrypoints", () => {
+  const contract = fs.readFileSync(path.join(ROOT, "project/standing-instructions.md"), "utf8").trimEnd();
+  const block = "<!-- agentic-workflow:standing-instructions:start -->\n" + contract + "\n<!-- agentic-workflow:standing-instructions:end -->";
   assert.match(contract, /check available skills, plugins, MCP tools and project utilities when they materially help/);
   assert.match(contract, /Honor explicit user and project requirements/);
   assert.match(contract, /Use the best-fitting existing capability/);
@@ -615,7 +615,7 @@ test("single-entrypoint repository keeps AGENTS.md authoritative without creatin
   const first = snapshot(t);
   assert.ok(fs.readFileSync(path.join(t, "AGENTS.md"), "utf8").startsWith(original));
   assert.ok(!fs.existsSync(path.join(t, "CLAUDE.md")), "do not invent a second instruction source");
-  assert.deepEqual(read(path.join(t, ".claude/claude-code-setup.json")).maintainer_entrypoints, ["AGENTS.md"]);
+  assert.deepEqual(read(path.join(t, ".claude/claude-code-setup.json")).instruction_entrypoints, ["AGENTS.md"]);
   assert.equal(checkSync(t).status, "current");
   apply(t);
   assert.deepEqual(snapshot(t), first, "repeat sync must be idempotent");
@@ -626,17 +626,17 @@ test("CLAUDE.md-only repository never grows AGENTS.md", () => {
   write(path.join(t, "CLAUDE.md"), "# Existing Claude workflow\n");
   apply(t);
   assert.ok(!fs.existsSync(path.join(t, "AGENTS.md")));
-  assert.deepEqual(read(path.join(t, ".claude/claude-code-setup.json")).maintainer_entrypoints, ["CLAUDE.md"]);
+  assert.deepEqual(read(path.join(t, ".claude/claude-code-setup.json")).instruction_entrypoints, ["CLAUDE.md"]);
   assert.equal(checkSync(t).status, "current");
 });
 
-test("CLAUDE.md importing AGENTS.md does not get duplicate maintainer instructions", () => {
+test("CLAUDE.md importing AGENTS.md does not get duplicate standing instructions", () => {
   const t = tmp();
   write(path.join(t, "AGENTS.md"), "# Authoritative instructions\n");
   write(path.join(t, "CLAUDE.md"), "# Claude\n\n@AGENTS.md\n");
-  write(path.join(t, ".claude/agentic-workflow-sync.json"), { maintainer_entrypoints: ["AGENTS.md"] });
+  write(path.join(t, ".claude/agentic-workflow-sync.json"), { instruction_entrypoints: ["AGENTS.md"] });
   apply(t);
-  assert.deepEqual(read(path.join(t, ".claude/claude-code-setup.json")).maintainer_entrypoints, ["AGENTS.md"]);
+  assert.deepEqual(read(path.join(t, ".claude/claude-code-setup.json")).instruction_entrypoints, ["AGENTS.md"]);
   assert.equal(fs.readFileSync(path.join(t, "CLAUDE.md"), "utf8"), "# Claude\n\n@AGENTS.md\n");
   assert.equal(checkSync(t).status, "current");
 });
@@ -646,12 +646,12 @@ test("repo-owned policy selects one maintained instruction file and detects chan
   write(path.join(t, "AGENTS.md"), "# Existing cross-agent rules\n");
   write(path.join(t, "CLAUDE.md"), "# Separate Claude instructions\n");
   const policy = path.join(t, ".claude/agentic-workflow-sync.json");
-  write(policy, { maintainer_entrypoints: ["AGENTS.md"] });
+  write(policy, { instruction_entrypoints: ["AGENTS.md"] });
   apply(t);
-  assert.deepEqual(read(path.join(t, ".claude/claude-code-setup.json")).maintainer_entrypoints, ["AGENTS.md"]);
+  assert.deepEqual(read(path.join(t, ".claude/claude-code-setup.json")).instruction_entrypoints, ["AGENTS.md"]);
   assert.equal(fs.readFileSync(path.join(t, "CLAUDE.md"), "utf8"), "# Separate Claude instructions\n");
   assert.equal(checkSync(t).status, "current");
-  write(policy, { maintainer_entrypoints: ["AGENTS.md", "CLAUDE.md"] });
+  write(policy, { instruction_entrypoints: ["AGENTS.md", "CLAUDE.md"] });
   assert.equal(checkSync(t).status, "outdated", "changing project policy requires an explicit resync");
   apply(t);
   assert.match(fs.readFileSync(path.join(t, "CLAUDE.md"), "utf8"), /long-term engineering maintainer/);
@@ -659,18 +659,18 @@ test("repo-owned policy selects one maintained instruction file and detects chan
 });
 
 test("invalid or symlinked project policy refuses sync before writing", { skip: process.platform === "win32" }, () => {
-  for (const bad of [{ maintainer_entrypoints: ["../../README.md"] },
-                     { maintainer_entrypoints: ["AGENTS.md", "AGENTS.md"] },
-                     { maintainer_entrypoints: [] }]) {
+  for (const bad of [{ instruction_entrypoints: ["../../README.md"] },
+                     { instruction_entrypoints: ["AGENTS.md", "AGENTS.md"] },
+                     { instruction_entrypoints: [] }]) {
     const t = tmp();
     write(path.join(t, "AGENTS.md"), "keep original");
     write(path.join(t, ".claude/agentic-workflow-sync.json"), bad);
-    assert.throws(() => apply(t), /Invalid maintainer_entrypoints/);
+    assert.throws(() => apply(t), /Invalid instruction_entrypoints/);
     assert.equal(fs.readFileSync(path.join(t, "AGENTS.md"), "utf8"), "keep original");
     assert.ok(!fs.existsSync(path.join(t, ".claude/claude-code-setup.json")));
   }
   const t = tmp(), outside = path.join(tmp(), "config.json");
-  write(outside, { maintainer_entrypoints: ["AGENTS.md"] });
+  write(outside, { instruction_entrypoints: ["AGENTS.md"] });
   fs.mkdirSync(path.join(t, ".claude"));
   fs.symlinkSync(outside, path.join(t, ".claude/agentic-workflow-sync.json"));
   assert.throws(() => apply(t), /Sync policy must be a regular file/);
@@ -703,19 +703,19 @@ test("a narrowed policy refuses to orphan an already managed Claude block", () =
   apply(t);
   const oldClaude = fs.readFileSync(path.join(t, "CLAUDE.md"), "utf8");
   const oldManifest = fs.readFileSync(path.join(t, ".claude/claude-code-setup.json"), "utf8");
-  write(path.join(t, ".claude/agentic-workflow-sync.json"), { maintainer_entrypoints: ["AGENTS.md"] });
-  assert.throws(() => apply(t), /Refusing to abandon a previously managed maintainer contract in CLAUDE.md/);
+  write(path.join(t, ".claude/agentic-workflow-sync.json"), { instruction_entrypoints: ["AGENTS.md"] });
+  assert.throws(() => apply(t), /Refusing to abandon a previously managed standing instructions in CLAUDE.md/);
   assert.equal(fs.readFileSync(path.join(t, "CLAUDE.md"), "utf8"), oldClaude);
   assert.equal(fs.readFileSync(path.join(t, ".claude/claude-code-setup.json"), "utf8"), oldManifest);
 });
 
-test("Markdown examples of imports do not silently change maintainer ownership", () => {
+test("Markdown examples of imports do not silently change standing-instructions ownership", () => {
   const t = tmp();
   write(path.join(t, "AGENTS.md"), "# Agent instructions\n");
   const claude = "# Claude\n\n~~~markdown\n@AGENTS.md\n~~~\n";
   write(path.join(t, "CLAUDE.md"), claude);
   apply(t);
-  assert.deepEqual(read(path.join(t, ".claude/claude-code-setup.json")).maintainer_entrypoints,
+  assert.deepEqual(read(path.join(t, ".claude/claude-code-setup.json")).instruction_entrypoints,
     ["AGENTS.md", "CLAUDE.md"], "without an explicit policy, both existing files remain managed");
   assert.ok(fs.readFileSync(path.join(t, "CLAUDE.md"), "utf8").startsWith(claude));
   assert.equal(checkSync(t).status, "current");
@@ -841,4 +841,38 @@ test("sync adds no workflow to a repo without a .github folder", () => {
   const dir = tmp();
   assert.ok(!apply(dir, ROOT, []).some((p) => p.startsWith(".github")));
   assert.ok(!fs.existsSync(path.join(dir, ".github")));
+});
+
+test("repositories synced under the old maintainer names migrate without losing local rules", () => {
+  const t = tmp();
+  write(path.join(t, "AGENTS.md"), "# Local rules\n\nKeep this.\n");
+  write(path.join(t, ".claude/agentic-workflow-sync.json"), { maintainer_entrypoints: ["AGENTS.md"] });
+  apply(t);
+  const manifestFile = path.join(t, ".claude/claude-code-setup.json");
+  const current = read(manifestFile);
+  const agents = path.join(t, "AGENTS.md");
+  const legacyBlock = fs.readFileSync(agents, "utf8")
+    .replaceAll("agentic-workflow:standing-instructions:", "agentic-workflow:maintainer:");
+  fs.writeFileSync(agents, legacyBlock);
+  const { standing_instructions_sha256: _hash, instruction_entrypoints: _paths, ...rest } = current;
+  write(manifestFile, { ...rest, maintainer_contract_sha256: current.standing_instructions_sha256, maintainer_entrypoints: ["AGENTS.md"] });
+  assert.equal(checkSync(t).status, "legacy");
+
+  apply(t);
+  const migrated = fs.readFileSync(agents, "utf8");
+  assert.ok(migrated.startsWith("# Local rules\n\nKeep this.\n"));
+  assert.equal(migrated.split("agentic-workflow:standing-instructions:start").length, 2);
+  assert.equal(migrated.includes("agentic-workflow:maintainer:"), false);
+  const manifest = read(manifestFile);
+  assert.deepEqual(manifest.instruction_entrypoints, ["AGENTS.md"]);
+  assert.match(manifest.standing_instructions_sha256, /^[0-9a-f]{64}$/);
+  assert.equal("maintainer_contract_sha256" in manifest, false);
+  assert.equal("maintainer_entrypoints" in manifest, false);
+  assert.equal(checkSync(t).status, "current");
+});
+
+test("unowned legacy maintainer markers are still refused", () => {
+  const t = tmp();
+  write(path.join(t, "AGENTS.md"), "# Rules\n\n<!-- agentic-workflow:maintainer:start -->\nMine.\n<!-- agentic-workflow:maintainer:end -->\n");
+  assert.throws(() => apply(t), /Refusing unowned Agentic Workflow standing-instructions markers in AGENTS\.md/);
 });

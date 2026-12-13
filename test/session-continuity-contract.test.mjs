@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 const root = new URL("../", import.meta.url);
 const read = (file) => readFileSync(new URL(file, root), "utf8");
 const skill = "plugins/agent-workflow/skills/session-continuity/";
-const contract = read("project/maintainer-contract.md").trimEnd();
+const contract = read("project/standing-instructions.md").trimEnd();
 const recovery = read(skill + "references/recovery.md");
 
 test("fresh-session recovery is discoverable from both canonical entrypoints", () => {
