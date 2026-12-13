@@ -202,17 +202,17 @@ jobs:
               assert.ok((after.hooks?.[name] ?? []).some(x => JSON.stringify(x) === JSON.stringify(hook)), 'retain original hook');
             }
           }
-          const start = '<!-- agentic-workflow:standing-instructions:start -->';
-          const end = '<!-- agentic-workflow:standing-instructions:end -->';
-          const split = text => {
+          const split = (text, name) => {
+            const start = `<!-- agentic-workflow:${name}:start -->`;
+            const end = `<!-- agentic-workflow:${name}:end -->`;
             const parts = text.split(start);
             assert.equal(parts.length, 2, 'exactly one managed start marker');
             const tail = parts[1].split(end);
             assert.equal(tail.length, 2, 'exactly one managed end marker');
             return { prefix: parts[0], body: tail[0], suffix: tail[1] };
           };
-          const prior = split(fs.readFileSync(oldAgents, 'utf8'));
-          const updated = split(fs.readFileSync(newAgents, 'utf8'));
+          const prior = split(fs.readFileSync(oldAgents, 'utf8'), 'maintainer');
+          const updated = split(fs.readFileSync(newAgents, 'utf8'), 'standing-instructions');
           assert.equal(updated.prefix, prior.prefix, 'retain project instructions before managed block');
           assert.equal(updated.suffix, prior.suffix, 'retain project instructions after managed block');
           assert.equal(updated.body.trim(), fs.readFileSync('project/standing-instructions.md', 'utf8').trim());
