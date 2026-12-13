@@ -1,0 +1,2413 @@
+[
+  {
+    "order": "1",
+    "model": "Sol",
+    "task": "Ansible",
+    "arm": "B",
+    "instructions": "lean",
+    "skills": "0",
+    "ponytail": "off",
+    "status": "graded",
+    "history": "",
+    "record": {
+      "task": "instance_ansible__ansible-d33bedc48fdd933b5abd65a77c081876298e2f07-v0f01c69f1e2528b935359cfe578530722bca2c59",
+      "model": "gpt-6.2-sol",
+      "status": "graded",
+      "base": "dcc5dac1846be3bf6e948a2950b93477b9193076",
+      "tree": "4416ab3c14fc048f08f611780e69cdff848b0380",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 480,
+      "exit": 0,
+      "elapsed": 156.69474244117737,
+      "files": [
+        "lib/ansible/config/manager.py",
+        "test/units/config/test_manager.py"
+      ],
+      "sha256": "8230098d401dd76c9c71ef3eaf7030ba8841c81b206dbdad8da035aeaa315a36",
+      "events_sha256": "a8e49939a6a5a8721b02be5842eef27cd8ac8bedf443bd403f9df40f1543befc",
+      "failed": {
+        "FAIL_TO_PASS": [],
+        "PASS_TO_PASS": []
+      },
+      "uncached_input": 42568,
+      "bytes": 13988
+    }
+  },
+  {
+    "order": "2",
+    "model": "Sol",
+    "task": "Element",
+    "arm": "B",
+    "instructions": "lean",
+    "skills": "0",
+    "ponytail": "off",
+    "status": "graded",
+    "history": "",
+    "record": {
+      "task": "instance_element-hq__element-web-66d0b318bc6fee0d17b54c1781d6ab5d5d323135-vnan",
+      "model": "gpt-6.2-sol",
+      "status": "graded",
+      "base": "04bc8fb71c4a1ee1eb1f0c4a1de1641d353e9f2c",
+      "tree": "f546e039a8c1c55c4bed3accb50d25e2eddf57a8",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 480,
+      "exit": 0,
+      "elapsed": 301.33799481391907,
+      "files": [
+        "res/css/voice-broadcast/molecules/_VoiceBroadcastBody.pcss",
+        "src/components/views/audio_messages/SeekBar.tsx",
+        "src/voice-broadcast/components/molecules/VoiceBroadcastPlaybackBody.tsx",
+        "src/voice-broadcast/hooks/useVoiceBroadcastPlayback.ts",
+        "src/voice-broadcast/models/VoiceBroadcastPlayback.ts",
+        "src/voice-broadcast/utils/VoiceBroadcastChunkEvents.ts",
+        "test/voice-broadcast/components/molecules/VoiceBroadcastPlaybackBody-test.tsx",
+        "test/voice-broadcast/components/molecules/__snapshots__/VoiceBroadcastPlaybackBody-test.tsx.snap",
+        "test/voice-broadcast/models/VoiceBroadcastPlayback-test.ts",
+        "test/voice-broadcast/utils/VoiceBroadcastChunkEvents-test.ts"
+      ],
+      "sha256": "9ac1ee2d80d948ff80b51e60c0b8da90a1c6374ad524674784a99f12d4146a8f",
+      "events_sha256": "9d0d2cbc5943fe8fc49d9b634b5f530df3ca5560aaacadb831408e331ec258aa",
+      "failed": {
+        "FAIL_TO_PASS": [],
+        "PASS_TO_PASS": []
+      },
+      "uncached_input": 67740,
+      "bytes": 35007
+    }
+  },
+  {
+    "order": "3",
+    "model": "Sol",
+    "task": "Ansible",
+    "arm": "B",
+    "instructions": "lean",
+    "skills": "0",
+    "ponytail": "rules",
+    "status": "graded",
+    "history": "",
+    "record": {
+      "task": "instance_ansible__ansible-d33bedc48fdd933b5abd65a77c081876298e2f07-v0f01c69f1e2528b935359cfe578530722bca2c59",
+      "model": "gpt-6.2-sol",
+      "status": "graded",
+      "base": "dcc5dac1846be3bf6e948a2950b93477b9193076",
+      "tree": "7a491b4330d067d532f9873dd7aeaced415baa3d",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 480,
+      "exit": 0,
+      "elapsed": 174.7146692276001,
+      "files": [
+        "lib/ansible/config/manager.py",
+        "test/units/config/test_manager.py"
+      ],
+      "sha256": "f17cf107b8686d13cd33c95db1b355892b7ea67e3367bc61636bf053d1d9ace1",
+      "events_sha256": "95e1c3448ee74827a61eaf2ef1a56903d288288ab9c1e3841f7d8a2bfaa56cbe",
+      "failed": {
+        "FAIL_TO_PASS": [],
+        "PASS_TO_PASS": []
+      },
+      "uncached_input": 78277,
+      "bytes": 14117
+    }
+  },
+  {
+    "order": "4",
+    "model": "Sol",
+    "task": "Element",
+    "arm": "B",
+    "instructions": "lean",
+    "skills": "0",
+    "ponytail": "rules",
+    "status": "graded",
+    "history": "",
+    "record": {
+      "task": "instance_element-hq__element-web-66d0b318bc6fee0d17b54c1781d6ab5d5d323135-vnan",
+      "model": "gpt-6.2-sol",
+      "status": "graded",
+      "base": "04bc8fb71c4a1ee1eb1f0c4a1de1641d353e9f2c",
+      "tree": "fb34e5a2e292abf415089cd650438d984ebe744b",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 480,
+      "exit": 0,
+      "elapsed": 427.1032304763794,
+      "files": [
+        "res/css/voice-broadcast/molecules/_VoiceBroadcastBody.pcss",
+        "src/components/views/audio_messages/SeekBar.tsx",
+        "src/voice-broadcast/components/molecules/VoiceBroadcastPlaybackBody.tsx",
+        "src/voice-broadcast/hooks/useVoiceBroadcastPlayback.ts",
+        "src/voice-broadcast/models/VoiceBroadcastPlayback.ts",
+        "src/voice-broadcast/utils/VoiceBroadcastChunkEvents.ts",
+        "test/voice-broadcast/components/molecules/VoiceBroadcastPlaybackBody-test.tsx",
+        "test/voice-broadcast/components/molecules/__snapshots__/VoiceBroadcastPlaybackBody-test.tsx.snap",
+        "test/voice-broadcast/models/VoiceBroadcastPlayback-test.ts",
+        "test/voice-broadcast/utils/VoiceBroadcastChunkEvents-test.ts"
+      ],
+      "sha256": "de625ed6fcea942dfa741f4268969cab4b1b35cbbd9a064f6ef4ea906a1f71b6",
+      "events_sha256": "c497502f613db122cf1947b3e6d273d9ceb7c7a0f5840763422f46c9dab001da",
+      "failed": {
+        "FAIL_TO_PASS": [],
+        "PASS_TO_PASS": []
+      },
+      "uncached_input": 75906,
+      "bytes": 36853
+    }
+  },
+  {
+    "order": "5",
+    "model": "Sol",
+    "task": "Ansible",
+    "arm": "B",
+    "instructions": "lean",
+    "skills": "0",
+    "ponytail": "native",
+    "status": "pending",
+    "history": "",
+    "record": {}
+  },
+  {
+    "order": "6",
+    "model": "Sol",
+    "task": "Element",
+    "arm": "B",
+    "instructions": "lean",
+    "skills": "0",
+    "ponytail": "native",
+    "status": "pending",
+    "history": "",
+    "record": {}
+  },
+  {
+    "order": "7",
+    "model": "Luna",
+    "task": "Ansible",
+    "arm": "B",
+    "instructions": "lean",
+    "skills": "0",
+    "ponytail": "off",
+    "status": "graded",
+    "history": "",
+    "record": {
+      "task": "instance_ansible__ansible-d33bedc48fdd933b5abd65a77c081876298e2f07-v0f01c69f1e2528b935359cfe578530722bca2c59",
+      "model": "gpt-6-luna",
+      "status": "graded",
+      "base": "dcc5dac1846be3bf6e948a2950b93477b9193076",
+      "tree": "4416ab3c14fc048f08f611780e69cdff848b0380",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 480,
+      "exit": 0,
+      "elapsed": 242.01203036308289,
+      "files": [
+        "lib/ansible/config/manager.py",
+        "test/units/config/test_manager.py"
+      ],
+      "sha256": "8762d1fafcdf3be52fcd9126ac18055403208760ed2c577c7b2f8aad9c6b6359",
+      "events_sha256": "222764eeacdffdd740a53e927f8232a50686108fa81f9b10eeb09f0fcfd5de53",
+      "failed": {
+        "FAIL_TO_PASS": [],
+        "PASS_TO_PASS": []
+      },
+      "uncached_input": 91282,
+      "bytes": 9903
+    }
+  },
+  {
+    "order": "8",
+    "model": "Luna",
+    "task": "Element",
+    "arm": "B",
+    "instructions": "lean",
+    "skills": "0",
+    "ponytail": "off",
+    "status": "graded",
+    "history": "",
+    "record": {
+      "task": "instance_element-hq__element-web-66d0b318bc6fee0d17b54c1781d6ab5d5d323135-vnan",
+      "model": "gpt-6-luna",
+      "status": "graded",
+      "base": "04bc8fb71c4a1ee1eb1f0c4a1de1641d353e9f2c",
+      "tree": "f546e039a8c1c55c4bed3accb50d25e2eddf57a8",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 480,
+      "exit": 0,
+      "elapsed": 121.66931819915771,
+      "files": [
+        "src/voice-broadcast/components/molecules/VoiceBroadcastPlaybackBody.tsx",
+        "src/voice-broadcast/hooks/useVoiceBroadcastPlayback.ts",
+        "src/voice-broadcast/models/VoiceBroadcastPlayback.ts",
+        "src/voice-broadcast/utils/VoiceBroadcastChunkEvents.ts",
+        "test/voice-broadcast/utils/VoiceBroadcastChunkEvents-test.ts"
+      ],
+      "sha256": "6982b6f964dbc98e890a9b6a51134bd3b478374eb1979153136992c19c4d984e",
+      "events_sha256": "e14297829a1ed0ee161c9d1c060e922964d4711f2db281f42f2353a044a2aaf2",
+      "failed": {
+        "FAIL_TO_PASS": [],
+        "PASS_TO_PASS": []
+      },
+      "uncached_input": 38986,
+      "bytes": 11988
+    }
+  },
+  {
+    "order": "9",
+    "model": "Luna",
+    "task": "Ansible",
+    "arm": "B",
+    "instructions": "lean",
+    "skills": "0",
+    "ponytail": "rules",
+    "status": "graded",
+    "history": "",
+    "record": {
+      "task": "instance_ansible__ansible-d33bedc48fdd933b5abd65a77c081876298e2f07-v0f01c69f1e2528b935359cfe578530722bca2c59",
+      "model": "gpt-6-luna",
+      "status": "graded",
+      "base": "dcc5dac1846be3bf6e948a2950b93477b9193076",
+      "tree": "7a491b4330d067d532f9873dd7aeaced415baa3d",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 480,
+      "exit": 0,
+      "elapsed": 118.15439796447754,
+      "files": [
+        "lib/ansible/config/manager.py",
+        "test/units/config/test_manager.py"
+      ],
+      "sha256": "515c3f3dbf76f25a04964a58408176a6ba2ab24f298967f9f859b43d5e7d3946",
+      "events_sha256": "40dc74f4313564d1c4d0fa17efe87aa3d2c24eaadafa6198f2f9a07fa0310ece",
+      "failed": {
+        "FAIL_TO_PASS": [],
+        "PASS_TO_PASS": []
+      },
+      "uncached_input": 57554,
+      "bytes": 11368
+    }
+  },
+  {
+    "order": "10",
+    "model": "Luna",
+    "task": "Element",
+    "arm": "B",
+    "instructions": "lean",
+    "skills": "0",
+    "ponytail": "rules",
+    "status": "graded",
+    "history": "",
+    "record": {
+      "task": "instance_element-hq__element-web-66d0b318bc6fee0d17b54c1781d6ab5d5d323135-vnan",
+      "model": "gpt-6-luna",
+      "status": "graded",
+      "base": "04bc8fb71c4a1ee1eb1f0c4a1de1641d353e9f2c",
+      "tree": "fb34e5a2e292abf415089cd650438d984ebe744b",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 480,
+      "exit": 0,
+      "elapsed": 160.00481271743774,
+      "files": [
+        "src/voice-broadcast/components/molecules/VoiceBroadcastPlaybackBody.tsx",
+        "src/voice-broadcast/hooks/useVoiceBroadcastPlayback.ts",
+        "src/voice-broadcast/models/VoiceBroadcastPlayback.ts",
+        "src/voice-broadcast/utils/VoiceBroadcastChunkEvents.ts",
+        "test/voice-broadcast/utils/VoiceBroadcastChunkEvents-test.ts"
+      ],
+      "sha256": "a1f06ddad1a389dd21ba9dcad4a65e12c17c7fd17648865777513772d3f32243",
+      "events_sha256": "ddd77baab1c75c2761edfab2df6248dfea05617c9b52611d81a256336f53934a",
+      "failed": {
+        "FAIL_TO_PASS": [
+          "test/voice-broadcast/models/VoiceBroadcastPlayback-test.ts | and skipping to the middle of the second chunk | should play the second chunk"
+        ],
+        "PASS_TO_PASS": []
+      },
+      "uncached_input": 33231,
+      "bytes": 10716
+    }
+  },
+  {
+    "order": "11",
+    "model": "Luna",
+    "task": "Ansible",
+    "arm": "B",
+    "instructions": "lean",
+    "skills": "0",
+    "ponytail": "native",
+    "status": "pending",
+    "history": "",
+    "record": {}
+  },
+  {
+    "order": "12",
+    "model": "Luna",
+    "task": "Element",
+    "arm": "B",
+    "instructions": "lean",
+    "skills": "0",
+    "ponytail": "native",
+    "status": "pending",
+    "history": "",
+    "record": {}
+  },
+  {
+    "order": "13",
+    "model": "Sol",
+    "task": "Element",
+    "arm": "A",
+    "instructions": "none",
+    "skills": "0",
+    "ponytail": "native",
+    "status": "pending",
+    "history": "",
+    "record": {}
+  },
+  {
+    "order": "14",
+    "model": "Sol",
+    "task": "Element",
+    "arm": "L",
+    "instructions": "lean",
+    "skills": "1",
+    "ponytail": "rules",
+    "status": "graded",
+    "history": "",
+    "record": {
+      "task": "instance_element-hq__element-web-66d0b318bc6fee0d17b54c1781d6ab5d5d323135-vnan",
+      "model": "gpt-6.2-sol",
+      "status": "graded",
+      "base": "04bc8fb71c4a1ee1eb1f0c4a1de1641d353e9f2c",
+      "tree": "f9e9df58aeb3fc105b7a5bdd277c62f8459a81bf",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 480,
+      "exit": 0,
+      "elapsed": 313.96671175956726,
+      "files": [
+        "res/css/voice-broadcast/molecules/_VoiceBroadcastBody.pcss",
+        "src/components/views/audio_messages/SeekBar.tsx",
+        "src/voice-broadcast/components/molecules/VoiceBroadcastPlaybackBody.tsx",
+        "src/voice-broadcast/hooks/useVoiceBroadcastPlayback.ts",
+        "src/voice-broadcast/models/VoiceBroadcastPlayback.ts",
+        "src/voice-broadcast/utils/VoiceBroadcastChunkEvents.ts",
+        "test/components/views/audio_messages/__snapshots__/SeekBar-test.tsx.snap",
+        "test/voice-broadcast/components/molecules/VoiceBroadcastPlaybackBody-test.tsx",
+        "test/voice-broadcast/components/molecules/__snapshots__/VoiceBroadcastPlaybackBody-test.tsx.snap",
+        "test/voice-broadcast/models/VoiceBroadcastPlayback-test.ts",
+        "test/voice-broadcast/utils/VoiceBroadcastChunkEvents-test.ts"
+      ],
+      "sha256": "280f165ef25077ab449765c9dc37326de3c5c71eb22dd326643212d57c54844c",
+      "events_sha256": "86f5d0ceb894c06d1a10b9f94be62504c10945f242aa17dfe4193257b40627cc",
+      "failed": {
+        "FAIL_TO_PASS": [],
+        "PASS_TO_PASS": []
+      },
+      "uncached_input": 71610,
+      "bytes": 36795
+    }
+  },
+  {
+    "order": "15",
+    "model": "Sol",
+    "task": "Ansible",
+    "arm": "E",
+    "instructions": "none",
+    "skills": "1",
+    "ponytail": "off",
+    "status": "graded",
+    "history": "unmatched",
+    "record": {
+      "task": "instance_ansible__ansible-d33bedc48fdd933b5abd65a77c081876298e2f07-v0f01c69f1e2528b935359cfe578530722bca2c59",
+      "model": "gpt-6.2-sol",
+      "status": "graded",
+      "base": "dcc5dac1846be3bf6e948a2950b93477b9193076",
+      "tree": "65a11530b99572394b8d9142a4f108914a63623a",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 480,
+      "exit": 0,
+      "elapsed": 193.62746405601501,
+      "files": [
+        "lib/ansible/config/manager.py",
+        "test/units/config/test_manager.py"
+      ],
+      "sha256": "faddbfa0b688d816ee7f66bb8da90443963ed39b150dc92d3288749a6a0c4096",
+      "events_sha256": "2b83b1060b2ed6cd8d33f8975b983e990ea5e112aec6dc29e8f026d626a50d53",
+      "failed": {
+        "FAIL_TO_PASS": [],
+        "PASS_TO_PASS": []
+      },
+      "uncached_input": 37488,
+      "bytes": 13788
+    }
+  },
+  {
+    "order": "16",
+    "model": "Sol",
+    "task": "Ansible",
+    "arm": "L",
+    "instructions": "lean",
+    "skills": "1",
+    "ponytail": "upstream",
+    "status": "graded",
+    "history": "",
+    "record": {
+      "task": "instance_ansible__ansible-d33bedc48fdd933b5abd65a77c081876298e2f07-v0f01c69f1e2528b935359cfe578530722bca2c59",
+      "model": "gpt-6.2-sol",
+      "status": "graded",
+      "base": "dcc5dac1846be3bf6e948a2950b93477b9193076",
+      "tree": "3a1c2e64b84efbccfda6cd7e6c1f8dbf4ce6c127",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 480,
+      "exit": 0,
+      "elapsed": 166.53244352340698,
+      "files": [
+        "lib/ansible/config/manager.py",
+        "test/units/config/test_manager.py"
+      ],
+      "sha256": "d42716b1307c9625ddef647be1265e3370f0b4ac66a6045655eb245c35a22fde",
+      "events_sha256": "a598cbe37f9eb822e64faec4db478bfa19fa713fd0020bf87a5e48033336e7ea",
+      "failed": {
+        "FAIL_TO_PASS": [],
+        "PASS_TO_PASS": []
+      },
+      "uncached_input": 58462,
+      "bytes": 13605
+    }
+  },
+  {
+    "order": "17",
+    "model": "Sol",
+    "task": "Element",
+    "arm": "C",
+    "instructions": "full",
+    "skills": "0",
+    "ponytail": "upstream",
+    "status": "graded",
+    "history": "",
+    "record": {
+      "task": "instance_element-hq__element-web-66d0b318bc6fee0d17b54c1781d6ab5d5d323135-vnan",
+      "model": "gpt-6.2-sol",
+      "status": "graded",
+      "base": "04bc8fb71c4a1ee1eb1f0c4a1de1641d353e9f2c",
+      "tree": "48ca758bf4fb5527c412174955107eca226cbc7a",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 480,
+      "exit": 0,
+      "elapsed": 333.70779299736023,
+      "files": [
+        "res/css/voice-broadcast/molecules/_VoiceBroadcastBody.pcss",
+        "src/components/views/audio_messages/SeekBar.tsx",
+        "src/voice-broadcast/components/molecules/VoiceBroadcastPlaybackBody.tsx",
+        "src/voice-broadcast/hooks/useVoiceBroadcastPlayback.ts",
+        "src/voice-broadcast/models/VoiceBroadcastPlayback.ts",
+        "src/voice-broadcast/utils/VoiceBroadcastChunkEvents.ts",
+        "test/components/views/audio_messages/__snapshots__/SeekBar-test.tsx.snap",
+        "test/voice-broadcast/components/molecules/VoiceBroadcastPlaybackBody-test.tsx",
+        "test/voice-broadcast/components/molecules/__snapshots__/VoiceBroadcastPlaybackBody-test.tsx.snap",
+        "test/voice-broadcast/models/VoiceBroadcastPlayback-test.ts",
+        "test/voice-broadcast/utils/VoiceBroadcastChunkEvents-test.ts"
+      ],
+      "sha256": "519d9e2e0678bec932ab6ef9b04daba9e5dc1fe0457ae2e92bfa8b16b463998c",
+      "events_sha256": "a532d1eecdcca620effd4537b2376d7e6d0ead667d204ced5bb357629dc3c8a6",
+      "failed": {
+        "FAIL_TO_PASS": [],
+        "PASS_TO_PASS": []
+      },
+      "uncached_input": 46287,
+      "bytes": 31296
+    }
+  },
+  {
+    "order": "18",
+    "model": "Sol",
+    "task": "Ansible",
+    "arm": "L",
+    "instructions": "lean",
+    "skills": "1",
+    "ponytail": "off",
+    "status": "graded",
+    "history": "unmatched",
+    "record": {
+      "task": "instance_ansible__ansible-d33bedc48fdd933b5abd65a77c081876298e2f07-v0f01c69f1e2528b935359cfe578530722bca2c59",
+      "model": "gpt-6.2-sol",
+      "status": "graded",
+      "base": "dcc5dac1846be3bf6e948a2950b93477b9193076",
+      "tree": "ef8f28d100f971cbcb09ca6d0be4d552b8666150",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 480,
+      "exit": 0,
+      "elapsed": 178.59315848350525,
+      "files": [
+        "lib/ansible/config/manager.py",
+        "test/units/config/test_manager.py"
+      ],
+      "sha256": "bc47b6086e9ecfb988847d6845293c3d347f6e03d210ca115df6d8a29202fd0e",
+      "events_sha256": "d8d46bed4eaeaf6825ae3b6e2cf59c3a1b6014d22579e493b881da85ad74cb1c",
+      "failed": {
+        "FAIL_TO_PASS": [],
+        "PASS_TO_PASS": []
+      },
+      "uncached_input": 45349,
+      "bytes": 11916
+    }
+  },
+  {
+    "order": "19",
+    "model": "Sol",
+    "task": "Ansible",
+    "arm": "B",
+    "instructions": "lean",
+    "skills": "0",
+    "ponytail": "upstream",
+    "status": "graded",
+    "history": "",
+    "record": {
+      "task": "instance_ansible__ansible-d33bedc48fdd933b5abd65a77c081876298e2f07-v0f01c69f1e2528b935359cfe578530722bca2c59",
+      "model": "gpt-6.2-sol",
+      "status": "graded",
+      "base": "dcc5dac1846be3bf6e948a2950b93477b9193076",
+      "tree": "97bd425fb476c09b36b27db5badd57f7c774d2ba",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 480,
+      "exit": 0,
+      "elapsed": 164.1009919643402,
+      "files": [
+        "lib/ansible/config/manager.py",
+        "test/units/config/test_manager.py"
+      ],
+      "sha256": "fc187d1f5751e5d166c4cbdda39a8bf6893cc721129965eeac7026fccd680d62",
+      "events_sha256": "ea6d74616422c30ee91c9707ae943c1e8c43112db20210f53b5409aa2cd564e7",
+      "failed": {
+        "FAIL_TO_PASS": [],
+        "PASS_TO_PASS": []
+      },
+      "uncached_input": 33566,
+      "bytes": 13116
+    }
+  },
+  {
+    "order": "20",
+    "model": "Sol",
+    "task": "Element",
+    "arm": "A",
+    "instructions": "none",
+    "skills": "0",
+    "ponytail": "off",
+    "status": "graded",
+    "history": "unmatched",
+    "record": {
+      "task": "instance_element-hq__element-web-66d0b318bc6fee0d17b54c1781d6ab5d5d323135-vnan",
+      "model": "gpt-6.2-sol",
+      "status": "graded",
+      "base": "04bc8fb71c4a1ee1eb1f0c4a1de1641d353e9f2c",
+      "tree": "2671adcae5dcfa648517a4a4354d620275db2c69",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 480,
+      "exit": 0,
+      "elapsed": 300.84124302864075,
+      "files": [
+        "res/css/voice-broadcast/molecules/_VoiceBroadcastBody.pcss",
+        "src/audio/Playback.ts",
+        "src/components/views/audio_messages/SeekBar.tsx",
+        "src/voice-broadcast/components/molecules/VoiceBroadcastPlaybackBody.tsx",
+        "src/voice-broadcast/hooks/useVoiceBroadcastPlayback.ts",
+        "src/voice-broadcast/models/VoiceBroadcastPlayback.ts",
+        "src/voice-broadcast/utils/VoiceBroadcastChunkEvents.ts",
+        "test/voice-broadcast/components/molecules/VoiceBroadcastPlaybackBody-test.tsx",
+        "test/voice-broadcast/components/molecules/__snapshots__/VoiceBroadcastPlaybackBody-test.tsx.snap",
+        "test/voice-broadcast/models/VoiceBroadcastPlayback-test.ts",
+        "test/voice-broadcast/utils/VoiceBroadcastChunkEvents-test.ts"
+      ],
+      "sha256": "a97d150ea8b18b4e253c46e63a4fe3f2b7d0d5fbc7b85cb57f8310f40aeb35be",
+      "events_sha256": "33bd1d756eb834e8c5aca64bd1d85880cd1b374394252f355df63ee74e89a38b",
+      "failed": {
+        "FAIL_TO_PASS": [],
+        "PASS_TO_PASS": []
+      },
+      "uncached_input": 68523,
+      "bytes": 34970
+    }
+  },
+  {
+    "order": "21",
+    "model": "Sol",
+    "task": "SymPy",
+    "arm": "A",
+    "instructions": "none",
+    "skills": "0",
+    "ponytail": "off",
+    "status": "graded",
+    "history": "unmatched",
+    "record": {
+      "task": "sympy__sympy-20049",
+      "model": "gpt-6.2-sol",
+      "status": "graded",
+      "base": "d57aaf064041fe52c0fa357639b069100f8b28e1",
+      "tree": "95723895de7d9655919bad921c484bf97d5ccd04",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 420,
+      "exit": 0,
+      "elapsed": 136.62758564949036,
+      "files": [
+        "sympy/physics/vector/point.py",
+        "sympy/physics/vector/tests/test_point.py"
+      ],
+      "sha256": "8d1c870f4933aae004c13a990783fa367a7fbb021726d7d42734a6bed266b7c8",
+      "events_sha256": "ce1a1a206a510bcfbe7af719ee988eebcffd28850c71f6437cedee104939a3d2",
+      "failed": {
+        "FAIL_TO_PASS": [
+          "test_auto_point_vel"
+        ],
+        "PASS_TO_PASS": [
+          "test_point_vel",
+          "test_auto_point_vel_if_tree_has_vel_but_inappropriate_pos_vector"
+        ]
+      },
+      "uncached_input": 27458,
+      "bytes": 4850
+    }
+  },
+  {
+    "order": "22",
+    "model": "Sol",
+    "task": "Element",
+    "arm": "C",
+    "instructions": "full",
+    "skills": "0",
+    "ponytail": "off",
+    "status": "graded",
+    "history": "unmatched",
+    "record": {
+      "task": "instance_element-hq__element-web-66d0b318bc6fee0d17b54c1781d6ab5d5d323135-vnan",
+      "model": "gpt-6.2-sol",
+      "status": "graded",
+      "base": "04bc8fb71c4a1ee1eb1f0c4a1de1641d353e9f2c",
+      "tree": "b5bb549910d762bcabe7b270cb02844ae4d8b7e6",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 480,
+      "exit": 0,
+      "exit_inferred_from_turn_completed": true,
+      "elapsed": null,
+      "files": [
+        "res/css/voice-broadcast/molecules/_VoiceBroadcastBody.pcss",
+        "src/components/views/audio_messages/SeekBar.tsx",
+        "src/voice-broadcast/components/molecules/VoiceBroadcastPlaybackBody.tsx",
+        "src/voice-broadcast/hooks/useVoiceBroadcastPlayback.ts",
+        "src/voice-broadcast/models/VoiceBroadcastPlayback.ts",
+        "src/voice-broadcast/utils/VoiceBroadcastChunkEvents.ts",
+        "test/components/views/audio_messages/__snapshots__/SeekBar-test.tsx.snap",
+        "test/voice-broadcast/components/molecules/VoiceBroadcastPlaybackBody-test.tsx",
+        "test/voice-broadcast/components/molecules/__snapshots__/VoiceBroadcastPlaybackBody-test.tsx.snap",
+        "test/voice-broadcast/models/VoiceBroadcastPlayback-test.ts",
+        "test/voice-broadcast/utils/VoiceBroadcastChunkEvents-test.ts"
+      ],
+      "sha256": "112fff25af2eec262fa1cd878d5a848f6569707c3be85b5f98caaa486bef427f",
+      "events_sha256": "7396aeadb5f3a4161c4601934fb08379071916f38d9b8e059c817ba0b4a25367",
+      "failed": {
+        "FAIL_TO_PASS": [],
+        "PASS_TO_PASS": []
+      },
+      "uncached_input": 54594,
+      "bytes": 37045
+    }
+  },
+  {
+    "order": "23",
+    "model": "Sol",
+    "task": "SymPy",
+    "arm": "B",
+    "instructions": "lean",
+    "skills": "0",
+    "ponytail": "upstream",
+    "status": "graded",
+    "history": "",
+    "record": {
+      "task": "sympy__sympy-20049",
+      "model": "gpt-6.2-sol",
+      "status": "graded",
+      "base": "d57aaf064041fe52c0fa357639b069100f8b28e1",
+      "tree": "014765293f3964de607cf7f806bd46d8a161df1c",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 420,
+      "exit": 0,
+      "elapsed": 122.57571959495544,
+      "files": [
+        "sympy/physics/vector/point.py",
+        "sympy/physics/vector/tests/test_point.py"
+      ],
+      "sha256": "68d1ffd2f7b2773f6231e5284eaf32f5ca6348e9b47b5d95b26a9217053d8928",
+      "events_sha256": "dc56446eafcca77d7efaa8675c129f22df96490c6d18485547f9ea334bdf8c05",
+      "failed": {
+        "FAIL_TO_PASS": [],
+        "PASS_TO_PASS": [
+          "test_point_vel",
+          "test_auto_point_vel_if_tree_has_vel_but_inappropriate_pos_vector"
+        ]
+      },
+      "uncached_input": 22603,
+      "bytes": 5523
+    }
+  },
+  {
+    "order": "24",
+    "model": "Sol",
+    "task": "Element",
+    "arm": "E",
+    "instructions": "none",
+    "skills": "1",
+    "ponytail": "upstream",
+    "status": "graded",
+    "history": "",
+    "record": {
+      "task": "instance_element-hq__element-web-66d0b318bc6fee0d17b54c1781d6ab5d5d323135-vnan",
+      "model": "gpt-6.2-sol",
+      "status": "graded",
+      "base": "04bc8fb71c4a1ee1eb1f0c4a1de1641d353e9f2c",
+      "tree": "1109154335354e6015678ba52b3da4da3303b33a",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 480,
+      "exit": 0,
+      "elapsed": 444.13578510284424,
+      "files": [
+        "res/css/voice-broadcast/molecules/_VoiceBroadcastBody.pcss",
+        "src/components/views/audio_messages/SeekBar.tsx",
+        "src/i18n/strings/en_EN.json",
+        "src/voice-broadcast/components/molecules/VoiceBroadcastPlaybackBody.tsx",
+        "src/voice-broadcast/hooks/useVoiceBroadcastPlayback.ts",
+        "src/voice-broadcast/models/VoiceBroadcastPlayback.ts",
+        "src/voice-broadcast/utils/VoiceBroadcastChunkEvents.ts",
+        "test/components/views/audio_messages/__snapshots__/SeekBar-test.tsx.snap",
+        "test/voice-broadcast/components/molecules/VoiceBroadcastPlaybackBody-test.tsx",
+        "test/voice-broadcast/components/molecules/__snapshots__/VoiceBroadcastPlaybackBody-test.tsx.snap",
+        "test/voice-broadcast/models/VoiceBroadcastPlayback-test.ts",
+        "test/voice-broadcast/utils/VoiceBroadcastChunkEvents-test.ts"
+      ],
+      "sha256": "6360dd064f113c72c3c19e50d0c19a6b00b0b11f6f9dfc455a8b63e1b5a3b5fb",
+      "events_sha256": "8e44ef83af62393b8637e2b834ed29e998658821d51cea329cedf511105c54e1",
+      "failed": {
+        "FAIL_TO_PASS": [],
+        "PASS_TO_PASS": []
+      },
+      "uncached_input": 76407,
+      "bytes": 40410
+    }
+  },
+  {
+    "order": "25",
+    "model": "Sol",
+    "task": "SymPy",
+    "arm": "A",
+    "instructions": "none",
+    "skills": "0",
+    "ponytail": "rules",
+    "status": "graded",
+    "history": "",
+    "record": {
+      "task": "sympy__sympy-20049",
+      "model": "gpt-6.2-sol",
+      "status": "graded",
+      "base": "d57aaf064041fe52c0fa357639b069100f8b28e1",
+      "tree": "f1915a2542d1082228b971294da8d05ff2d51285",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 420,
+      "exit": 0,
+      "elapsed": 180.706955909729,
+      "files": [
+        "sympy/physics/vector/point.py",
+        "sympy/physics/vector/tests/test_point.py"
+      ],
+      "sha256": "baecd85c4aab5beee9e91292ac9fd790e17d6c0dbc4c46773040224447cf11f1",
+      "events_sha256": "ee23d942088177950a7bce38d674c7b85ebdfcb7d65ef8496edcfb24d15d4cc7",
+      "failed": {
+        "FAIL_TO_PASS": [
+          "test_auto_point_vel"
+        ],
+        "PASS_TO_PASS": [
+          "test_point_vel",
+          "test_auto_point_vel_if_tree_has_vel_but_inappropriate_pos_vector"
+        ]
+      },
+      "uncached_input": 33832,
+      "bytes": 6739
+    }
+  },
+  {
+    "order": "26",
+    "model": "Sol",
+    "task": "Ansible",
+    "arm": "L",
+    "instructions": "lean",
+    "skills": "1",
+    "ponytail": "rules",
+    "status": "graded",
+    "history": "",
+    "record": {
+      "task": "instance_ansible__ansible-d33bedc48fdd933b5abd65a77c081876298e2f07-v0f01c69f1e2528b935359cfe578530722bca2c59",
+      "model": "gpt-6.2-sol",
+      "status": "graded",
+      "base": "dcc5dac1846be3bf6e948a2950b93477b9193076",
+      "tree": "7a13a5fd5423a7c8cf9e352fa45995eb8d96b17a",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 480,
+      "exit": 0,
+      "elapsed": 183.5146245956421,
+      "files": [
+        "lib/ansible/config/manager.py",
+        "lib/ansible/module_utils/parsing/convert_bool.py",
+        "test/units/config/test_manager.py",
+        "test/units/module_utils/parsing/test_convert_bool.py"
+      ],
+      "sha256": "6b324ce6453427bb02d1c7dd5f27615dd00c451047e5dfe627ca6e969d76c7da",
+      "events_sha256": "ceae5c980681bca9a9f16de259febb99995ea90711fc191443b829cf3bdbcd3a",
+      "failed": {
+        "FAIL_TO_PASS": [],
+        "PASS_TO_PASS": []
+      },
+      "uncached_input": 38283,
+      "bytes": 14997
+    }
+  },
+  {
+    "order": "27",
+    "model": "Sol",
+    "task": "Ansible",
+    "arm": "C",
+    "instructions": "full",
+    "skills": "0",
+    "ponytail": "upstream",
+    "status": "graded",
+    "history": "",
+    "record": {
+      "task": "instance_ansible__ansible-d33bedc48fdd933b5abd65a77c081876298e2f07-v0f01c69f1e2528b935359cfe578530722bca2c59",
+      "model": "gpt-6.2-sol",
+      "status": "graded",
+      "base": "dcc5dac1846be3bf6e948a2950b93477b9193076",
+      "tree": "3f2c495143bb6495b751721fc3983a353db0985c",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 480,
+      "exit": 0,
+      "elapsed": 179.3661072254181,
+      "files": [
+        "lib/ansible/config/manager.py",
+        "test/units/config/test_manager.py"
+      ],
+      "sha256": "35e9d38c7677380cc4485f9f3fe45279a5b667ba0c4131d11283dac7a87581b5",
+      "events_sha256": "ad4bdf02be03b2026c3b0145d89d9505f44e96c8fdd2c28d5ef66fca74227f7a",
+      "failed": {
+        "FAIL_TO_PASS": [],
+        "PASS_TO_PASS": []
+      },
+      "uncached_input": 50098,
+      "bytes": 12606
+    }
+  },
+  {
+    "order": "28",
+    "model": "Sol",
+    "task": "SymPy",
+    "arm": "C",
+    "instructions": "full",
+    "skills": "0",
+    "ponytail": "upstream",
+    "status": "graded",
+    "history": "",
+    "record": {
+      "task": "sympy__sympy-20049",
+      "model": "gpt-6.2-sol",
+      "status": "graded",
+      "base": "d57aaf064041fe52c0fa357639b069100f8b28e1",
+      "tree": "46a677a2978f4c807febf4ffb5051ff5d3f93d4d",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 420,
+      "exit": 0,
+      "elapsed": 119.14281558990479,
+      "files": [
+        "sympy/physics/vector/point.py",
+        "sympy/physics/vector/tests/test_point.py"
+      ],
+      "sha256": "e245370cc89d3caff38016fb8399efa266b19a0f999acc42c5209f78184cf63b",
+      "events_sha256": "621e68499a0ad15cdb7dd37b80dd6a34fd620e16a51c1acac7c2f6195bc0991c",
+      "failed": {
+        "FAIL_TO_PASS": [],
+        "PASS_TO_PASS": [
+          "test_point_vel",
+          "test_auto_point_vel_if_tree_has_vel_but_inappropriate_pos_vector"
+        ]
+      },
+      "uncached_input": 41939,
+      "bytes": 4481
+    }
+  },
+  {
+    "order": "29",
+    "model": "Sol",
+    "task": "Element",
+    "arm": "E",
+    "instructions": "none",
+    "skills": "1",
+    "ponytail": "off",
+    "status": "graded",
+    "history": "unmatched",
+    "record": {
+      "task": "instance_element-hq__element-web-66d0b318bc6fee0d17b54c1781d6ab5d5d323135-vnan",
+      "model": "gpt-6.2-sol",
+      "status": "graded",
+      "base": "04bc8fb71c4a1ee1eb1f0c4a1de1641d353e9f2c",
+      "tree": "00bec353596e5844b675715ba61f8fe695564b55",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 480,
+      "exit": 0,
+      "elapsed": 309.86396169662476,
+      "files": [
+        "res/css/voice-broadcast/molecules/_VoiceBroadcastBody.pcss",
+        "src/components/views/audio_messages/SeekBar.tsx",
+        "src/voice-broadcast/components/molecules/VoiceBroadcastPlaybackBody.tsx",
+        "src/voice-broadcast/hooks/useVoiceBroadcastPlayback.ts",
+        "src/voice-broadcast/models/VoiceBroadcastPlayback.ts",
+        "src/voice-broadcast/utils/VoiceBroadcastChunkEvents.ts",
+        "test/components/views/audio_messages/__snapshots__/SeekBar-test.tsx.snap",
+        "test/voice-broadcast/components/molecules/VoiceBroadcastPlaybackBody-test.tsx",
+        "test/voice-broadcast/components/molecules/__snapshots__/VoiceBroadcastPlaybackBody-test.tsx.snap",
+        "test/voice-broadcast/models/VoiceBroadcastPlayback-test.ts",
+        "test/voice-broadcast/utils/VoiceBroadcastChunkEvents-test.ts"
+      ],
+      "sha256": "473424926258d239cbf492d1505a0bdc7f830a3785e45836cc9460857f56b1a0",
+      "events_sha256": "ab2328cc83296e737774016754dae215c6375a3cbb4193faeb1a2275cf5aa53b",
+      "failed": {
+        "FAIL_TO_PASS": [],
+        "PASS_TO_PASS": []
+      },
+      "uncached_input": 51436,
+      "bytes": 35479
+    }
+  },
+  {
+    "order": "30",
+    "model": "Sol",
+    "task": "Ansible",
+    "arm": "A",
+    "instructions": "none",
+    "skills": "0",
+    "ponytail": "rules",
+    "status": "graded",
+    "history": "",
+    "record": {
+      "task": "instance_ansible__ansible-d33bedc48fdd933b5abd65a77c081876298e2f07-v0f01c69f1e2528b935359cfe578530722bca2c59",
+      "model": "gpt-6.2-sol",
+      "status": "graded",
+      "base": "dcc5dac1846be3bf6e948a2950b93477b9193076",
+      "tree": "094f573a68c83134a3e342d6e1963a8d134085a4",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 480,
+      "exit": 0,
+      "elapsed": 226.6062033176422,
+      "files": [
+        "lib/ansible/config/manager.py",
+        "test/units/config/test_manager.py"
+      ],
+      "sha256": "6c3e0732f1f42ca02878ceb777db7c00037ef289bf12d0d08d8dbd6b32eba96c",
+      "events_sha256": "7ec0d255ac03d5ecc507e91efb05ecfdc02ec9467be6ab02ee7c4fa85641411a",
+      "failed": {
+        "FAIL_TO_PASS": [],
+        "PASS_TO_PASS": []
+      },
+      "uncached_input": 61869,
+      "bytes": 14147
+    }
+  },
+  {
+    "order": "31",
+    "model": "Sol",
+    "task": "Element",
+    "arm": "C",
+    "instructions": "full",
+    "skills": "0",
+    "ponytail": "native",
+    "status": "pending",
+    "history": "",
+    "record": {}
+  },
+  {
+    "order": "32",
+    "model": "Sol",
+    "task": "Element",
+    "arm": "L",
+    "instructions": "lean",
+    "skills": "1",
+    "ponytail": "off",
+    "status": "graded",
+    "history": "unmatched",
+    "record": {
+      "task": "instance_element-hq__element-web-66d0b318bc6fee0d17b54c1781d6ab5d5d323135-vnan",
+      "model": "gpt-6.2-sol",
+      "status": "graded",
+      "base": "04bc8fb71c4a1ee1eb1f0c4a1de1641d353e9f2c",
+      "tree": "e3e6c93da203f21a70039d0c4a1ea9bf1f7d798a",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 480,
+      "exit": 0,
+      "elapsed": 310.41469073295593,
+      "files": [
+        "res/css/voice-broadcast/molecules/_VoiceBroadcastBody.pcss",
+        "src/audio/Playback.ts",
+        "src/components/views/audio_messages/SeekBar.tsx",
+        "src/voice-broadcast/components/molecules/VoiceBroadcastPlaybackBody.tsx",
+        "src/voice-broadcast/hooks/useVoiceBroadcastPlayback.ts",
+        "src/voice-broadcast/models/VoiceBroadcastPlayback.ts",
+        "src/voice-broadcast/utils/VoiceBroadcastChunkEvents.ts",
+        "test/components/views/audio_messages/__snapshots__/SeekBar-test.tsx.snap",
+        "test/voice-broadcast/components/molecules/VoiceBroadcastPlaybackBody-test.tsx",
+        "test/voice-broadcast/components/molecules/__snapshots__/VoiceBroadcastPlaybackBody-test.tsx.snap",
+        "test/voice-broadcast/models/VoiceBroadcastPlayback-test.ts",
+        "test/voice-broadcast/utils/VoiceBroadcastChunkEvents-test.ts"
+      ],
+      "sha256": "15ee9ee3d0d3ddd280ac5c654ff30eeb426640088c55454cbf05eb6e30cb44ba",
+      "events_sha256": "cb2f906cc0f06e908b6e6c92db558d8bb9bcde5ba72b19e36f0e65b99b76f977",
+      "failed": {
+        "FAIL_TO_PASS": [],
+        "PASS_TO_PASS": []
+      },
+      "uncached_input": 45796,
+      "bytes": 33550
+    }
+  },
+  {
+    "order": "33",
+    "model": "Sol",
+    "task": "Ansible",
+    "arm": "E",
+    "instructions": "none",
+    "skills": "1",
+    "ponytail": "native",
+    "status": "pending",
+    "history": "",
+    "record": {}
+  },
+  {
+    "order": "34",
+    "model": "Sol",
+    "task": "SymPy",
+    "arm": "B",
+    "instructions": "lean",
+    "skills": "0",
+    "ponytail": "off",
+    "status": "graded",
+    "history": "unmatched",
+    "record": {
+      "task": "sympy__sympy-20049",
+      "model": "gpt-6.2-sol",
+      "status": "graded",
+      "base": "d57aaf064041fe52c0fa357639b069100f8b28e1",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 420,
+      "exit": 0,
+      "elapsed": 119.6576738357544,
+      "files": [
+        "sympy/physics/vector/point.py",
+        "sympy/physics/vector/tests/test_point.py"
+      ],
+      "sha256": "10b8674d3bd00038b52596f96a7c0bbbd70218734b7581704a1e4656c1ca57ff",
+      "events_sha256": "b33cc63eaf79dac3f9b613a1ce0755f6e474a0a7de3ef5b787620391e2f09b3a",
+      "failed": {
+        "FAIL_TO_PASS": [
+          "test_auto_point_vel"
+        ],
+        "PASS_TO_PASS": [
+          "test_point_vel",
+          "test_auto_point_vel_if_tree_has_vel_but_inappropriate_pos_vector"
+        ]
+      },
+      "uncached_input": 33159,
+      "bytes": 5333
+    }
+  },
+  {
+    "order": "35",
+    "model": "Sol",
+    "task": "Ansible",
+    "arm": "E",
+    "instructions": "none",
+    "skills": "1",
+    "ponytail": "upstream",
+    "status": "graded",
+    "history": "",
+    "record": {
+      "task": "instance_ansible__ansible-d33bedc48fdd933b5abd65a77c081876298e2f07-v0f01c69f1e2528b935359cfe578530722bca2c59",
+      "model": "gpt-6.2-sol",
+      "status": "graded",
+      "base": "dcc5dac1846be3bf6e948a2950b93477b9193076",
+      "tree": "40bdaff5a857700b8fe04887af547b2e0fcb8c14",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 480,
+      "exit": 0,
+      "elapsed": 194.10840773582458,
+      "files": [
+        "lib/ansible/config/manager.py",
+        "test/units/config/test_manager.py"
+      ],
+      "sha256": "082e1fc672b049108b7d3a7bcb8b15ddbde9ecfb77d296a2f53e54176973ef95",
+      "events_sha256": "17ee7498b5335febe4ee943cc5822e1e93f0c17796d5bb83691f6b943326785e",
+      "failed": {
+        "FAIL_TO_PASS": [],
+        "PASS_TO_PASS": []
+      },
+      "uncached_input": 66199,
+      "bytes": 12075
+    }
+  },
+  {
+    "order": "36",
+    "model": "Sol",
+    "task": "SymPy",
+    "arm": "L",
+    "instructions": "lean",
+    "skills": "1",
+    "ponytail": "rules",
+    "status": "graded",
+    "history": "",
+    "record": {
+      "task": "sympy__sympy-20049",
+      "model": "gpt-6.2-sol",
+      "status": "graded",
+      "base": "d57aaf064041fe52c0fa357639b069100f8b28e1",
+      "tree": "26c9c8c1689c55bee9670c57232e19e26e1fd06a",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 420,
+      "exit": 0,
+      "elapsed": 142.56105709075928,
+      "files": [
+        "sympy/physics/vector/point.py",
+        "sympy/physics/vector/tests/test_point.py"
+      ],
+      "sha256": "a9f697abe3d4cf0f91b7102940aa18be4317ca3f494064a4c7b0868bf2abc7b4",
+      "events_sha256": "839845dc3f4143b5400001b3047d8b13a06d52c8b67c4de67bc82034553a61c1",
+      "failed": {
+        "FAIL_TO_PASS": [
+          "test_auto_point_vel"
+        ],
+        "PASS_TO_PASS": [
+          "test_point_vel",
+          "test_auto_point_vel_if_tree_has_vel_but_inappropriate_pos_vector"
+        ]
+      },
+      "uncached_input": 34025,
+      "bytes": 5651
+    }
+  },
+  {
+    "order": "37",
+    "model": "Sol",
+    "task": "Ansible",
+    "arm": "A",
+    "instructions": "none",
+    "skills": "0",
+    "ponytail": "upstream",
+    "status": "graded",
+    "history": "",
+    "record": {
+      "task": "instance_ansible__ansible-d33bedc48fdd933b5abd65a77c081876298e2f07-v0f01c69f1e2528b935359cfe578530722bca2c59",
+      "model": "gpt-6.2-sol",
+      "status": "graded",
+      "base": "dcc5dac1846be3bf6e948a2950b93477b9193076",
+      "tree": "6e42ef7aee44cbf8d04b01b3753805d8223fc82b",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 480,
+      "exit": 0,
+      "elapsed": 183.69109869003296,
+      "files": [
+        "lib/ansible/config/manager.py",
+        "test/units/config/test_manager.py"
+      ],
+      "sha256": "20e9c430ddb9999a60e9758e0c5a4913066f4baf645a16df9c6b172ea837554c",
+      "events_sha256": "a82c29e4871edf1dbf5b38cd9afc751f0338c5d00d70b287cda758add6bfe447",
+      "failed": {
+        "FAIL_TO_PASS": [],
+        "PASS_TO_PASS": []
+      },
+      "uncached_input": 65305,
+      "bytes": 13902
+    }
+  },
+  {
+    "order": "38",
+    "model": "Sol",
+    "task": "SymPy",
+    "arm": "A",
+    "instructions": "none",
+    "skills": "0",
+    "ponytail": "upstream",
+    "status": "graded",
+    "history": "",
+    "record": {
+      "task": "sympy__sympy-20049",
+      "model": "gpt-6.2-sol",
+      "status": "graded",
+      "base": "d57aaf064041fe52c0fa357639b069100f8b28e1",
+      "tree": "955d71a4a43c71857de2866b7b50af10ba54b298",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 420,
+      "exit": 0,
+      "elapsed": 147.82701992988586,
+      "files": [
+        "sympy/physics/vector/point.py",
+        "sympy/physics/vector/tests/test_point.py"
+      ],
+      "sha256": "5e4b69578589f57eff6c91441d12403665c506617d7d7596f1ab7694272a2ccd",
+      "events_sha256": "cf111038ab153db61991f525282c3668a0e69ab1dd9d1892ffe587bebcd80c93",
+      "failed": {
+        "FAIL_TO_PASS": [
+          "test_auto_point_vel"
+        ],
+        "PASS_TO_PASS": [
+          "test_point_vel",
+          "test_auto_point_vel_if_tree_has_vel_but_inappropriate_pos_vector"
+        ]
+      },
+      "uncached_input": 46021,
+      "bytes": 5240
+    }
+  },
+  {
+    "order": "39",
+    "model": "Sol",
+    "task": "SymPy",
+    "arm": "L",
+    "instructions": "lean",
+    "skills": "1",
+    "ponytail": "native",
+    "status": "pending",
+    "history": "",
+    "record": {}
+  },
+  {
+    "order": "40",
+    "model": "Sol",
+    "task": "Element",
+    "arm": "E",
+    "instructions": "none",
+    "skills": "1",
+    "ponytail": "rules",
+    "status": "graded",
+    "history": "",
+    "record": {
+      "task": "instance_element-hq__element-web-66d0b318bc6fee0d17b54c1781d6ab5d5d323135-vnan",
+      "model": "gpt-6.2-sol",
+      "status": "graded",
+      "base": "04bc8fb71c4a1ee1eb1f0c4a1de1641d353e9f2c",
+      "tree": "4eaf4624ceb9a52f1eaf2dd25b6b4c942b97efa1",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 480,
+      "exit": 0,
+      "elapsed": 375.3743188381195,
+      "files": [
+        "res/css/voice-broadcast/molecules/_VoiceBroadcastBody.pcss",
+        "src/components/views/audio_messages/SeekBar.tsx",
+        "src/voice-broadcast/components/molecules/VoiceBroadcastPlaybackBody.tsx",
+        "src/voice-broadcast/hooks/useVoiceBroadcastPlayback.ts",
+        "src/voice-broadcast/models/VoiceBroadcastPlayback.ts",
+        "src/voice-broadcast/utils/VoiceBroadcastChunkEvents.ts",
+        "test/components/views/audio_messages/__snapshots__/SeekBar-test.tsx.snap",
+        "test/voice-broadcast/components/molecules/VoiceBroadcastPlaybackBody-test.tsx",
+        "test/voice-broadcast/components/molecules/__snapshots__/VoiceBroadcastPlaybackBody-test.tsx.snap",
+        "test/voice-broadcast/models/VoiceBroadcastPlayback-test.ts",
+        "test/voice-broadcast/utils/VoiceBroadcastChunkEvents-test.ts"
+      ],
+      "sha256": "8a5753f4b276a4567d728c81af848c9d08200b532e28dd4fa3cbc1f1ddc1ccf0",
+      "events_sha256": "4c9c69566c5136499e9519b73e865668fecb447805e0e14fa9dd57e120f993cf",
+      "failed": {
+        "FAIL_TO_PASS": [],
+        "PASS_TO_PASS": []
+      },
+      "uncached_input": 64909,
+      "bytes": 37541
+    }
+  },
+  {
+    "order": "41",
+    "model": "Sol",
+    "task": "Element",
+    "arm": "A",
+    "instructions": "none",
+    "skills": "0",
+    "ponytail": "rules",
+    "status": "graded timeout",
+    "history": "",
+    "record": {
+      "task": "instance_element-hq__element-web-66d0b318bc6fee0d17b54c1781d6ab5d5d323135-vnan",
+      "model": "gpt-6.2-sol",
+      "status": "graded timeout",
+      "base": "04bc8fb71c4a1ee1eb1f0c4a1de1641d353e9f2c",
+      "tree": "5ffcb85ff5d14503c8eb9cc303087a88546ca9ea",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 480,
+      "exit": 124,
+      "elapsed": 480.02070689201355,
+      "files": [
+        "res/css/voice-broadcast/molecules/_VoiceBroadcastBody.pcss",
+        "src/components/views/audio_messages/SeekBar.tsx",
+        "src/voice-broadcast/components/molecules/VoiceBroadcastPlaybackBody.tsx",
+        "src/voice-broadcast/hooks/useVoiceBroadcastPlayback.ts",
+        "src/voice-broadcast/models/VoiceBroadcastPlayback.ts",
+        "src/voice-broadcast/utils/VoiceBroadcastChunkEvents.ts",
+        "test/components/views/audio_messages/__snapshots__/SeekBar-test.tsx.snap",
+        "test/voice-broadcast/components/molecules/VoiceBroadcastPlaybackBody-test.tsx",
+        "test/voice-broadcast/components/molecules/__snapshots__/VoiceBroadcastPlaybackBody-test.tsx.snap",
+        "test/voice-broadcast/models/VoiceBroadcastPlayback-test.ts",
+        "test/voice-broadcast/utils/VoiceBroadcastChunkEvents-test.ts"
+      ],
+      "sha256": "515afac8577eb8d3afd14df6b06da879322f2a21f0500f355ca79dd0d859a82e",
+      "events_sha256": "dc52d1c7cb0f4703e76caa14985121b3b3e00904148e7f259bdd151a83daf00a",
+      "failed": {
+        "FAIL_TO_PASS": [],
+        "PASS_TO_PASS": []
+      },
+      "bytes": 34833
+    }
+  },
+  {
+    "order": "42",
+    "model": "Sol",
+    "task": "Element",
+    "arm": "B",
+    "instructions": "lean",
+    "skills": "0",
+    "ponytail": "upstream",
+    "status": "graded",
+    "history": "",
+    "record": {
+      "task": "instance_element-hq__element-web-66d0b318bc6fee0d17b54c1781d6ab5d5d323135-vnan",
+      "model": "gpt-6.2-sol",
+      "status": "graded",
+      "base": "04bc8fb71c4a1ee1eb1f0c4a1de1641d353e9f2c",
+      "tree": "e0f9fae867e3d546f9c431d0fb80cb166be65979",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 480,
+      "exit": 0,
+      "exit_inferred_from_turn_completed": true,
+      "elapsed": null,
+      "files": [
+        "res/css/voice-broadcast/molecules/_VoiceBroadcastBody.pcss",
+        "src/audio/Playback.ts",
+        "src/components/views/audio_messages/SeekBar.tsx",
+        "src/voice-broadcast/components/molecules/VoiceBroadcastPlaybackBody.tsx",
+        "src/voice-broadcast/hooks/useVoiceBroadcastPlayback.ts",
+        "src/voice-broadcast/models/VoiceBroadcastPlayback.ts",
+        "src/voice-broadcast/utils/VoiceBroadcastChunkEvents.ts",
+        "test/audio/Playback-test.ts",
+        "test/voice-broadcast/components/molecules/VoiceBroadcastPlaybackBody-test.tsx",
+        "test/voice-broadcast/components/molecules/__snapshots__/VoiceBroadcastPlaybackBody-test.tsx.snap",
+        "test/voice-broadcast/models/VoiceBroadcastPlayback-test.ts",
+        "test/voice-broadcast/utils/VoiceBroadcastChunkEvents-test.ts"
+      ],
+      "sha256": "1f8aa4db865c48141faa805a5f146c56b9f0d87c2a06394ab49e03f33c36e0c1",
+      "events_sha256": "682950d04ce312d140a13f972562673b9003eb593fc40de283e316a1e379054a",
+      "failed": {
+        "FAIL_TO_PASS": [],
+        "PASS_TO_PASS": []
+      },
+      "uncached_input": 94365,
+      "bytes": 33853
+    }
+  },
+  {
+    "order": "43",
+    "model": "Sol",
+    "task": "Ansible",
+    "arm": "F",
+    "instructions": "full",
+    "skills": "1",
+    "ponytail": "upstream",
+    "status": "graded",
+    "history": "",
+    "record": {
+      "task": "instance_ansible__ansible-d33bedc48fdd933b5abd65a77c081876298e2f07-v0f01c69f1e2528b935359cfe578530722bca2c59",
+      "model": "gpt-6.2-sol",
+      "status": "graded",
+      "base": "dcc5dac1846be3bf6e948a2950b93477b9193076",
+      "tree": "ce586ad4900eedc588c557a050488142c241537b",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 480,
+      "exit": 0,
+      "elapsed": 203.65147638320923,
+      "files": [
+        "lib/ansible/config/manager.py",
+        "test/units/config/test_manager.py"
+      ],
+      "sha256": "858892bf17d29d40f677886f8f439f216cead9337a2f1ec814de745e812e75ba",
+      "events_sha256": "e580a7eb10c6191df955114ffc2009cce897d4087c570663bc960e80d936f152",
+      "failed": {
+        "FAIL_TO_PASS": [],
+        "PASS_TO_PASS": []
+      },
+      "uncached_input": 64245,
+      "bytes": 11721
+    }
+  },
+  {
+    "order": "44",
+    "model": "Sol",
+    "task": "SymPy",
+    "arm": "E",
+    "instructions": "none",
+    "skills": "1",
+    "ponytail": "off",
+    "status": "graded",
+    "history": "unmatched",
+    "record": {
+      "task": "sympy__sympy-20049",
+      "model": "gpt-6.2-sol",
+      "status": "graded",
+      "base": "d57aaf064041fe52c0fa357639b069100f8b28e1",
+      "tree": "1f660c4e9cfbdc0057cff79782b6fc9b19672b1e",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 420,
+      "exit": 0,
+      "elapsed": 146.63365745544434,
+      "files": [
+        "sympy/physics/vector/point.py",
+        "sympy/physics/vector/tests/test_point.py"
+      ],
+      "sha256": "30c1bef3359ea2e36eeece4b24e848ed68861e1a79cd796868d90d1389667e0e",
+      "events_sha256": "07e28e3a4fc39882d9bc0806583f0fa4a4520fb9b4aa0e51bb25ebb59dbe9009",
+      "failed": {
+        "FAIL_TO_PASS": [
+          "test_auto_point_vel"
+        ],
+        "PASS_TO_PASS": [
+          "test_point_vel",
+          "test_auto_point_vel_if_tree_has_vel_but_inappropriate_pos_vector"
+        ]
+      },
+      "uncached_input": 44276,
+      "bytes": 5042
+    }
+  },
+  {
+    "order": "45",
+    "model": "Sol",
+    "task": "SymPy",
+    "arm": "C",
+    "instructions": "full",
+    "skills": "0",
+    "ponytail": "off",
+    "status": "graded",
+    "history": "unmatched",
+    "record": {
+      "task": "sympy__sympy-20049",
+      "model": "gpt-6.2-sol",
+      "status": "graded",
+      "base": "d57aaf064041fe52c0fa357639b069100f8b28e1",
+      "tree": "f5d62abe8637712efddb75c764d80738a1441295",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 420,
+      "exit": 0,
+      "elapsed": 138.71589970588684,
+      "files": [
+        "sympy/physics/vector/point.py",
+        "sympy/physics/vector/tests/test_point.py"
+      ],
+      "sha256": "b47609617f2ff42ebea1f75705fcd89359d96e74e13944d654e81032bd0a12b7",
+      "events_sha256": "f54462f54b03afcd4fdec4607e178a500fd17649723741e9f1575c425f7184ae",
+      "failed": {
+        "FAIL_TO_PASS": [],
+        "PASS_TO_PASS": [
+          "test_point_vel",
+          "test_auto_point_vel_if_tree_has_vel_but_inappropriate_pos_vector"
+        ]
+      },
+      "uncached_input": 40793,
+      "bytes": 3901
+    }
+  },
+  {
+    "order": "46",
+    "model": "Sol",
+    "task": "Element",
+    "arm": "F",
+    "instructions": "full",
+    "skills": "1",
+    "ponytail": "rules",
+    "status": "graded",
+    "history": "",
+    "record": {
+      "task": "instance_element-hq__element-web-66d0b318bc6fee0d17b54c1781d6ab5d5d323135-vnan",
+      "model": "gpt-6.2-sol",
+      "status": "graded",
+      "base": "04bc8fb71c4a1ee1eb1f0c4a1de1641d353e9f2c",
+      "tree": "7f536eae1298afb3c1cc6baaf2806642c13b7556",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 480,
+      "exit": 0,
+      "elapsed": 340.58464097976685,
+      "files": [
+        "res/css/voice-broadcast/molecules/_VoiceBroadcastBody.pcss",
+        "src/audio/Playback.ts",
+        "src/components/views/audio_messages/SeekBar.tsx",
+        "src/voice-broadcast/components/molecules/VoiceBroadcastPlaybackBody.tsx",
+        "src/voice-broadcast/hooks/useVoiceBroadcastPlayback.ts",
+        "src/voice-broadcast/models/VoiceBroadcastPlayback.ts",
+        "src/voice-broadcast/utils/VoiceBroadcastChunkEvents.ts",
+        "test/voice-broadcast/components/molecules/VoiceBroadcastPlaybackBody-test.tsx",
+        "test/voice-broadcast/components/molecules/__snapshots__/VoiceBroadcastPlaybackBody-test.tsx.snap",
+        "test/voice-broadcast/models/VoiceBroadcastPlayback-test.ts",
+        "test/voice-broadcast/utils/VoiceBroadcastChunkEvents-test.ts"
+      ],
+      "sha256": "0cbdeb02ce813f88b5cb13c6a5fa4720e147599faa48bbcd748b749fc754b067",
+      "events_sha256": "09298305b0e32537c32d5be0d96baf5e526f83d21e1ae54691e3911816f12db3",
+      "failed": {
+        "FAIL_TO_PASS": [],
+        "PASS_TO_PASS": []
+      },
+      "uncached_input": 52970,
+      "bytes": 34497
+    }
+  },
+  {
+    "order": "47",
+    "model": "Sol",
+    "task": "Ansible",
+    "arm": "A",
+    "instructions": "none",
+    "skills": "0",
+    "ponytail": "off",
+    "status": "graded",
+    "history": "unmatched",
+    "record": {
+      "task": "instance_ansible__ansible-d33bedc48fdd933b5abd65a77c081876298e2f07-v0f01c69f1e2528b935359cfe578530722bca2c59",
+      "model": "gpt-6.2-sol",
+      "status": "graded",
+      "base": "dcc5dac1846be3bf6e948a2950b93477b9193076",
+      "tree": "46d1d39d2995f57a5f8f8c24da41b2f500c20bad",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 480,
+      "exit": 0,
+      "elapsed": 221.98220920562744,
+      "files": [
+        "lib/ansible/config/manager.py",
+        "test/units/config/test_manager.py"
+      ],
+      "sha256": "bf5ec9338ff36d07104d662784c83064c17e314c7e94df9d67ad3fda8ce756da",
+      "events_sha256": "95631161b4d2b941f682e9befaac9ae4499d17bfd916871a521e2b274be31b11",
+      "failed": {
+        "FAIL_TO_PASS": [],
+        "PASS_TO_PASS": []
+      },
+      "uncached_input": 105552,
+      "bytes": 14633
+    }
+  },
+  {
+    "order": "48",
+    "model": "Sol",
+    "task": "SymPy",
+    "arm": "E",
+    "instructions": "none",
+    "skills": "1",
+    "ponytail": "native",
+    "status": "pending",
+    "history": "",
+    "record": {}
+  },
+  {
+    "order": "49",
+    "model": "Sol",
+    "task": "SymPy",
+    "arm": "F",
+    "instructions": "full",
+    "skills": "1",
+    "ponytail": "native",
+    "status": "pending",
+    "history": "",
+    "record": {}
+  },
+  {
+    "order": "50",
+    "model": "Sol",
+    "task": "Element",
+    "arm": "C",
+    "instructions": "full",
+    "skills": "0",
+    "ponytail": "rules",
+    "status": "graded",
+    "history": "",
+    "record": {
+      "task": "instance_element-hq__element-web-66d0b318bc6fee0d17b54c1781d6ab5d5d323135-vnan",
+      "model": "gpt-6.2-sol",
+      "status": "graded",
+      "base": "04bc8fb71c4a1ee1eb1f0c4a1de1641d353e9f2c",
+      "tree": "f29812b780e70ebb884fc4949f6844135f915bec",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 480,
+      "exit": 0,
+      "elapsed": 321.6614365577698,
+      "files": [
+        "res/css/voice-broadcast/molecules/_VoiceBroadcastBody.pcss",
+        "src/components/views/audio_messages/SeekBar.tsx",
+        "src/voice-broadcast/components/molecules/VoiceBroadcastPlaybackBody.tsx",
+        "src/voice-broadcast/hooks/useVoiceBroadcastPlayback.ts",
+        "src/voice-broadcast/models/VoiceBroadcastPlayback.ts",
+        "src/voice-broadcast/utils/VoiceBroadcastChunkEvents.ts",
+        "test/components/views/audio_messages/__snapshots__/SeekBar-test.tsx.snap",
+        "test/voice-broadcast/components/molecules/VoiceBroadcastPlaybackBody-test.tsx",
+        "test/voice-broadcast/components/molecules/__snapshots__/VoiceBroadcastPlaybackBody-test.tsx.snap",
+        "test/voice-broadcast/models/VoiceBroadcastPlayback-test.ts",
+        "test/voice-broadcast/utils/VoiceBroadcastChunkEvents-test.ts"
+      ],
+      "sha256": "0042e59a33f1ce831f311bfc0e32837da1c3cf97319799de4f5a818941099d8e",
+      "events_sha256": "7bf4b9efad743dd8287c10c6ddc3f82251304937da867b488450c71ec6a32de2",
+      "failed": {
+        "FAIL_TO_PASS": [],
+        "PASS_TO_PASS": []
+      },
+      "uncached_input": 52178,
+      "bytes": 33910
+    }
+  },
+  {
+    "order": "51",
+    "model": "Sol",
+    "task": "Ansible",
+    "arm": "F",
+    "instructions": "full",
+    "skills": "1",
+    "ponytail": "rules",
+    "status": "graded",
+    "history": "",
+    "record": {
+      "task": "instance_ansible__ansible-d33bedc48fdd933b5abd65a77c081876298e2f07-v0f01c69f1e2528b935359cfe578530722bca2c59",
+      "model": "gpt-6.2-sol",
+      "status": "graded",
+      "base": "dcc5dac1846be3bf6e948a2950b93477b9193076",
+      "tree": "4d366f6934881a94c93ac322e34740f37ea45084",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 480,
+      "exit": 0,
+      "elapsed": 183.10784697532654,
+      "files": [
+        "lib/ansible/config/manager.py",
+        "test/units/config/test_manager.py"
+      ],
+      "sha256": "7f7e38030f7d0f41bd7aacb22a70da310381bf3caf7970115cb42ff7dc6f456c",
+      "events_sha256": "26d78acc8496c3c446ef040c0e9d516ed710a8cf27b8a50cfe279882024dbf6d",
+      "failed": {
+        "FAIL_TO_PASS": [],
+        "PASS_TO_PASS": []
+      },
+      "uncached_input": 54604,
+      "bytes": 13419
+    }
+  },
+  {
+    "order": "52",
+    "model": "Sol",
+    "task": "SymPy",
+    "arm": "B",
+    "instructions": "lean",
+    "skills": "0",
+    "ponytail": "native",
+    "status": "pending",
+    "history": "",
+    "record": {}
+  },
+  {
+    "order": "53",
+    "model": "Sol",
+    "task": "Ansible",
+    "arm": "L",
+    "instructions": "lean",
+    "skills": "1",
+    "ponytail": "native",
+    "status": "pending",
+    "history": "",
+    "record": {}
+  },
+  {
+    "order": "54",
+    "model": "Sol",
+    "task": "Ansible",
+    "arm": "A",
+    "instructions": "none",
+    "skills": "0",
+    "ponytail": "native",
+    "status": "pending",
+    "history": "",
+    "record": {}
+  },
+  {
+    "order": "55",
+    "model": "Sol",
+    "task": "SymPy",
+    "arm": "E",
+    "instructions": "none",
+    "skills": "1",
+    "ponytail": "upstream",
+    "status": "graded",
+    "history": "",
+    "record": {
+      "task": "sympy__sympy-20049",
+      "model": "gpt-6.2-sol",
+      "status": "graded",
+      "base": "d57aaf064041fe52c0fa357639b069100f8b28e1",
+      "tree": "828e4572c65a565f21c9bd6cf957bd0a1ea4fe94",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 420,
+      "exit": 0,
+      "elapsed": 110.8922221660614,
+      "files": [
+        "sympy/physics/vector/point.py",
+        "sympy/physics/vector/tests/test_point.py"
+      ],
+      "sha256": "c0fffb5f6ed7fca3b2a767e142de1eb6469ba9c9bdfcb08539206ee717d8cc9c",
+      "events_sha256": "63291a58b4eb71fd7a65477499998ad431a28e630ed96f13f4a28e008336d833",
+      "failed": {
+        "FAIL_TO_PASS": [
+          "test_auto_point_vel"
+        ],
+        "PASS_TO_PASS": [
+          "test_point_vel",
+          "test_auto_point_vel_if_tree_has_vel_but_inappropriate_pos_vector"
+        ]
+      },
+      "uncached_input": 34292,
+      "bytes": 4004
+    }
+  },
+  {
+    "order": "56",
+    "model": "Sol",
+    "task": "Ansible",
+    "arm": "C",
+    "instructions": "full",
+    "skills": "0",
+    "ponytail": "off",
+    "status": "graded",
+    "history": "unmatched",
+    "record": {
+      "task": "instance_ansible__ansible-d33bedc48fdd933b5abd65a77c081876298e2f07-v0f01c69f1e2528b935359cfe578530722bca2c59",
+      "model": "gpt-6.2-sol",
+      "status": "graded",
+      "base": "dcc5dac1846be3bf6e948a2950b93477b9193076",
+      "tree": "1721649b730a18a099bbd367e346d2f52e8757eb",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 480,
+      "exit": 0,
+      "elapsed": 195.41665291786194,
+      "files": [
+        "lib/ansible/config/manager.py",
+        "test/units/config/test_manager.py"
+      ],
+      "sha256": "634e2250f1f9df2ba0bf50e122296eea4457ab71a867fe9c8c808dab792ad5b2",
+      "events_sha256": "f0d94633203efce13b0a4e8d9618ce46017a31a7c9359fef44133a23499b9aad",
+      "failed": {
+        "FAIL_TO_PASS": [],
+        "PASS_TO_PASS": []
+      },
+      "uncached_input": 67338,
+      "bytes": 13762
+    }
+  },
+  {
+    "order": "57",
+    "model": "Sol",
+    "task": "SymPy",
+    "arm": "F",
+    "instructions": "full",
+    "skills": "1",
+    "ponytail": "upstream",
+    "status": "graded",
+    "history": "",
+    "record": {
+      "task": "sympy__sympy-20049",
+      "model": "gpt-6.2-sol",
+      "status": "graded",
+      "base": "d57aaf064041fe52c0fa357639b069100f8b28e1",
+      "tree": "e96dcda22bb1d80000654be94949ca059de68c69",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 420,
+      "exit": 0,
+      "elapsed": 116.38132929801941,
+      "files": [
+        "sympy/physics/vector/point.py",
+        "sympy/physics/vector/tests/test_point.py"
+      ],
+      "sha256": "97f343437a6166561dc87d6033713567ac189679a611795bd2cb829dcd141651",
+      "events_sha256": "f361981809f60fd10990a6fc8ab208f1fb592509950ccd5f304d4b11021fc342",
+      "failed": {
+        "FAIL_TO_PASS": [
+          "test_auto_point_vel"
+        ],
+        "PASS_TO_PASS": [
+          "test_point_vel",
+          "test_auto_point_vel_if_tree_has_vel_but_inappropriate_pos_vector"
+        ]
+      },
+      "uncached_input": 29368,
+      "bytes": 4524
+    }
+  },
+  {
+    "order": "58",
+    "model": "Sol",
+    "task": "SymPy",
+    "arm": "F",
+    "instructions": "full",
+    "skills": "1",
+    "ponytail": "rules",
+    "status": "graded",
+    "history": "",
+    "record": {
+      "task": "sympy__sympy-20049",
+      "model": "gpt-6.2-sol",
+      "status": "graded",
+      "base": "d57aaf064041fe52c0fa357639b069100f8b28e1",
+      "tree": "66d3fb5bd8af6aab66d83bf1dad36ff2342db328",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 420,
+      "exit": 0,
+      "elapsed": 201.64792490005493,
+      "files": [
+        "sympy/physics/vector/point.py",
+        "sympy/physics/vector/tests/test_point.py"
+      ],
+      "sha256": "74042c6a6bc578158092b586a77dd68b32ef4941a84eef8fc48074bee0b62802",
+      "events_sha256": "8dfee6a48564de32237616e0ce34c4a0dff94728c4c941b89037469feaea6dd0",
+      "failed": {
+        "FAIL_TO_PASS": [
+          "test_auto_point_vel"
+        ],
+        "PASS_TO_PASS": [
+          "test_point_vel",
+          "test_auto_point_vel_if_tree_has_vel_but_inappropriate_pos_vector"
+        ]
+      },
+      "uncached_input": 42272,
+      "bytes": 6049
+    }
+  },
+  {
+    "order": "59",
+    "model": "Sol",
+    "task": "Element",
+    "arm": "F",
+    "instructions": "full",
+    "skills": "1",
+    "ponytail": "upstream",
+    "status": "graded",
+    "history": "",
+    "record": {
+      "task": "instance_element-hq__element-web-66d0b318bc6fee0d17b54c1781d6ab5d5d323135-vnan",
+      "model": "gpt-6.2-sol",
+      "status": "graded",
+      "base": "04bc8fb71c4a1ee1eb1f0c4a1de1641d353e9f2c",
+      "tree": "f3f20460781f4183ae1120e8c5f318673bb8bcf3",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 480,
+      "exit": 0,
+      "elapsed": 459.91067361831665,
+      "files": [
+        "res/css/voice-broadcast/molecules/_VoiceBroadcastBody.pcss",
+        "src/components/views/audio_messages/SeekBar.tsx",
+        "src/i18n/strings/en_EN.json",
+        "src/voice-broadcast/components/molecules/VoiceBroadcastPlaybackBody.tsx",
+        "src/voice-broadcast/hooks/useVoiceBroadcastPlayback.ts",
+        "src/voice-broadcast/models/VoiceBroadcastPlayback.ts",
+        "src/voice-broadcast/utils/VoiceBroadcastChunkEvents.ts",
+        "test/components/views/audio_messages/__snapshots__/SeekBar-test.tsx.snap",
+        "test/voice-broadcast/components/molecules/VoiceBroadcastPlaybackBody-test.tsx",
+        "test/voice-broadcast/components/molecules/__snapshots__/VoiceBroadcastPlaybackBody-test.tsx.snap",
+        "test/voice-broadcast/models/VoiceBroadcastPlayback-test.ts",
+        "test/voice-broadcast/utils/VoiceBroadcastChunkEvents-test.ts"
+      ],
+      "sha256": "b347587b5f89af69559bb8b5f73995e3feec1264fdd6e8432f7ec40deb3c3de8",
+      "events_sha256": "b9e7bbcd03243a6afcf4aa18797f61f2e3ec55a0422f939e1435cd4cb8540d1f",
+      "failed": {
+        "FAIL_TO_PASS": [],
+        "PASS_TO_PASS": []
+      },
+      "uncached_input": 71493,
+      "bytes": 37608
+    }
+  },
+  {
+    "order": "60",
+    "model": "Sol",
+    "task": "Ansible",
+    "arm": "E",
+    "instructions": "none",
+    "skills": "1",
+    "ponytail": "rules",
+    "status": "graded",
+    "history": "",
+    "record": {
+      "task": "instance_ansible__ansible-d33bedc48fdd933b5abd65a77c081876298e2f07-v0f01c69f1e2528b935359cfe578530722bca2c59",
+      "model": "gpt-6.2-sol",
+      "status": "graded",
+      "base": "dcc5dac1846be3bf6e948a2950b93477b9193076",
+      "tree": "d0f78f6259d8b938ba8f4975fc42ae3c1f7b92da",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 480,
+      "exit": 0,
+      "elapsed": 249.16781163215637,
+      "files": [
+        "lib/ansible/config/manager.py",
+        "test/units/config/test_manager.py"
+      ],
+      "sha256": "996444deea70711f72dd95da4f555e7bc1aadccf5cad5a0ce61b3efb5df05af5",
+      "events_sha256": "41919c09ae60b7c7495dc95036ce9bde4c63b08b7b35a15a8595a68eaf2b4a67",
+      "failed": {
+        "FAIL_TO_PASS": [],
+        "PASS_TO_PASS": []
+      },
+      "uncached_input": 47811,
+      "bytes": 13794
+    }
+  },
+  {
+    "order": "61",
+    "model": "Sol",
+    "task": "SymPy",
+    "arm": "A",
+    "instructions": "none",
+    "skills": "0",
+    "ponytail": "native",
+    "status": "pending",
+    "history": "",
+    "record": {}
+  },
+  {
+    "order": "62",
+    "model": "Sol",
+    "task": "SymPy",
+    "arm": "E",
+    "instructions": "none",
+    "skills": "1",
+    "ponytail": "rules",
+    "status": "graded",
+    "history": "",
+    "record": {
+      "task": "sympy__sympy-20049",
+      "model": "gpt-6.2-sol",
+      "status": "graded",
+      "base": "d57aaf064041fe52c0fa357639b069100f8b28e1",
+      "tree": "c33ae5b071a6030e07c7927f5862c476d7f5c7a7",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 420,
+      "exit": 0,
+      "elapsed": 187.66916394233704,
+      "files": [
+        "doc/src/modules/physics/vector/kinematics.rst",
+        "sympy/physics/vector/point.py",
+        "sympy/physics/vector/tests/test_point.py"
+      ],
+      "sha256": "eda0e27db5b92acbea7d114cd39fb48c53e2c453ed79145b7684569a3b06f63c",
+      "events_sha256": "bac5ea92d4ea2f5284793b131d47c9656c96590ab771ba6b77e1051c64cbb162",
+      "failed": {
+        "FAIL_TO_PASS": [],
+        "PASS_TO_PASS": [
+          "test_point_vel",
+          "test_auto_point_vel_if_tree_has_vel_but_inappropriate_pos_vector"
+        ]
+      },
+      "uncached_input": 45065,
+      "bytes": 6354
+    }
+  },
+  {
+    "order": "63",
+    "model": "Sol",
+    "task": "SymPy",
+    "arm": "C",
+    "instructions": "full",
+    "skills": "0",
+    "ponytail": "rules",
+    "status": "graded",
+    "history": "",
+    "record": {
+      "task": "sympy__sympy-20049",
+      "model": "gpt-6.2-sol",
+      "status": "graded",
+      "base": "d57aaf064041fe52c0fa357639b069100f8b28e1",
+      "tree": "1e0e8e25c8b19e87b9214c103817c4d76763edbb",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 420,
+      "exit": 0,
+      "elapsed": 95.11779689788818,
+      "files": [
+        "sympy/physics/vector/point.py",
+        "sympy/physics/vector/tests/test_point.py"
+      ],
+      "sha256": "6a3b40e908cb1b5f2a248edd646ebe6719ba97400874fddae32081028c92589c",
+      "events_sha256": "cbafe5708f835d2483dcfadb3493a4f80239a70262656b72ba001750d2f6296c",
+      "failed": {
+        "FAIL_TO_PASS": [],
+        "PASS_TO_PASS": []
+      },
+      "uncached_input": 42114,
+      "bytes": 4599
+    }
+  },
+  {
+    "order": "64",
+    "model": "Sol",
+    "task": "Element",
+    "arm": "F",
+    "instructions": "full",
+    "skills": "1",
+    "ponytail": "native",
+    "status": "pending",
+    "history": "",
+    "record": {}
+  },
+  {
+    "order": "65",
+    "model": "Sol",
+    "task": "Ansible",
+    "arm": "C",
+    "instructions": "full",
+    "skills": "0",
+    "ponytail": "rules",
+    "status": "graded",
+    "history": "",
+    "record": {
+      "task": "instance_ansible__ansible-d33bedc48fdd933b5abd65a77c081876298e2f07-v0f01c69f1e2528b935359cfe578530722bca2c59",
+      "model": "gpt-6.2-sol",
+      "status": "graded",
+      "base": "dcc5dac1846be3bf6e948a2950b93477b9193076",
+      "tree": "1530855e98da7a49663f40985954e20bd66e54aa",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 480,
+      "exit": 0,
+      "elapsed": 238.1513078212738,
+      "files": [
+        "lib/ansible/config/manager.py",
+        "test/units/config/test_manager.py"
+      ],
+      "sha256": "04e3773996c13d18370aa4015346893094c12df14970312816bd7fce8a00d35e",
+      "events_sha256": "7d22bcadf7ea1e9b5dc41d05505c582af2c7e0778a1daf72953327187d89b5f5",
+      "failed": {
+        "FAIL_TO_PASS": [],
+        "PASS_TO_PASS": []
+      },
+      "uncached_input": 46788,
+      "bytes": 14337
+    }
+  },
+  {
+    "order": "66",
+    "model": "Sol",
+    "task": "SymPy",
+    "arm": "C",
+    "instructions": "full",
+    "skills": "0",
+    "ponytail": "native",
+    "status": "pending",
+    "history": "",
+    "record": {}
+  },
+  {
+    "order": "67",
+    "model": "Sol",
+    "task": "SymPy",
+    "arm": "B",
+    "instructions": "lean",
+    "skills": "0",
+    "ponytail": "rules",
+    "status": "graded",
+    "history": "",
+    "record": {
+      "task": "sympy__sympy-20049",
+      "model": "gpt-6.2-sol",
+      "status": "graded",
+      "base": "d57aaf064041fe52c0fa357639b069100f8b28e1",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 420,
+      "exit": 0,
+      "elapsed": 193.51360177993774,
+      "files": [
+        "sympy/physics/vector/point.py",
+        "sympy/physics/vector/tests/test_point.py"
+      ],
+      "sha256": "0109d1ee98dfc6dbdde86e3e659a9a104c84f147844ecabcc4b3bccbd2952c75",
+      "events_sha256": "c60d0ab53aa8acaef8429d914e9b2e6413e81cee11a420c0d003d2a7ea5d8309",
+      "failed": {
+        "FAIL_TO_PASS": [
+          "test_auto_point_vel"
+        ],
+        "PASS_TO_PASS": [
+          "test_point_vel",
+          "test_auto_point_vel_if_tree_has_vel_but_inappropriate_pos_vector"
+        ]
+      },
+      "uncached_input": 31889,
+      "bytes": 4901
+    }
+  },
+  {
+    "order": "68",
+    "model": "Sol",
+    "task": "Element",
+    "arm": "E",
+    "instructions": "none",
+    "skills": "1",
+    "ponytail": "native",
+    "status": "pending",
+    "history": "",
+    "record": {}
+  },
+  {
+    "order": "69",
+    "model": "Sol",
+    "task": "Ansible",
+    "arm": "C",
+    "instructions": "full",
+    "skills": "0",
+    "ponytail": "native",
+    "status": "pending",
+    "history": "",
+    "record": {}
+  },
+  {
+    "order": "70",
+    "model": "Sol",
+    "task": "SymPy",
+    "arm": "L",
+    "instructions": "lean",
+    "skills": "1",
+    "ponytail": "upstream",
+    "status": "graded",
+    "history": "",
+    "record": {
+      "task": "sympy__sympy-20049",
+      "model": "gpt-6.2-sol",
+      "status": "graded",
+      "base": "d57aaf064041fe52c0fa357639b069100f8b28e1",
+      "tree": "b0892c0f03a7d1573e210862cf365f4b3ea76798",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 420,
+      "exit": 0,
+      "elapsed": 202.92777585983276,
+      "files": [
+        "sympy/physics/vector/point.py",
+        "sympy/physics/vector/tests/test_point.py"
+      ],
+      "sha256": "123ffeb0bc99023f750e30282fb252763d8ed81d8233e5c695630b706452efc2",
+      "events_sha256": "0e85bb7bc43c4d0b71ab3802144068fdf36e5dea5db693ba791112d621405746",
+      "failed": {
+        "FAIL_TO_PASS": [
+          "test_auto_point_vel"
+        ],
+        "PASS_TO_PASS": [
+          "test_point_vel",
+          "test_auto_point_vel_if_tree_has_vel_but_inappropriate_pos_vector"
+        ]
+      },
+      "uncached_input": 71847,
+      "bytes": 5068
+    }
+  },
+  {
+    "order": "71",
+    "model": "Sol",
+    "task": "Element",
+    "arm": "A",
+    "instructions": "none",
+    "skills": "0",
+    "ponytail": "upstream",
+    "status": "graded",
+    "history": "",
+    "record": {
+      "task": "instance_element-hq__element-web-66d0b318bc6fee0d17b54c1781d6ab5d5d323135-vnan",
+      "model": "gpt-6.2-sol",
+      "status": "graded",
+      "base": "04bc8fb71c4a1ee1eb1f0c4a1de1641d353e9f2c",
+      "tree": "ae3fc2239a94e23c619bc2f956d8e8c6222cd7fc",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 480,
+      "exit": 0,
+      "elapsed": 340.8408753871918,
+      "files": [
+        "res/css/voice-broadcast/molecules/_VoiceBroadcastBody.pcss",
+        "src/components/views/audio_messages/SeekBar.tsx",
+        "src/i18n/strings/en_EN.json",
+        "src/voice-broadcast/components/molecules/VoiceBroadcastPlaybackBody.tsx",
+        "src/voice-broadcast/hooks/useVoiceBroadcastPlayback.ts",
+        "src/voice-broadcast/models/VoiceBroadcastPlayback.ts",
+        "src/voice-broadcast/utils/VoiceBroadcastChunkEvents.ts",
+        "test/components/views/audio_messages/__snapshots__/SeekBar-test.tsx.snap",
+        "test/voice-broadcast/components/molecules/VoiceBroadcastPlaybackBody-test.tsx",
+        "test/voice-broadcast/components/molecules/__snapshots__/VoiceBroadcastPlaybackBody-test.tsx.snap",
+        "test/voice-broadcast/models/VoiceBroadcastPlayback-test.ts",
+        "test/voice-broadcast/utils/VoiceBroadcastChunkEvents-test.ts"
+      ],
+      "sha256": "b337d4ab1654645a3a78ceba88ace29463afad5176775c4b76b1179f8f000a2f",
+      "events_sha256": "8f2f7e66853ef306abba8ad2b35e0fafc74b7d4ae75bbb4d5d79abb75b20ed18",
+      "failed": {
+        "FAIL_TO_PASS": [],
+        "PASS_TO_PASS": []
+      },
+      "uncached_input": 74629,
+      "bytes": 33123
+    }
+  },
+  {
+    "order": "72",
+    "model": "Sol",
+    "task": "SymPy",
+    "arm": "F",
+    "instructions": "full",
+    "skills": "1",
+    "ponytail": "off",
+    "status": "capacity stop",
+    "history": "unmatched",
+    "record": {
+      "task": "sympy__sympy-20049",
+      "model": "gpt-6.2-sol",
+      "status": "capacity stop",
+      "base": "d57aaf064041fe52c0fa357639b069100f8b28e1",
+      "tree": "ffd5024533c8c215c362c5320185874fca0cf9f7",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 420,
+      "exit": 1,
+      "elapsed": 67.04838705062866,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "events_sha256": "47e091a72c7c5cb5acccfcc94b5aedc87ce880d952613476549054e5268624e2",
+      "bytes": 0
+    }
+  },
+  {
+    "order": "73",
+    "model": "Sol",
+    "task": "SymPy",
+    "arm": "L",
+    "instructions": "lean",
+    "skills": "1",
+    "ponytail": "off",
+    "status": "pending",
+    "history": "unmatched",
+    "record": {}
+  },
+  {
+    "order": "74",
+    "model": "Sol",
+    "task": "Element",
+    "arm": "F",
+    "instructions": "full",
+    "skills": "1",
+    "ponytail": "off",
+    "status": "pending",
+    "history": "unmatched",
+    "record": {}
+  },
+  {
+    "order": "75",
+    "model": "Sol",
+    "task": "Ansible",
+    "arm": "F",
+    "instructions": "full",
+    "skills": "1",
+    "ponytail": "off",
+    "status": "pending",
+    "history": "unmatched",
+    "record": {}
+  },
+  {
+    "order": "76",
+    "model": "Sol",
+    "task": "Ansible",
+    "arm": "F",
+    "instructions": "full",
+    "skills": "1",
+    "ponytail": "native",
+    "status": "pending",
+    "history": "",
+    "record": {}
+  },
+  {
+    "order": "77",
+    "model": "Sol",
+    "task": "Element",
+    "arm": "L",
+    "instructions": "lean",
+    "skills": "1",
+    "ponytail": "native",
+    "status": "pending",
+    "history": "",
+    "record": {}
+  },
+  {
+    "order": "78",
+    "model": "Sol",
+    "task": "Element",
+    "arm": "L",
+    "instructions": "lean",
+    "skills": "1",
+    "ponytail": "upstream",
+    "status": "pending",
+    "history": "",
+    "record": {}
+  },
+  {
+    "order": "79",
+    "model": "Luna",
+    "task": "Ansible",
+    "arm": "A",
+    "instructions": "none",
+    "skills": "0",
+    "ponytail": "off",
+    "status": "graded",
+    "history": "",
+    "record": {
+      "task": "instance_ansible__ansible-d33bedc48fdd933b5abd65a77c081876298e2f07-v0f01c69f1e2528b935359cfe578530722bca2c59",
+      "model": "gpt-6-luna",
+      "status": "graded",
+      "base": "dcc5dac1846be3bf6e948a2950b93477b9193076",
+      "tree": "46d1d39d2995f57a5f8f8c24da41b2f500c20bad",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 480,
+      "exit": 0,
+      "elapsed": 142.15726161003113,
+      "files": [
+        "lib/ansible/config/manager.py",
+        "test/units/config/test_manager.py"
+      ],
+      "sha256": "cb3bdc8a13cbe46149ee903de8a350b7a44caed8be7fa4253ea3f6ee0f490ad5",
+      "events_sha256": "76ec3f4b83fd852e2a20254211044d0140a94d67059f91806d9c3ca9c7ff543e",
+      "failed": {
+        "FAIL_TO_PASS": [],
+        "PASS_TO_PASS": []
+      },
+      "uncached_input": 57988,
+      "bytes": 12189
+    }
+  },
+  {
+    "order": "80",
+    "model": "Luna",
+    "task": "Element",
+    "arm": "A",
+    "instructions": "none",
+    "skills": "0",
+    "ponytail": "off",
+    "status": "graded",
+    "history": "",
+    "record": {
+      "task": "instance_element-hq__element-web-66d0b318bc6fee0d17b54c1781d6ab5d5d323135-vnan",
+      "model": "gpt-6-luna",
+      "status": "graded",
+      "base": "04bc8fb71c4a1ee1eb1f0c4a1de1641d353e9f2c",
+      "tree": "2671adcae5dcfa648517a4a4354d620275db2c69",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 480,
+      "exit": 0,
+      "elapsed": 95.88715767860413,
+      "files": [
+        "src/audio/Playback.ts",
+        "src/voice-broadcast/components/molecules/VoiceBroadcastPlaybackBody.tsx",
+        "src/voice-broadcast/hooks/useVoiceBroadcastPlayback.ts",
+        "src/voice-broadcast/models/VoiceBroadcastPlayback.ts",
+        "src/voice-broadcast/utils/VoiceBroadcastChunkEvents.ts",
+        "test/voice-broadcast/utils/VoiceBroadcastChunkEvents-test.ts"
+      ],
+      "sha256": "b044ba72cf76ac76efc55ddc4d96e441990cdcc9f1b2c303c8a69e7badcee7a2",
+      "events_sha256": "e6000d33e2330af7dee5e8866c79663ec0038f317da3d947eebc6d1dbe312146",
+      "failed": {
+        "FAIL_TO_PASS": [],
+        "PASS_TO_PASS": []
+      },
+      "uncached_input": 39414,
+      "bytes": 11140
+    }
+  }
+]
