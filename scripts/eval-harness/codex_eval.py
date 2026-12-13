@@ -572,7 +572,7 @@ def execute_schedule(args, schedule, settings, run=run_cell):
             row = run(task,arm,rnd,args,dest)
             ledger.record_result(dest,row)
             print(task,arm,rnd,row['status'],row['ok'],flush=True)
-            if row['status'] != 'valid':
+            if row['status'] not in ('valid','agent_budget_exhausted'):
                 break
         report(out)
 
