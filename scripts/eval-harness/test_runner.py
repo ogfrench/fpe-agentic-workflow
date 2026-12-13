@@ -1,4 +1,4 @@
-import contextlib,io,json,os,tempfile,unittest
+import contextlib,io,json,os,subprocess,sys,tempfile,unittest
 from unittest import mock
 from pathlib import Path
 import codex_eval as E
@@ -274,5 +274,10 @@ class RunnerTests(unittest.TestCase):
             self.assertEqual(files['AGENTS.md'],lean['AGENTS.md'])
             self.assertEqual([k for k in files if k!='AGENTS.md'],[f'.agents/skills/{skill}/SKILL.md'])
             self.assertEqual(E.instructions(arm),E.instructions('B-off'))
+
+    def test_sympy_tasks_register_nothing_without_their_environment(self):
+        env={k:v for k,v in os.environ.items() if not k.startswith('AW_SYMPY')}
+        out=subprocess.run([sys.executable,'-c','import sympy_lite,harness;print(sorted(n for n in harness.TASKS if n.startswith("lite-")))'],cwd=Path(__file__).parent,env=env,capture_output=True,text=True)
+        self.assertEqual((out.returncode,out.stdout.strip()),(0,'[]'))
 
 if __name__=='__main__': unittest.main()
