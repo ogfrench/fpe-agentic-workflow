@@ -2,11 +2,8 @@ import json,os,re,shutil
 from pathlib import Path
 from harness import sh,task
 
-TEST_FILE='sympy/physics/vector/tests/test_point.py'
 PATCH='/tmp/aw-sympy.patch'
-
-def load():
-    return json.loads(Path(os.environ['AW_SYMPY_INSTANCE']).read_text())
+PROMPT=json.loads(Path(__file__).with_name('sympy_treatments.json').read_text())['prompt']
 
 def apply_patch(d,text):
     Path(PATCH).write_text(text)
@@ -15,27 +12,40 @@ def apply_patch(d,text):
 def outcomes(output):
     return dict(re.findall(r'^(test_\w+) (ok|E|F)\b',output,re.M))
 
-if os.environ.get('AW_SYMPY_INSTANCE') and os.environ.get('AW_SYMPY_SOURCE'):
-    @task('lite-sympy-20049')
-    class SympyPointVelocity:
+def names(value): return value if isinstance(value,list) else json.loads(value)
+
+def test_files(row):
+    return re.findall(r'^diff --git a/(\S+)',row['test_patch'],re.M)
+
+def register(name,instance,source):
+    def load(): return json.loads(Path(instance).read_text())
+    @task(name)
+    class SympyInstance:
         @property
-        def prompt(s):
-            return json.loads(Path(__file__).with_name('sympy_treatments.json').read_text())['prompt']
+        def prompt(s): return PROMPT
         def setup(s,d):
             row=load()
-            shutil.copytree(os.environ['AW_SYMPY_SOURCE'],d,ignore=shutil.ignore_patterns('.git'),dirs_exist_ok=True)
+            shutil.copytree(source,d,ignore=shutil.ignore_patterns('.git'),dirs_exist_ok=True)
             (Path(d)/'ISSUE.md').write_text(row['problem_statement']+'\n')
             sh('git init -q -b main && git add -A && git commit -q -m base',d)
-            return {'base':sh('git rev-parse HEAD',d).stdout.strip(),'test_patch':row['test_patch'],
-                    'fail_to_pass':json.loads(row['FAIL_TO_PASS']),'pass_to_pass':json.loads(row['PASS_TO_PASS'])}
+            return {'base':sh('git rev-parse HEAD',d).stdout.strip(),'test_patch':row['test_patch'],'files':test_files(row),
+                    'fail_to_pass':names(row['FAIL_TO_PASS']),'pass_to_pass':names(row['PASS_TO_PASS'])}
         def check(s,d,ans,m):
-            sh(f'git checkout -q {m["base"]} -- {TEST_FILE}',d)
+            for name_ in m['files']: sh(f'git checkout -q {m["base"]} -- {name_}',d)
             apply_patch(d,m['test_patch'])
-            seen=outcomes(sh(f'/usr/bin/python3 bin/test -v {TEST_FILE}',d,check=False).stdout)
-            why=[f'issue test failed: {name}' for name in m['fail_to_pass'] if seen.get(name)!='ok']
-            why+=[f'protected test failed: {name}' for name in m['pass_to_pass'] if seen.get(name)!='ok']
+            seen={}
+            for name_ in m['files']: seen.update(outcomes(sh(f'/usr/bin/python3 bin/test -v {name_}',d,check=False).stdout))
+            why=[f'issue test failed: {n}' for n in m['fail_to_pass'] if seen.get(n)!='ok']
+            why+=[f'protected test failed: {n}' for n in m['pass_to_pass'] if seen.get(n)!='ok']
             return not why,why
         def good(s,d,m):
             apply_patch(d,load()['patch'])
             return 'Applied the reference change.'
         def bad(s,d,m): return 'No change.'
+
+if os.environ.get('AW_SYMPY_INSTANCE') and os.environ.get('AW_SYMPY_SOURCE'):
+    register('lite-sympy-20049',os.environ['AW_SYMPY_INSTANCE'],os.environ['AW_SYMPY_SOURCE'])
+if os.environ.get('AW_SYMPY_DIR'):
+    for folder in sorted(Path(os.environ['AW_SYMPY_DIR']).iterdir()):
+        if (folder/'instance.json').is_file() and (folder/'src').is_dir():
+            register('lite-'+folder.name.replace('__','-').replace('sympy-sympy','sympy'),folder/'instance.json',folder/'src')

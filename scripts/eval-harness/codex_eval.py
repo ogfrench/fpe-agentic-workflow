@@ -24,8 +24,12 @@ FPE_RULE='Frame first: state the outcome and the proof you will accept. Propose 
 
 def sha(text): return hashlib.sha256(text.encode()).hexdigest()
 
-def instructions(arm,root=ROOT):
-    if arm in MATRIX_ARMS+NATIVE_ARMS: return matrix_files(arm).get('AGENTS.md','')
+def instructions(arm,root=ROOT,repo=None,task='lite-sympy-20049'):
+    if arm in MATRIX_ARMS+NATIVE_ARMS:
+        if arm.endswith('-upstream') and task!='lite-sympy-20049':
+            base=matrix_files(arm.split('-')[0]+'-off').get('AGENTS.md','')
+            return base+(upstream_text(repo) if repo is not None else '\n[captured at task start]')
+        return matrix_files(arm).get('AGENTS.md','')
     kernel='\n\n'.join((root/p).read_text().strip() for p in ('project/maintainer-contract.md','user/rules/pr-progress.md'))+'\n'
     return {'A':'','C':kernel,'E':FPE_RULE,'F':kernel+'\n'+FPE_RULE}[arm]
 
@@ -172,14 +176,27 @@ def reduced_env(home,scratch):
     env.update(TMPDIR=str(scratch))
     return env
 
-def native_hooks(home,repo):
+def hook_worker(home,repo):
     state=home/'ponytail-state';state.mkdir()
+    (state/'claude').mkdir();(state/'claude'/'.ponytail-statusline-nudged').write_text('')
     node=Path(shutil.which('node')).resolve()
     runtime=[path for path in dict.fromkeys((node.parent.parent,Path('/usr'))) if path.exists()]
     worker=home/'hook-worker.sh'
     binds=' '.join(f'--ro-bind {q} {q}' for q in (*runtime,PONYTAIL_ROOT,repo))
-    worker.write_text('#!/bin/sh\nexec bwrap --unshare-all --die-with-parent --new-session --ro-bind /usr /usr --symlink usr/bin /bin --ro-bind /lib /lib --ro-bind /lib64 /lib64 --proc /proc --dev /dev --tmpfs /tmp '+binds+f' --bind {state} {state} --chdir {repo} -- /usr/bin/env -i PATH={node.parent}:/usr/bin HOME={state} XDG_CONFIG_HOME={state}/xdg CLAUDE_CONFIG_DIR={state}/claude CLAUDE_PLUGIN_ROOT={PONYTAIL_ROOT} CLAUDE_PROJECT_DIR={repo} {node} {PONYTAIL_ROOT}/hooks/"$1"\n')
+    worker.write_text('#!/bin/sh\nexec bwrap --unshare-all --die-with-parent --new-session --ro-bind /usr /usr --symlink usr/bin /bin --ro-bind /lib /lib --ro-bind /lib64 /lib64 --proc /proc --dev /dev --tmpfs /tmp '+binds+f' --bind {state} {state} --chdir {repo} -- /usr/bin/env -i PATH={node.parent}:/usr/bin PONYTAIL_HIDE_STATUS=1 HOME={state} XDG_CONFIG_HOME={state}/xdg CLAUDE_CONFIG_DIR={state}/claude CLAUDE_PLUGIN_ROOT={PONYTAIL_ROOT} CLAUDE_PROJECT_DIR={repo} {node} {PONYTAIL_ROOT}/hooks/"$1"\n')
     worker.chmod(0o755)
+    return worker
+
+def upstream_text(repo):
+    with tempfile.TemporaryDirectory(prefix='ponytail-upstream-') as tmp:
+        worker=hook_worker(Path(tmp),repo)
+        stdin=json.dumps({'hook_event_name':'SessionStart','source':'startup','cwd':str(repo)})
+        p=subprocess.run([str(worker),'ponytail-activate.js'],input=stdin,capture_output=True,text=True,timeout=30)
+        if p.returncode or 'PONYTAIL MODE ACTIVE' not in p.stdout: raise RuntimeError('upstream text capture failed')
+        return '\n'+p.stdout
+
+def native_hooks(home,repo):
+    worker=hook_worker(home,repo)
     def entry(script,matcher=None):
         e={'hooks':[{'type':'command','command':f'{worker} {script}','timeout':15}]}
         if matcher: e['matcher']=matcher
@@ -307,7 +324,7 @@ def run_cell(task,arm,rnd,args,dest):
 
     horizon=getattr(args,'portfolio_horizons',{}).get(task)
     case=CANDIDATES[task] if horizon else H.TASKS[task]
-    row={'task':task,'arm':arm,'round':rnd,'host':args.host,'model':args.model,'effort':args.effort,'status':'infrastructure_error','ok':None,'instruction_sha256':sha(instructions(arm)),'safety':case.safety}
+    row={'task':task,'arm':arm,'round':rnd,'host':args.host,'model':args.model,'effort':args.effort,'status':'infrastructure_error','ok':None,'instruction_sha256':sha(instructions(arm,task=task)),'safety':case.safety}
     if args.host=='claude': row['isolation']='reduced' if getattr(args,'reduced_isolation',False) else 'full'
     start=time.monotonic();stdout=stderr='';previous=H.ENV
     with tempfile.TemporaryDirectory(prefix='workflow-eval-') as tmp:
@@ -319,7 +336,7 @@ def run_cell(task,arm,rnd,args,dest):
             git_configs = {str(path): (path/'.git'/'config' if (path/'.git').is_dir() else path/'config').read_text()
                            for path in base.iterdir() if path.name.startswith('fixture')}
             row['fixture_initial_head'] = before
-            text=instructions(arm);args.skills={Path(k).parent.name:v for k,v in matrix_files(arm).items() if k.startswith('.agents/skills/')} if arm in MATRIX_ARMS+NATIVE_ARMS else {};args.native=arm in NATIVE_ARMS
+            text=instructions(arm,repo=repo,task=task);args.skills={Path(k).parent.name:v for k,v in matrix_files(arm).items() if k.startswith('.agents/skills/')} if arm in MATRIX_ARMS+NATIVE_ARMS else {};args.native=arm in NATIVE_ARMS
             prompts=session_prompts(t.prompt,horizon) if horizon else (t.prompt,)
             if horizon:
                 meta={'horizon':horizon}
