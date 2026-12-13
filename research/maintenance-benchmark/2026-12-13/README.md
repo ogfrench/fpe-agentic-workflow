@@ -1,10 +1,14 @@
 # Agentic Workflow maintenance benchmark
 
-**76 of 80 graded** including two supplemental Luna baselines. 53 patches passed. Timed-out patches count for correctness only.
+**80 of 80 graded** including two supplemental Luna baselines. 56 patches passed. Timed-out patches count for correctness only.
 
 See [the full ledger including native hook traces](ledger.json), [paired differences](comparisons.csv) and [the research record](https://github.com/ogfrench/fpe-agentic-workflow/pull/141). No release or default changes.
 
 ## Decision
+
+**54/78 planned patches passed**, plus two passing supplemental baselines. All 80 are new matched grades. No historical grades were substituted. One timeout patch passed and two recovered patches lack finish times. The 24 failures comprise 22 SymPy regressions and two Luna issue misses. These are within-model observations, not a model ranking.
+
+On Sol, adding the two rules to a fixed instruction and skills setting improved both time and uncached input in 1/10 fully timed passing pairs. Upstream text did so in 2/10 and native Ponytail in 4/11. Only Ansible and Element provide eligible timing pairs. Native versus text also changes skill availability, so it cannot isolate the effect of hooks alone.
 
 Keep lean instructions as the working baseline. Adding the two rules to lean alone raised uncached input by 35,709 on Ansible and 8,166 on Element, with longer runs on both. Against no instructions, lean saved 62,984 tokens and 65.29 seconds on Ansible. On Element the difference was 783 fewer tokens and half a second longer. The lightest sufficient setup appears task-dependent.
 
@@ -14,13 +18,13 @@ Use these observations to choose a follow-up, not to change defaults. There are 
 
 | Series | Fully correct | Graded | Patches with regressions | Passing timeouts |
 |---|---:|---:|---:|---:|
-|Sol-Ansible|23|23|0|0|
-|Sol-Element|23|23|0|1|
+|Sol-Ansible|24|24|0|0|
+|Sol-Element|24|24|0|1|
 |Sol-SymPy|2|24|22|0|
-|Luna-Ansible|2|2|0|0|
-|Luna-Element|1|2|0|0|
+|Luna-Ansible|3|3|0|0|
+|Luna-Element|1|3|0|0|
 
-Both supplemental Luna no-instruction baselines passed. The two-rule Luna Element patch missed playback after seeking into the middle of the second chunk. It preserved all 39 protected checks.
+Both supplemental Luna no-instruction baselines passed. Luna lean passed 2/2. Lean plus two rules and lean plus native Ponytail each passed 1/2. Both missed playback after seeking into the middle of the second chunk on Element, fixing 23/24 issue checks and preserving all 39 protected checks.
 
 ## Sol efficiency at equal correctness
 
@@ -30,7 +34,7 @@ Within each task, compare the same instruction and skill settings against Ponyta
 |---|---:|---:|---:|---:|---:|
 |rules|10|1|3829.0|20.54|0.0|
 |upstream|10|2|9609.5|5.96|0.0|
-|native|9|3|2901|-1.93|0|
+|native|11|4|2901|-1.93|0|
 
 ## Interpretation
 
@@ -42,11 +46,11 @@ On Element B, native changed 12 files and 365 lines versus 10 files and 501 line
 
 ## Evidence and exclusions
 
-The 16 historical candidates are unmatched. OpenLibrary stays separate at 4/6 Sol, including two timeout passes. Earlier Luna host parity was unverified. Three capacity stops produced no patches. A fourth, Sol Ansible F-native, saved a 14,108-byte patch that passed all 107 checks on diagnostic replay. It lacked retained live hook evidence and is excluded from all matched comparisons. Recovered Element C-off and B-upstream patches have no observed CLI finish time.
+The 16 historical candidates are unmatched. OpenLibrary stays separate at 4/6 Sol, including two timeout passes. Earlier Luna host parity was unverified. Three capacity stops produced no patches. A fourth, Sol Ansible F-native, saved a 14,108-byte patch that passed all 107 checks on diagnostic replay. It lacked retained live hook evidence and is excluded from all matched comparisons. A fresh verified Sol Ansible F-native attempt passed and is the only one scored for that cell. Recovered Element C-off and B-upstream patches have no observed CLI finish time.
 
 The external grader checks issue fixes and protected cases after stripping candidate tests. No-op controls failed all issue checks and preserved all protected checks. References passed both sets. Element uses the pinned test parser because obsolete snapshots also cause a nonzero process exit on the reference.
 
-A, B and C denote none, lean and full instructions without skills. E, L and F use those same instruction levels with frozen skills. Native scores require actual activation and tracking. Task caps were 420 seconds for SymPy and 480 seconds for Ansible and Element.
+A, B and C denote none, lean and full instructions without skills. E, L and F use those same instruction levels with frozen skills. All 20 native grades have successful activation and prompt-tracker traces matching pinned offline hashes. Task caps were 420 seconds for SymPy and 480 seconds for Ansible and Element.
 
 ### Local maintenance benchmark
 
@@ -64,6 +68,8 @@ Cells show issue checks fixed and protected checks preserved. Time excludes time
 |Luna-Element-B-off|pass|24/24|39/39|38986|121.67|5|6982b6f964dbc98e|
 |Luna-Ansible-B-rules|pass|26/26|81/81|57554|118.15|2|515c3f3dbf76f25a|
 |Luna-Element-B-rules|fail|23/24|39/39|33231|160.0|5|a1f06ddad1a389dd|
+|Luna-Ansible-B-native|pass|26/26|81/81|47315|131.8|2|74190dfaab0d2d19|
+|Luna-Element-B-native|fail|23/24|39/39|40053|90.08|4|14eddc133e1f1e50|
 |Sol-Element-A-native|pass|24/24|39/39|61430|341.14|13|2529e7d0707575d9|
 |Sol-Element-L-rules|pass|24/24|39/39|71610|313.97|11|280f165ef25077ab|
 |Sol-Ansible-E-off|pass|26/26|81/81|37488|193.63|2|faddbfa0b688d816|
@@ -127,10 +133,12 @@ Cells show issue checks fixed and protected checks preserved. Time excludes time
 |Sol-SymPy-L-off|fail|3/4|7/9|29216|153.86|2|069f7fb8199e07fa|
 |Sol-Element-F-off|pass|24/24|39/39|53478|317.53|11|6eb57b49d7599198|
 |Sol-Ansible-F-off|pass|26/26|81/81|60159|199.15|2|9b9fbe105a032bf8|
+|Sol-Ansible-F-native|pass|26/26|81/81|39539|164.22|2|066c2f73bd787189|
+|Sol-Element-L-native|pass|24/24|39/39|130099|317.39|11|4d78417b60a68186|
 |Sol-Element-L-upstream|pass|24/24|39/39|62395|394.03|11|fd53f20feee3cea6|
 |Luna-Ansible-A-off|pass|26/26|81/81|57988|142.16|2|cb3bdc8a13cbe461|
 |Luna-Element-A-off|pass|24/24|39/39|39414|95.89|6|b044ba72cf76ac76|
 
-52 pass, 23 fail, 3 native pending, 1 pass (timeout), 1 capacity stop
+55 pass, 24 fail, 1 pass (timeout)
 
 Native Ponytail 5.4.0 offline qualification passed 18/18 starting configurations. Codex CLI 0.172.0-alpha.2 registered three untrusted hooks. Trusting only the pinned declarations and content in each disposable offline profile yielded one activation, prompt tracker, map and matching full instruction block per request. No subagents requested. All 20 native setups passed offline checks using the dedicated client, a separate networkless hook worker, exact context matching, skill inventory and three command checks per cell. These preflights count as zero model scores. Native grades require fresh activation and prompt traces on the actual attempt. No historical cells reused. File counts measure scope only.
