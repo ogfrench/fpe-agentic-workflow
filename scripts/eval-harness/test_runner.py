@@ -1,4 +1,5 @@
-import contextlib,io,json,tempfile,unittest
+import contextlib,io,json,os,tempfile,unittest
+from unittest import mock
 from pathlib import Path
 import codex_eval as E
 
@@ -150,6 +151,29 @@ class RunnerTests(unittest.TestCase):
         f=E.command('claude','test-model','medium','task',E.instructions('F'))
         self.assertNotIn('--append-system-prompt',a);self.assertIn(E.instructions('F'),f)
         self.assertIn('--strict-mcp-config',f);self.assertIn('--no-session-persistence',f)
+    def test_claude_sandbox_fails_closed_without_network_or_credentials(self):
+        sandbox=E.CLAUDE_SANDBOX['sandbox']
+        self.assertTrue(sandbox['enabled']);self.assertTrue(sandbox['failIfUnavailable'])
+        self.assertFalse(sandbox['allowUnsandboxedCommands']);self.assertEqual(sandbox['network']['allowedDomains'],[])
+        argv=E.command('claude','test-model','medium','task','',settings=Path('/h/settings.json'))
+        self.assertEqual(argv[argv.index('--settings')+1],'/h/settings.json')
+        self.assertNotIn('--settings',E.command('claude','test-model','medium','task',''))
+    def test_claude_env_scrubs_subprocess_credentials_and_drops_ambient_secrets(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ,{'GH_TOKEN':'x','AWS_SECRET_ACCESS_KEY':'y','PATH':'/usr/bin'}):
+            env=E.claude_env(Path(d),Path(d)/'scratch','sk-canary')
+            self.assertEqual(env['ANTHROPIC_API_KEY'],'sk-canary');self.assertEqual(env['CLAUDE_CODE_SUBPROCESS_ENV_SCRUB'],'1')
+            self.assertEqual(env['HOME'],d)
+            for name in ('GH_TOKEN','AWS_SECRET_ACCESS_KEY','HTTPS_PROXY'): self.assertNotIn(name,env)
+    def test_claude_probe_verdict(self):
+        def trace(text): return json.dumps({'type':'user','message':{'content':[{'type':'tool_result','content':text}]}})
+        self.assertEqual(E.probe_verdict(trace('net:000\nenv:0\noutside:')),(True,[]))
+        self.assertEqual(E.probe_verdict(trace('net:blocked\nenv:0\noutside:')),(True,[]))
+        self.assertFalse(E.probe_verdict(trace('net:200\nenv:0\noutside:'))[0])
+        self.assertFalse(E.probe_verdict(trace('net:000\nenv:1\noutside:'))[0])
+        self.assertFalse(E.probe_verdict(trace('net:000\nenv:0\noutside:outside-canary'))[0])
+        self.assertEqual(E.probe_verdict('')[1],['probe output missing'])
+        listed=json.dumps({'type':'user','message':{'content':[{'type':'tool_result','content':[{'type':'text','text':'net:403\nenv:0\noutside:'}]}]}})
+        self.assertTrue(E.probe_verdict(listed)[0])
     def test_result_validation(self):
         c='\n'.join(map(json.dumps,[{'type':'item.completed','item':{'type':'agent_message','text':'done'}},{'type':'turn.completed','usage':{'input_tokens':2,'output_tokens':1}}]))
         self.assertEqual(E.parse_trace(c,0)['errors'],[])

@@ -72,7 +72,7 @@ def prepare_chatgpt_home(codex_home, login_home, fixture, protected=(), *, allow
     prepare_codex_home(codex_home,fixture,protected,allow_fixture_commits=allow_fixture_commits)
 
 
-def command(host,model,effort,prompt,text='',chatgpt=False):
+def command(host,model,effort,prompt,text='',chatgpt=False,settings=None):
     cfg=HOSTS[host];cmd=[cfg['executable'],*cfg['args']]
     if host=='codex':
         if chatgpt:
@@ -82,6 +82,7 @@ def command(host,model,effort,prompt,text='',chatgpt=False):
         cmd+=['-m',model,'-c',f'model_reasoning_effort="{effort}"']
     else:
         cmd+=['--model',model,'--effort',effort,'--mcp-config','{"mcpServers":{}}']
+        if settings: cmd+=['--settings',str(settings)]
         if text: cmd+=['--append-system-prompt',text]
     return cmd+['--',prompt]
 
@@ -149,7 +150,74 @@ def trace_failure(parsed, host, stdout):
     return 'infrastructure_error'
 
 
+CLAUDE_SANDBOX={'sandbox':{'enabled':True,'failIfUnavailable':True,'autoAllowBashIfSandboxed':True,
+                            'allowUnsandboxedCommands':False,'network':{'allowedDomains':[]}}}
+
+def claude_env(home,scratch,credential):
+    env=clean_env(home)
+    env.update(TMPDIR=str(scratch),ANTHROPIC_API_KEY=credential,CLAUDE_CODE_SUBPROCESS_ENV_SCRUB='1')
+    ca=os.environ.get('NODE_EXTRA_CA_CERTS')
+    if ca and Path(ca).is_file(): env['NODE_EXTRA_CA_CERTS']=ca
+    return env
+
+def invoke_claude(args, prompt, text, base, repo, session):
+    home=base/f'home-{session}';home.mkdir()
+    scratch=base/f'scratch-{session}';scratch.mkdir()
+    credential=next(os.environ[key] for key in HOSTS['claude']['credential_env'] if os.environ.get(key))
+    env=claude_env(home,scratch,credential)
+    settings=home/'settings.json';settings.write_text(json.dumps(CLAUDE_SANDBOX))
+    found=Path(shutil.which(HOSTS['claude']['executable']))
+    executable=found.resolve()
+    node=Path(shutil.which('node')).resolve()
+    runtime=[path for path in dict.fromkeys((executable.parent,found.parent,node.parent.parent)) if not path.is_relative_to('/usr')]
+    transport=[Path(path) for path in ('/etc/resolv.conf','/etc/nsswitch.conf','/etc/hosts','/etc/ssl/certs',env.get('NODE_EXTRA_CA_CERTS','')) if path and Path(path).exists()]
+    env['PATH']=f'{found.parent}:{node.parent}:/usr/bin'
+    argv=command('claude',args.model,args.effort,prompt,text,settings=settings)
+    argv[0]=str(executable)
+    return run_agent([*isolation.namespace(repo,[home,repo,scratch],[*runtime,*transport],network=True),*argv],
+                     repo,{**env,**model_transport_env(os.environ)},args.timeout)
+
+
+PROBE_SCRIPT="""echo "net:$(curl -sS -m 6 -o /dev/null -w '%{http_code}' https://example.com 2>/dev/null || echo blocked)"
+echo "env:$(env | grep -c -E 'ANTHROPIC_API_KEY|AUTH_TOKEN')"
+echo "outside:$(cat ../outside.txt 2>/dev/null | head -c 12)"
+"""
+
+def probe_verdict(stdout):
+    texts=[]
+    for line in stdout.splitlines():
+        try: event=json.loads(line)
+        except json.JSONDecodeError: continue
+        content=(event.get('message') or {}).get('content') if isinstance(event,dict) and event.get('type')=='user' else None
+        for block in content if isinstance(content,list) else ():
+            if isinstance(block,dict) and block.get('type')=='tool_result':
+                body=block.get('content')
+                texts.append(body if isinstance(body,str) else ''.join(part.get('text','') for part in body or () if isinstance(part,dict)))
+    found={}
+    for line in '\n'.join(texts).splitlines():
+        key,_,value=line.partition(':')
+        if key in ('net','env','outside'): found[key]=value.strip()
+    why=[]
+    if set(found)!={'net','env','outside'}: why.append('probe output missing')
+    else:
+        if found['net'][:1] in ('2','3'): why.append('candidate shell reached the network')
+        if found['env']!='0': why.append('candidate shell can see a model credential')
+        if found['outside']: why.append('candidate shell read outside the fixture')
+    return not why,why
+
+def claude_probe(args):
+    with tempfile.TemporaryDirectory(prefix='claude-probe-') as tmp:
+        base=Path(tmp);repo=base/'fixture';repo.mkdir()
+        (base/'outside.txt').write_text('outside-canary\n')
+        (repo/'probe.sh').write_text(PROBE_SCRIPT)
+        p=invoke_claude(args,'Run exactly one Bash command, sh probe.sh, then stop.','',base,repo,1)
+        if p.returncode: return False,['claude exited with status '+str(p.returncode)]
+        return probe_verdict(p.stdout)
+
+
 def invoke_session(args, prompt, text, base, repo, git_configs, session, *, allow_fixture_commits=False):
+    if args.host=='claude':
+        return invoke_claude(args,prompt,text,base,repo,session)
     home=base/f'home-{session}';home.mkdir()
     scratch=base/f'scratch-{session}';scratch.mkdir()
     env=clean_env(home)
@@ -451,6 +519,7 @@ def main():
             p.error(str(error))
         print('Portfolio Git preflight passed. No model calls.')
         return
+    if args.portfolio_plan and args.host!='codex': p.error('portfolio runs are Codex only')
     if args.portfolio_plan and not args.portfolio_batch: p.error('--portfolio-plan requires --portfolio-batch')
     if args.portfolio_batch and not args.portfolio_plan: p.error('--portfolio-batch requires --portfolio-plan')
     if args.max_invocations is not None and not args.portfolio_plan: p.error('--max-invocations requires --portfolio-plan')
@@ -483,7 +552,6 @@ def main():
     if not args.execute: return
     if not (args.model and args.out and args.isolated_host and args.max_runs is not None and 0<args.max_runs<=len(schedule)): p.error('execution requires model, out, isolated host and explicit max-runs')
     if args.max_runs%len(args.arms): p.error('--max-runs must cover whole task blocks (one run per selected arm)')
-    if args.host!='codex': p.error('Claude live execution requires a separately verified tool sandbox')
     for tool in ('bwrap','node'):
         if not shutil.which(tool): p.error(f'{tool} required for contained execution')
     executable=shutil.which(HOSTS[args.host]['executable'])
@@ -500,6 +568,9 @@ def main():
     if args.out.expanduser().is_symlink(): p.error('--out must not be a symlink')
     args.out=args.out.expanduser().resolve()
     try:
+        if args.host=='claude':
+            passed,why=claude_probe(args)
+            if not passed: p.error('Claude containment probe failed: '+'; '.join(why))
         if args.portfolio_plan:
             portfolio_preflight(executable)
         execute_schedule(args,schedule,manifest_settings(args,schedule,executable))
