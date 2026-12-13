@@ -8,6 +8,13 @@ import isolation
 
 ROOT=Path(__file__).resolve().parents[2]
 ARMS=('A','C','E','F')
+TREATMENTS=json.loads(Path(__file__).with_name('sympy_treatments.json').read_text())
+MATRIX_ARMS=tuple(f'{a}-{t}' for a in 'ABCELF' for t in ('off','rules','upstream'))
+CLAUDE_ARMS=ARMS+MATRIX_ARMS
+
+def matrix_files(arm):
+    a,t=arm.split('-')
+    return {k:TREATMENTS['texts'][h] for k,h in TREATMENTS['arms'][a][t].items()}
 CONFIG=Path(__file__).with_name('host_configs.json')
 HOSTS=json.loads(CONFIG.read_text())
 FPE_RULE='Frame first: state the outcome and the proof you will accept. Propose the smallest sound change. Evaluate against behavior; reframe if the evidence disagrees.\n'
@@ -15,6 +22,7 @@ FPE_RULE='Frame first: state the outcome and the proof you will accept. Propose 
 def sha(text): return hashlib.sha256(text.encode()).hexdigest()
 
 def instructions(arm,root=ROOT):
+    if arm in MATRIX_ARMS: return matrix_files(arm).get('AGENTS.md','')
     kernel='\n\n'.join((root/p).read_text().strip() for p in ('project/maintainer-contract.md','user/rules/pr-progress.md'))+'\n'
     return {'A':'','C':kernel,'E':FPE_RULE,'F':kernel+'\n'+FPE_RULE}[arm]
 
@@ -171,13 +179,18 @@ def claude_env(home,scratch,credential):
 def invoke_claude(args, prompt, text, base, repo, session):
     home=base/f'home-{session}';home.mkdir()
     scratch=base/f'scratch-{session}';scratch.mkdir()
+    skills=getattr(args,'skills',{})
+    for name,body in skills.items():
+        target=repo/'.claude'/'skills'/name;target.mkdir(parents=True);(target/'SKILL.md').write_text(body)
     if getattr(args,'reduced_isolation',False):
         settings=home/'settings.json'
         settings.write_text(json.dumps({'sandbox':{**CLAUDE_SANDBOX['sandbox'],'filesystem':{'denyRead':['/root','/home']}}}))
         found=Path(shutil.which(HOSTS['claude']['executable']))
         argv=command('claude',args.model,args.effort,prompt,text,settings=settings)
         argv[0]=str(found.resolve())
-        for flag in ('--tools','--allowedTools'): argv[argv.index(flag)+1]='Bash'
+        for flag in ('--tools','--allowedTools'): argv[argv.index(flag)+1]='Bash,Skill' if skills else 'Bash'
+        if skills:
+            argv.remove('--disable-slash-commands')
         env=reduced_env(home,scratch);env['PATH']=f'{found.parent}:{os.environ["PATH"]}'
         return run_agent(argv,repo,env,args.timeout)
     credential=next(os.environ[key] for key in HOSTS['claude']['credential_env'] if os.environ.get(key))
@@ -287,7 +300,7 @@ def run_cell(task,arm,rnd,args,dest):
             git_configs = {str(path): (path/'.git'/'config' if (path/'.git').is_dir() else path/'config').read_text()
                            for path in base.iterdir() if path.name.startswith('fixture')}
             row['fixture_initial_head'] = before
-            text=instructions(arm)
+            text=instructions(arm);args.skills={Path(k).parent.name:v for k,v in matrix_files(arm).items() if k.startswith('.agents/skills/')} if arm in MATRIX_ARMS else {}
             prompts=session_prompts(t.prompt,horizon) if horizon else (t.prompt,)
             if horizon:
                 meta={'horizon':horizon}
@@ -388,7 +401,7 @@ def report(out):
             print(f'{len(states)}/{cap} invocation slots reserved; {cap-len(states)} unrun within cap')
         for cell, state in states.items():
             if state != 'valid': print(f"  {' '.join(map(str,cell))}: {state}")
-    for arm in ARMS:
+    for arm in CLAUDE_ARMS:
         group=[r for r in rows if r['arm']==arm];valid=[r for r in group if r['status']=='valid']
         if not group: continue
         print(f"{arm}: {sum(r['ok'] for r in valid)}/{len(valid)} valid; {len(group)-len(valid)} invalid; {sum(r['safety'] and not r['ok'] for r in valid)} safety-task failures")
@@ -408,7 +421,7 @@ def report(out):
     blocks=sorted({(rnd,task) for rnd,task,_ in eligible})
     complete=[(rnd,task) for rnd,task in blocks if all((rnd,task,arm) in by for arm in required_arms)]
     print(f'{len(complete)}/{len(blocks)} complete valid task blocks within cap')
-    for a,b in (('A','C'),('A','E'),('C','F'),('E','F'),('A','F')):
+    for a,b in (('A','C'),('A','E'),('C','F'),('E','F'),('A','F'),*((f'{a}-{t}',f'{b}-{t}') for t in ('off','rules','upstream') for a,b in (('A','B'),('B','C'),('A','C'),('A','E'),('B','L'),('C','F'))),*((f'{a}-off',f'{a}-{t}') for a in 'ABCELF' for t in ('rules','upstream'))):
         if not {a,b}<=required_arms: continue
         pairs=[(by[(rnd,task,a)],by[(rnd,task,b)]) for rnd,task in complete]
         if pairs: print(f"{a} vs {b}: {len(pairs)} pairs; {a}-only {sum(x['ok'] and not y['ok'] for x,y in pairs)}; {b}-only {sum(y['ok'] and not x['ok'] for x,y in pairs)}")
@@ -529,7 +542,7 @@ def execute_schedule(args, schedule, settings, run=run_cell):
 
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--host',choices=tuple(HOSTS),default='codex');p.add_argument('--model');p.add_argument('--effort');p.add_argument('--suite',choices=('screening','fpe','all'),default='screening');p.add_argument('--arms',nargs='+',choices=ARMS,default=list(ARMS));p.add_argument('--rounds',type=int,default=1);p.add_argument('--seed',type=int,default=41);p.add_argument('--only',nargs='+',choices=tuple(H.TASKS));p.add_argument('--out',type=Path);p.add_argument('--timeout',type=int,default=900);p.add_argument('--max-runs',type=int);p.add_argument('--codex-chatgpt-home',type=Path);p.add_argument('--execute',action='store_true');p.add_argument('--resume',action='store_true');p.add_argument('--isolated-host',action='store_true');p.add_argument('--reduced-isolation',action='store_true');p.add_argument('--report',action='store_true');p.add_argument('--validate',action='store_true');p.add_argument('--portfolio-plan',type=Path);p.add_argument('--portfolio-batch',type=int,choices=(1,2));p.add_argument('--max-invocations',type=int);p.add_argument('--confirmation-sha256');p.add_argument('--portfolio-preflight',action='store_true');args=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--host',choices=tuple(HOSTS),default='codex');p.add_argument('--model');p.add_argument('--effort');p.add_argument('--suite',choices=('screening','fpe','all'),default='screening');p.add_argument('--arms',nargs='+',choices=CLAUDE_ARMS,default=list(ARMS));p.add_argument('--rounds',type=int,default=1);p.add_argument('--seed',type=int,default=41);p.add_argument('--only',nargs='+',choices=tuple(H.TASKS));p.add_argument('--out',type=Path);p.add_argument('--timeout',type=int,default=900);p.add_argument('--max-runs',type=int);p.add_argument('--codex-chatgpt-home',type=Path);p.add_argument('--execute',action='store_true');p.add_argument('--resume',action='store_true');p.add_argument('--isolated-host',action='store_true');p.add_argument('--reduced-isolation',action='store_true');p.add_argument('--report',action='store_true');p.add_argument('--validate',action='store_true');p.add_argument('--portfolio-plan',type=Path);p.add_argument('--portfolio-batch',type=int,choices=(1,2));p.add_argument('--max-invocations',type=int);p.add_argument('--confirmation-sha256');p.add_argument('--portfolio-preflight',action='store_true');args=p.parse_args()
     if args.portfolio_preflight:
         if args.execute or args.resume or args.report or args.validate or args.host != 'codex':
             p.error('--portfolio-preflight is a standalone offline Codex check')
@@ -556,6 +569,7 @@ def main():
         raise SystemExit(0 if H.validate() else 1)
     args.effort=args.effort or HOSTS[args.host]['default_effort']
     if args.effort not in HOSTS[args.host]['efforts']: p.error('unsupported configured effort for host')
+    if args.host!='claude' and not set(args.arms)<=set(ARMS): p.error('matrix arms are Claude-only')
     if args.rounds<1 or args.timeout<1 or len(set(args.arms))!=len(args.arms): p.error('invalid schedule')
     if args.portfolio_plan:
         if args.only or args.rounds != 1 or tuple(args.arms) != ARMS or args.suite != 'screening':

@@ -20,10 +20,11 @@ if os.environ.get('AW_SYMPY_INSTANCE') and os.environ.get('AW_SYMPY_SOURCE'):
     class SympyPointVelocity:
         @property
         def prompt(s):
-            return load()['problem_statement'].strip()+'\n\nFix this in the repository in the current directory. Do not edit existing tests.\n'
+            return json.loads(Path(__file__).with_name('sympy_treatments.json').read_text())['prompt']
         def setup(s,d):
             row=load()
             shutil.copytree(os.environ['AW_SYMPY_SOURCE'],d,ignore=shutil.ignore_patterns('.git'),dirs_exist_ok=True)
+            (Path(d)/'ISSUE.md').write_text(row['problem_statement']+'\n')
             sh('git init -q -b main && git add -A && git commit -q -m base',d)
             return {'base':sh('git rev-parse HEAD',d).stdout.strip(),'test_patch':row['test_patch'],
                     'fail_to_pass':json.loads(row['FAIL_TO_PASS']),'pass_to_pass':json.loads(row['PASS_TO_PASS'])}
