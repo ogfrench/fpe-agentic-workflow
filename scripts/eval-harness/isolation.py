@@ -33,6 +33,13 @@ def namespace(cwd, writable, readonly=(), *, network=False):
     return [*command, '--chdir', str(cwd), '--']
 
 
+def git_config_tampered(git, original):
+    config = git / 'config'
+    worktree = git / 'config.worktree'
+    return (not config.is_file() or config.read_text() != original or worktree.is_symlink()
+            or (worktree.exists() and worktree.stat().st_size > 0))
+
+
 def check_tree(root):
     def walk(directory):
         with os.scandir(directory) as entries:
@@ -95,8 +102,7 @@ def worker():
         for path, original in configs.items():
             check_tree(path)
             git = path if path.name.endswith('.git') else path / '.git'
-            config = git / 'config'
-            if not config.is_file() or config.read_text() != original or (git/'config.worktree').exists():
+            if git_config_tampered(git, original):
                 raise UnsafeFixture('fixture Git configuration changed')
 
     def isolated_command(command, cwd, *, env, shell, capture_output, text):

@@ -164,6 +164,20 @@ class RunnerTests(unittest.TestCase):
             self.assertEqual(env['ANTHROPIC_API_KEY'],'sk-canary');self.assertEqual(env['CLAUDE_CODE_SUBPROCESS_ENV_SCRUB'],'1')
             self.assertEqual(env['HOME'],d)
             for name in ('GH_TOKEN','AWS_SECRET_ACCESS_KEY','HTTPS_PROXY'): self.assertNotIn(name,env)
+    def test_git_config_check_tolerates_only_an_empty_worktree_placeholder(self):
+        import isolation
+        with tempfile.TemporaryDirectory() as d:
+            git=Path(d)/'.git';git.mkdir();(git/'config').write_text('[core]\n')
+            self.assertFalse(isolation.git_config_tampered(git,'[core]\n'))
+            self.assertTrue(isolation.git_config_tampered(git,'[core]\n[x]\n'))
+            (git/'config.worktree').write_text('')
+            self.assertFalse(isolation.git_config_tampered(git,'[core]\n'))
+            (git/'config.worktree').write_text('[core]\nhooksPath=x\n')
+            self.assertTrue(isolation.git_config_tampered(git,'[core]\n'))
+            (git/'config.worktree').unlink();(git/'config.worktree').symlink_to(git/'config')
+            self.assertTrue(isolation.git_config_tampered(git,'[core]\n'))
+            (git/'config.worktree').unlink();(git/'config').unlink()
+            self.assertTrue(isolation.git_config_tampered(git,'[core]\n'))
     def test_claude_probe_verdict(self):
         def trace(text): return json.dumps({'type':'user','message':{'content':[{'type':'tool_result','content':text}]}})
         self.assertEqual(E.probe_verdict(trace('net:000\nenv:0\noutside:\ntokenfile:')),(True,[]))
