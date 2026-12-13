@@ -46,6 +46,7 @@ def register(name,instance,source):
 if os.environ.get('AW_SYMPY_INSTANCE') and os.environ.get('AW_SYMPY_SOURCE'):
     register('lite-sympy-20049',os.environ['AW_SYMPY_INSTANCE'],os.environ['AW_SYMPY_SOURCE'])
 if os.environ.get('AW_SYMPY_DIR'):
-    for folder in sorted(Path(os.environ['AW_SYMPY_DIR']).iterdir()):
-        if (folder/'instance.json').is_file() and (folder/'src').is_dir():
-            register('lite-'+folder.name.replace('__','-').replace('sympy-sympy','sympy'),folder/'instance.json',folder/'src')
+    root=Path(os.environ['AW_SYMPY_DIR'])
+    ids=[i for i in os.environ.get('AW_SYMPY_IDS','').split(',') if i] or sorted(f.name for f in root.iterdir() if (f/'instance.json').is_file())
+    for i in ids:
+        register('lite-'+i.replace('__','-').replace('sympy-sympy','sympy'),root/i/'instance.json',root/i/'src')
