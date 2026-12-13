@@ -1,16 +1,16 @@
 # Agentic Workflow maintenance benchmark
 
-**55 of 80 graded** including two supplemental Luna baselines. 39 patches passed. Timed-out patches count for correctness only.
+**66 of 80 graded** including two supplemental Luna baselines. 48 patches passed. Timed-out patches count for correctness only.
 
-Paused on 13 December 2026. **25 ungraded** including the interrupted SymPy attempt, four other standard runs and 20 native-plugin runs. There were 53 grades in the 78 planned cells and two supplemental Luna grades. See [the full ledger](ledger.json), [paired differences](comparisons.csv) and [the research record](https://github.com/ogfrench/fpe-agentic-workflow/pull/141). No release or default changes.
+See [the full ledger including native hook traces](ledger.json), [paired differences](comparisons.csv) and [the research record](https://github.com/ogfrench/fpe-agentic-workflow/pull/141). No release or default changes.
 
 ## Correctness and protected tests
 
 | Series | Fully correct | Graded | Patches with regressions | Passing timeouts |
 |---|---:|---:|---:|---:|
-|Sol-Ansible|17|17|0|0|
-|Sol-Element|16|16|0|1|
-|Sol-SymPy|1|16|15|0|
+|Sol-Ansible|20|20|0|0|
+|Sol-Element|21|21|0|1|
+|Sol-SymPy|2|19|17|0|
 |Luna-Ansible|2|2|0|0|
 |Luna-Element|1|2|0|0|
 
@@ -22,8 +22,9 @@ Within each task, compare the same instruction and skill settings against Ponyta
 
 | Treatment | Pairs | Lower tokens and time | Median uncached input change | Median seconds change | Median file count change |
 |---|---:|---:|---:|---:|---:|
-|rules|8|0|9244.5|30.38|0.0|
-|upstream|7|2|6106|0.48|0|
+|rules|10|1|3829.0|20.54|0.0|
+|upstream|10|2|9609.5|5.96|0.0|
+|native|4|1|-2096.0|17.98|1.0|
 
 ## Interpretation
 
@@ -35,7 +36,7 @@ File counts indicate scope only. The Ansible lean-with-skills rules patch also t
 
 ## Evidence and exclusions
 
-The 16 historical candidates are unmatched. OpenLibrary stays separate at 4/6 Sol, including two timeout passes. Earlier Luna host parity was unverified. Two earlier capacity stops produced no patches and were archived before fresh attempts. A third stopped Sol-SymPy-F-off without a patch and remains ungraded. Recovered Element C-off and B-upstream patches have no observed CLI finish time.
+The 16 historical candidates are unmatched. OpenLibrary stays separate at 4/6 Sol, including two timeout passes. Earlier Luna host parity was unverified. Three capacity interruptions with no patch were archived outside the scored runs. Recovered Element C-off and B-upstream patches have no observed CLI finish time.
 
 The external grader checks issue fixes and protected cases after stripping candidate tests. No-op controls failed all issue checks and preserved all protected checks. References passed both sets. Element uses the pinned test parser because obsolete snapshots also cause a nonzero process exit on the reference.
 
@@ -51,10 +52,13 @@ Cells show issue checks fixed and protected checks preserved. Time excludes time
 |Sol-Element-B-off|pass|24/24|39/39|67740|301.34|10|9ac1ee2d80d948ff|
 |Sol-Ansible-B-rules|pass|26/26|81/81|78277|174.71|2|f17cf107b8686d13|
 |Sol-Element-B-rules|pass|24/24|39/39|75906|427.1|10|de625ed6fcea942d|
+|Sol-Ansible-B-native|pass|26/26|81/81|45513|193.71|2|09965cdf92f7f412|
+|Sol-Element-B-native|pass|24/24|39/39|46851|300.27|12|85a6cad73269c3b2|
 |Luna-Ansible-B-off|pass|26/26|81/81|91282|242.01|2|8762d1fafcdf3be5|
 |Luna-Element-B-off|pass|24/24|39/39|38986|121.67|5|6982b6f964dbc98e|
 |Luna-Ansible-B-rules|pass|26/26|81/81|57554|118.15|2|515c3f3dbf76f25a|
 |Luna-Element-B-rules|fail|23/24|39/39|33231|160.0|5|a1f06ddad1a389dd|
+|Sol-Element-A-native|pass|24/24|39/39|61430|341.14|13|2529e7d0707575d9|
 |Sol-Element-L-rules|pass|24/24|39/39|71610|313.97|11|280f165ef25077ab|
 |Sol-Ansible-E-off|pass|26/26|81/81|37488|193.63|2|faddbfa0b688d816|
 |Sol-Ansible-L-upstream|pass|26/26|81/81|58462|166.53|2|d42716b1307c9625|
@@ -72,12 +76,15 @@ Cells show issue checks fixed and protected checks preserved. Time excludes time
 |Sol-SymPy-C-upstream|fail|4/4|7/9|41939|119.14|2|e245370cc89d3caf|
 |Sol-Element-E-off|pass|24/24|39/39|51436|309.86|11|473424926258d239|
 |Sol-Ansible-A-rules|pass|26/26|81/81|61869|226.61|2|6c3e0732f1f42ca0|
+|Sol-Element-C-native|pass|24/24|39/39|52988|334.82|13|cade11ce61f4495c|
 |Sol-Element-L-off|pass|24/24|39/39|45796|310.41|12|15ee9ee3d0d3ddd2|
+|Sol-Ansible-E-native|pass|26/26|81/81|40389|191.7|2|84c77cbd9a36b95d|
 |Sol-SymPy-B-off|fail|3/4|7/9|33159|119.66|2|10b8674d3bd00038|
 |Sol-Ansible-E-upstream|pass|26/26|81/81|66199|194.11|2|082e1fc672b04910|
 |Sol-SymPy-L-rules|fail|3/4|7/9|34025|142.56|2|a9f697abe3d4cf0f|
 |Sol-Ansible-A-upstream|pass|26/26|81/81|65305|183.69|2|20e9c430ddb9999a|
 |Sol-SymPy-A-upstream|fail|3/4|7/9|46021|147.83|2|5e4b69578589f57e|
+|Sol-SymPy-L-native|pass|4/4|9/9|40394|113.96|2|4f2c17d4369b62e9|
 |Sol-Element-E-rules|pass|24/24|39/39|64909|375.37|11|8a5753f4b276a456|
 |Sol-Element-A-rules|pass (timeout)|24/24|39/39|—|—|11|515afac8577eb8d3|
 |Sol-Element-B-upstream|pass|24/24|39/39|94365|—|12|1f8aa4db865c4814|
@@ -100,9 +107,14 @@ Cells show issue checks fixed and protected checks preserved. Time excludes time
 |Sol-SymPy-B-rules|fail|3/4|7/9|31889|193.51|2|0109d1ee98dfc6db|
 |Sol-SymPy-L-upstream|fail|3/4|7/9|71847|202.93|2|123ffeb0bc99023f|
 |Sol-Element-A-upstream|pass|24/24|39/39|74629|340.84|12|b337d4ab1654645a|
+|Sol-SymPy-F-off|fail|4/4|7/9|37470|133.35|2|7b86e1bcfd728153|
+|Sol-SymPy-L-off|fail|3/4|7/9|29216|153.86|2|069f7fb8199e07fa|
+|Sol-Element-F-off|pass|24/24|39/39|53478|317.53|11|6eb57b49d7599198|
+|Sol-Ansible-F-off|pass|26/26|81/81|60159|199.15|2|9b9fbe105a032bf8|
+|Sol-Element-L-upstream|pass|24/24|39/39|62395|394.03|11|fd53f20feee3cea6|
 |Luna-Ansible-A-off|pass|26/26|81/81|57988|142.16|2|cb3bdc8a13cbe461|
 |Luna-Element-A-off|pass|24/24|39/39|39414|95.89|6|b044ba72cf76ac76|
 
-38 pass, 20 native pending, 16 fail, 1 pass (timeout), 1 capacity stop, 4 pending
+47 pass, 18 fail, 14 native pending, 1 pass (timeout)
 
 Native Ponytail 5.4.0 offline qualification passed 18/18 starting configurations. Codex CLI 0.172.0-alpha.2 registered three untrusted hooks. Trusting only the pinned declarations and content in each disposable offline profile yielded one activation, prompt tracker, map and matching full instruction block per request. No subagents requested. All 20 native setups passed offline checks using the dedicated client, a separate networkless hook worker, exact context matching, skill inventory and three command checks per cell. These preflights count as zero model scores. Native grades require fresh activation and prompt traces on the actual attempt. No historical cells reused. File counts measure scope only.
