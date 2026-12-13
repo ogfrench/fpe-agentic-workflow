@@ -10,10 +10,13 @@ ROOT=Path(__file__).resolve().parents[2]
 ARMS=('A','C','E','F')
 TREATMENTS=json.loads(Path(__file__).with_name('sympy_treatments.json').read_text())
 MATRIX_ARMS=tuple(f'{a}-{t}' for a in 'ABCELF' for t in ('off','rules','upstream'))
-CLAUDE_ARMS=ARMS+MATRIX_ARMS
+NATIVE_ARMS=tuple(f'{a}-native' for a in 'ABCELF')
+CLAUDE_ARMS=ARMS+MATRIX_ARMS+NATIVE_ARMS
+PONYTAIL_ROOT=Path(os.environ.get('AW_PONYTAIL_ROOT','/nonexistent'))
 
 def matrix_files(arm):
     a,t=arm.split('-')
+    t='off' if t=='native' else t
     return {k:TREATMENTS['texts'][h] for k,h in TREATMENTS['arms'][a][t].items()}
 CONFIG=Path(__file__).with_name('host_configs.json')
 HOSTS=json.loads(CONFIG.read_text())
@@ -22,7 +25,7 @@ FPE_RULE='Frame first: state the outcome and the proof you will accept. Propose 
 def sha(text): return hashlib.sha256(text.encode()).hexdigest()
 
 def instructions(arm,root=ROOT):
-    if arm in MATRIX_ARMS: return matrix_files(arm).get('AGENTS.md','')
+    if arm in MATRIX_ARMS+NATIVE_ARMS: return matrix_files(arm).get('AGENTS.md','')
     kernel='\n\n'.join((root/p).read_text().strip() for p in ('project/maintainer-contract.md','user/rules/pr-progress.md'))+'\n'
     return {'A':'','C':kernel,'E':FPE_RULE,'F':kernel+'\n'+FPE_RULE}[arm]
 
@@ -169,6 +172,20 @@ def reduced_env(home,scratch):
     env.update(TMPDIR=str(scratch))
     return env
 
+def native_hooks(home,repo):
+    state=home/'ponytail-state';state.mkdir()
+    node=Path(shutil.which('node')).resolve()
+    runtime=[path for path in dict.fromkeys((node.parent.parent,Path('/usr'))) if path.exists()]
+    worker=home/'hook-worker.sh'
+    binds=' '.join(f'--ro-bind {q} {q}' for q in (*runtime,PONYTAIL_ROOT,repo))
+    worker.write_text('#!/bin/sh\nexec bwrap --unshare-all --die-with-parent --new-session --ro-bind /usr /usr --symlink usr/bin /bin --ro-bind /lib /lib --ro-bind /lib64 /lib64 --proc /proc --dev /dev --tmpfs /tmp '+binds+f' --bind {state} {state} --chdir {repo} -- /usr/bin/env -i PATH={node.parent}:/usr/bin HOME={state} XDG_CONFIG_HOME={state}/xdg CLAUDE_CONFIG_DIR={state}/claude CLAUDE_PLUGIN_ROOT={PONYTAIL_ROOT} CLAUDE_PROJECT_DIR={repo} {node} {PONYTAIL_ROOT}/hooks/"$1"\n')
+    worker.chmod(0o755)
+    def entry(script,matcher=None):
+        e={'hooks':[{'type':'command','command':f'{worker} {script}','timeout':15}]}
+        if matcher: e['matcher']=matcher
+        return e
+    return {'hooks':{'SessionStart':[entry('ponytail-activate.js','startup|resume|clear|compact')],'UserPromptSubmit':[entry('ponytail-mode-tracker.js')]}}
+
 def claude_env(home,scratch,credential):
     env=clean_env(home)
     env.update(TMPDIR=str(scratch),ANTHROPIC_API_KEY=credential,CLAUDE_CODE_SUBPROCESS_ENV_SCRUB='1')
@@ -184,7 +201,9 @@ def invoke_claude(args, prompt, text, base, repo, session):
         target=repo/'.claude'/'skills'/name;target.mkdir(parents=True);(target/'SKILL.md').write_text(body)
     if getattr(args,'reduced_isolation',False):
         settings=home/'settings.json'
-        settings.write_text(json.dumps({'sandbox':{**CLAUDE_SANDBOX['sandbox'],'filesystem':{'denyRead':['/root','/home']}}}))
+        config={'sandbox':{**CLAUDE_SANDBOX['sandbox'],'filesystem':{'denyRead':['/root','/home']}}}
+        if getattr(args,'native',False): config.update(native_hooks(home,repo))
+        settings.write_text(json.dumps(config))
         found=Path(shutil.which(HOSTS['claude']['executable']))
         argv=command('claude',args.model,args.effort,prompt,text,settings=settings)
         argv[0]=str(found.resolve())
@@ -300,7 +319,7 @@ def run_cell(task,arm,rnd,args,dest):
             git_configs = {str(path): (path/'.git'/'config' if (path/'.git').is_dir() else path/'config').read_text()
                            for path in base.iterdir() if path.name.startswith('fixture')}
             row['fixture_initial_head'] = before
-            text=instructions(arm);args.skills={Path(k).parent.name:v for k,v in matrix_files(arm).items() if k.startswith('.agents/skills/')} if arm in MATRIX_ARMS else {}
+            text=instructions(arm);args.skills={Path(k).parent.name:v for k,v in matrix_files(arm).items() if k.startswith('.agents/skills/')} if arm in MATRIX_ARMS+NATIVE_ARMS else {};args.native=arm in NATIVE_ARMS
             prompts=session_prompts(t.prompt,horizon) if horizon else (t.prompt,)
             if horizon:
                 meta={'horizon':horizon}

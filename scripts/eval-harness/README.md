@@ -66,3 +66,5 @@ An independent custodian can prepare the unseen confirmation fixture sources, ta
 5. Prefer the least complex configuration that maintains correctness and safety at acceptable total cost. Agree on numerical promotion thresholds and holdout design before confirmation. Do not promote FPE or any other rule based on screening alone.
 
 `harness.py`, `heldout.py`, `skillval.py`, `fpe.py` and `screening.py` contain executable fixtures and independent checks. `analyze.py` remains the historical Claude result analyzer.
+
+Claude native Ponytail arms (`A-native` to `F-native`) run the pinned plugin's SessionStart and UserPromptSubmit hooks through a networkless worker with private state and a read-only plugin and repository. Set `AW_PONYTAIL_ROOT` to a checkout of the pinned plugin commit. A cell counts only when the trace shows both hook events with exit code 0 and the SessionStart output carries the plugin banner.
