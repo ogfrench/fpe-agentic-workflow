@@ -1,0 +1,16 @@
+baseline,treatment,delta_uncached,delta_seconds,delta_files
+Sol-Ansible-B-off,Sol-Ansible-B-rules,35709,18.02,0
+Sol-Element-B-off,Sol-Element-B-rules,8166,125.77,0
+Sol-Element-L-off,Sol-Element-L-rules,25814,3.55,-1
+Sol-Ansible-L-off,Sol-Ansible-L-rules,-7066,4.92,2
+Sol-Ansible-A-off,Sol-Ansible-A-rules,-43683,4.62,0
+Sol-Element-E-off,Sol-Element-E-rules,13473,65.51,0
+Sol-Ansible-E-off,Sol-Ansible-E-rules,10323,55.54,0
+Sol-Ansible-C-off,Sol-Ansible-C-rules,-20550,42.73,0
+Sol-Ansible-L-off,Sol-Ansible-L-upstream,13113,-12.06,0
+Sol-Ansible-B-off,Sol-Ansible-B-upstream,-9002,7.41,0
+Sol-Element-E-off,Sol-Element-E-upstream,24971,134.27,1
+Sol-Ansible-C-off,Sol-Ansible-C-upstream,-17240,-16.05,0
+Sol-Ansible-E-off,Sol-Ansible-E-upstream,28711,0.48,0
+Sol-Ansible-A-off,Sol-Ansible-A-upstream,-40247,-38.29,0
+Sol-Element-A-off,Sol-Element-A-upstream,6106,40.0,1
