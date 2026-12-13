@@ -10,6 +10,7 @@ from pathlib import Path
 
 
 GRADER_TIMEOUT = 120
+FLAT = False
 COMMAND_TIMEOUT = 30
 
 
@@ -30,6 +31,13 @@ def namespace(cwd, writable, readonly=(), *, network=False):
         for path in paths:
             command.extend((option, str(path), str(path)))
     return [*command, '--chdir', str(cwd), '--']
+
+
+def git_config_tampered(git, original):
+    config = git / 'config'
+    worktree = git / 'config.worktree'
+    return (not config.is_file() or config.read_text() != original or worktree.is_symlink()
+            or (worktree.exists() and worktree.stat().st_size > 0))
 
 
 def check_tree(root):
@@ -58,11 +66,12 @@ def grade(task, repo, meta, answer, before, git_configs, dest, env):
     runtime = (node.parent.parent,) if not node.is_relative_to('/usr') else ()
     source = Path(__file__).parent
     request = {'task': task, 'repo': str(repo), 'answer': answer, 'meta': meta,
-               'before': before, 'git_configs': git_configs, 'node': str(node)}
+               'before': before, 'git_configs': git_configs, 'node': str(node), 'flat': FLAT}
     command = namespace(repo, paths, (source, *runtime))
     result = subprocess.run([*command, '/usr/bin/python3', '-B', str(Path(__file__)), '--grade'],
                             input=json.dumps(request), text=True, capture_output=True,
-                            env={**env, 'PATH': f'{node.parent}:/usr/bin', 'HOME': '/tmp',
+                            env={**env, **{key: value for key, value in os.environ.items() if key.startswith('AW_SYMPY_')},
+                                 'PATH': f'{node.parent}:/usr/bin', 'HOME': '/tmp',
                                  'XDG_CONFIG_HOME': '/tmp/config', 'TMPDIR': '/tmp'},
                             check=True, timeout=GRADER_TIMEOUT)
     response = json.loads(result.stdout)
@@ -94,14 +103,18 @@ def worker():
         for path, original in configs.items():
             check_tree(path)
             git = path if path.name.endswith('.git') else path / '.git'
-            config = git / 'config'
-            if not config.is_file() or config.read_text() != original or (git/'config.worktree').exists():
+            if git_config_tampered(git, original):
                 raise UnsafeFixture('fixture Git configuration changed')
 
     def isolated_command(command, cwd, *, env, shell, capture_output, text):
         cwd = Path(cwd).resolve(strict=True)
         if cwd not in configs and not cwd.is_relative_to(Path('/tmp')):
             raise UnsafeFixture('grader command working directory is outside the fixture')
+        if request.get('flat'):
+            result = subprocess.run(['/bin/sh', '-c', command], cwd=cwd, env=env,
+                                    capture_output=capture_output, text=text, timeout=COMMAND_TIMEOUT)
+            verify_candidate()
+            return result
         argv = [*namespace(cwd, (cwd,), runtime), '/bin/sh', '-c', command]
         result = subprocess.run(argv, env=env, capture_output=capture_output,
                                 text=text, timeout=COMMAND_TIMEOUT)

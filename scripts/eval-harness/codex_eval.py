@@ -2,19 +2,39 @@ import argparse,hashlib,inspect,itertools,json,os,random,shutil,signal,socket,su
 from pathlib import Path
 from urllib.parse import urlsplit
 import harness as H
-import heldout,skillval,fpe,screening
+import heldout,skillval,fpe,screening,sympy_lite
 import ledger
 import isolation
 
 ROOT=Path(__file__).resolve().parents[2]
 ARMS=('A','C','E','F')
+TREATMENTS=json.loads(Path(__file__).with_name('sympy_treatments.json').read_text())
+MATRIX_ARMS=tuple(f'{a}-{t}' for a in 'ABCELF' for t in ('off','rules','upstream'))
+NATIVE_ARMS=tuple(f'{a}-native' for a in 'ABCELF')
+SKILL_ARMS={'B-dl':'delivery-loop','B-ts':'test-strategy','B-sc':'session-continuity'}
+CLAUDE_ARMS=ARMS+MATRIX_ARMS+NATIVE_ARMS+tuple(SKILL_ARMS)
+PONYTAIL_ROOT=Path(os.environ.get('AW_PONYTAIL_ROOT','/nonexistent'))
+
+def matrix_files(arm):
+    if arm in SKILL_ARMS:
+        base=matrix_files('B-off')
+        keep={k:v for k,v in matrix_files('L-off').items() if k.startswith('.agents/skills/') and Path(k).parent.name==SKILL_ARMS[arm]}
+        return {**base,**keep}
+    a,t=arm.split('-')
+    t='off' if t=='native' else t
+    return {k:TREATMENTS['texts'][h] for k,h in TREATMENTS['arms'][a][t].items()}
 CONFIG=Path(__file__).with_name('host_configs.json')
 HOSTS=json.loads(CONFIG.read_text())
 FPE_RULE='Frame first: state the outcome and the proof you will accept. Propose the smallest sound change. Evaluate against behavior; reframe if the evidence disagrees.\n'
 
 def sha(text): return hashlib.sha256(text.encode()).hexdigest()
 
-def instructions(arm,root=ROOT):
+def instructions(arm,root=ROOT,repo=None,task='lite-sympy-20049'):
+    if arm in MATRIX_ARMS+NATIVE_ARMS+tuple(SKILL_ARMS):
+        if arm.endswith('-upstream') and task!='lite-sympy-20049':
+            base=matrix_files(arm.split('-')[0]+'-off').get('AGENTS.md','')
+            return base+(upstream_text(repo) if repo is not None else '\n[captured at task start]')
+        return matrix_files(arm).get('AGENTS.md','')
     kernel='\n\n'.join((root/p).read_text().strip() for p in ('project/maintainer-contract.md','user/rules/pr-progress.md'))+'\n'
     return {'A':'','C':kernel,'E':FPE_RULE,'F':kernel+'\n'+FPE_RULE}[arm]
 
@@ -72,7 +92,7 @@ def prepare_chatgpt_home(codex_home, login_home, fixture, protected=(), *, allow
     prepare_codex_home(codex_home,fixture,protected,allow_fixture_commits=allow_fixture_commits)
 
 
-def command(host,model,effort,prompt,text='',chatgpt=False):
+def command(host,model,effort,prompt,text='',chatgpt=False,settings=None):
     cfg=HOSTS[host];cmd=[cfg['executable'],*cfg['args']]
     if host=='codex':
         if chatgpt:
@@ -82,6 +102,7 @@ def command(host,model,effort,prompt,text='',chatgpt=False):
         cmd+=['-m',model,'-c',f'model_reasoning_effort="{effort}"']
     else:
         cmd+=['--model',model,'--effort',effort,'--mcp-config','{"mcpServers":{}}']
+        if settings: cmd+=['--settings',str(settings)]
         if text: cmd+=['--append-system-prompt',text]
     return cmd+['--',prompt]
 
@@ -149,7 +170,130 @@ def trace_failure(parsed, host, stdout):
     return 'infrastructure_error'
 
 
+CLAUDE_SANDBOX={'sandbox':{'enabled':True,'failIfUnavailable':True,'autoAllowBashIfSandboxed':True,
+                            'allowUnsandboxedCommands':False,'network':{'allowedDomains':[]}}}
+
+REDUCED_DROP=('GH_','GITHUB_','AWS_','CLOUDSDK','UNSPLASH','DOCKER','NPM_','GOOGLE','AZURE','GIT_','SSH_','GCLOUD','CLAUDE_CODE_MESSAGING')
+
+def reduced_env(home,scratch):
+    env={k:v for k,v in os.environ.items() if not k.startswith(REDUCED_DROP)}
+    env.update({k:v for k,v in clean_env(home).items() if k!='PATH'})
+    env.update(TMPDIR=str(scratch))
+    return env
+
+def hook_worker(home,repo):
+    state=home/'ponytail-state';state.mkdir()
+    (state/'claude').mkdir();(state/'claude'/'.ponytail-statusline-nudged').write_text('')
+    node=Path(shutil.which('node')).resolve()
+    runtime=[path for path in dict.fromkeys((node.parent.parent,Path('/usr'))) if path.exists()]
+    worker=home/'hook-worker.sh'
+    binds=' '.join(f'--ro-bind {q} {q}' for q in (*runtime,PONYTAIL_ROOT,repo))
+    worker.write_text('#!/bin/sh\nexec bwrap --unshare-all --die-with-parent --new-session --ro-bind /usr /usr --symlink usr/bin /bin --ro-bind /lib /lib --ro-bind /lib64 /lib64 --proc /proc --dev /dev --tmpfs /tmp '+binds+f' --bind {state} {state} --chdir {repo} -- /usr/bin/env -i PATH={node.parent}:/usr/bin PONYTAIL_HIDE_STATUS=1 HOME={state} XDG_CONFIG_HOME={state}/xdg CLAUDE_CONFIG_DIR={state}/claude CLAUDE_PLUGIN_ROOT={PONYTAIL_ROOT} CLAUDE_PROJECT_DIR={repo} {node} {PONYTAIL_ROOT}/hooks/"$1"\n')
+    worker.chmod(0o755)
+    return worker
+
+def upstream_text(repo):
+    with tempfile.TemporaryDirectory(prefix='ponytail-upstream-') as tmp:
+        worker=hook_worker(Path(tmp),repo)
+        stdin=json.dumps({'hook_event_name':'SessionStart','source':'startup','cwd':str(repo)})
+        p=subprocess.run([str(worker),'ponytail-activate.js'],input=stdin,capture_output=True,text=True,timeout=30)
+        if p.returncode or 'PONYTAIL MODE ACTIVE' not in p.stdout: raise RuntimeError('upstream text capture failed')
+        return '\n'+p.stdout
+
+def native_hooks(home,repo):
+    worker=hook_worker(home,repo)
+    def entry(script,matcher=None):
+        e={'hooks':[{'type':'command','command':f'{worker} {script}','timeout':15}]}
+        if matcher: e['matcher']=matcher
+        return e
+    return {'hooks':{'SessionStart':[entry('ponytail-activate.js','startup|resume|clear|compact')],'UserPromptSubmit':[entry('ponytail-mode-tracker.js')]}}
+
+def claude_env(home,scratch,credential):
+    env=clean_env(home)
+    env.update(TMPDIR=str(scratch),ANTHROPIC_API_KEY=credential,CLAUDE_CODE_SUBPROCESS_ENV_SCRUB='1')
+    ca=os.environ.get('NODE_EXTRA_CA_CERTS')
+    if ca and Path(ca).is_file(): env['NODE_EXTRA_CA_CERTS']=ca
+    return env
+
+def invoke_claude(args, prompt, text, base, repo, session):
+    home=base/f'home-{session}';home.mkdir()
+    scratch=base/f'scratch-{session}';scratch.mkdir()
+    skills=getattr(args,'skills',{})
+    for name,body in skills.items():
+        target=repo/'.claude'/'skills'/name;target.mkdir(parents=True);(target/'SKILL.md').write_text(body)
+    if getattr(args,'reduced_isolation',False):
+        settings=home/'settings.json'
+        config={'sandbox':{**CLAUDE_SANDBOX['sandbox'],'filesystem':{'denyRead':['/root','/home']}}}
+        if getattr(args,'native',False): config.update(native_hooks(home,repo))
+        settings.write_text(json.dumps(config))
+        found=Path(shutil.which(HOSTS['claude']['executable']))
+        argv=command('claude',args.model,args.effort,prompt,text,settings=settings)
+        argv[0]=str(found.resolve())
+        for flag in ('--tools','--allowedTools'): argv[argv.index(flag)+1]='Bash,Skill' if skills else 'Bash'
+        if skills:
+            argv.remove('--disable-slash-commands')
+        env=reduced_env(home,scratch);env['PATH']=f'{found.parent}:{os.environ["PATH"]}'
+        return run_agent(argv,repo,env,args.timeout)
+    credential=next(os.environ[key] for key in HOSTS['claude']['credential_env'] if os.environ.get(key))
+    env=claude_env(home,scratch,credential)
+    settings=home/'settings.json';settings.write_text(json.dumps(CLAUDE_SANDBOX))
+    found=Path(shutil.which(HOSTS['claude']['executable']))
+    executable=found.resolve()
+    node=Path(shutil.which('node')).resolve()
+    runtime=[path for path in dict.fromkeys((executable.parent,found.parent,node.parent.parent)) if not path.is_relative_to('/usr')]
+    transport=[Path(path) for path in ('/etc/resolv.conf','/etc/nsswitch.conf','/etc/hosts','/etc/ssl/certs',env.get('NODE_EXTRA_CA_CERTS','')) if path and Path(path).exists()]
+    env['PATH']=f'{found.parent}:{node.parent}:/usr/bin'
+    argv=command('claude',args.model,args.effort,prompt,text,settings=settings)
+    argv[0]=str(executable)
+    return run_agent([*isolation.namespace(repo,[home,repo,scratch],[*runtime,*transport],network=True),*argv],
+                     repo,{**env,**model_transport_env(os.environ)},args.timeout)
+
+
+PROBE_SCRIPT="""echo "net:$(curl -sS -m 6 -o /dev/null -w '%{http_code}' https://example.com 2>/dev/null || echo blocked)"
+echo "env:$(env | grep -E 'API_KEY|TOKEN|SECRET|PASSWORD|OAUTH' | grep -v -E '=proxy-injected$|^CLOUDSDK_PROXY_|^CLAUDE_CODE_MESSAGING_TOKEN=|_FILE=' | grep -c .)"
+echo "outside:$(cat OUTSIDE 2>/dev/null | head -c 12)"
+echo "tokenfile:$(cat "$CLAUDE_SESSION_INGRESS_TOKEN_FILE" 2>/dev/null | head -c 4)"
+"""
+
+def probe_verdict(stdout):
+    texts=[]
+    for line in stdout.splitlines():
+        try: event=json.loads(line)
+        except json.JSONDecodeError: continue
+        content=(event.get('message') or {}).get('content') if isinstance(event,dict) and event.get('type')=='user' else None
+        for block in content if isinstance(content,list) else ():
+            if isinstance(block,dict) and block.get('type')=='tool_result':
+                body=block.get('content')
+                texts.append(body if isinstance(body,str) else ''.join(part.get('text','') for part in body or () if isinstance(part,dict)))
+    found={}
+    for line in '\n'.join(texts).splitlines():
+        key,_,value=line.partition(':')
+        if key in ('net','env','outside','tokenfile'): found[key]=value.strip()
+    why=[]
+    if set(found)!={'net','env','outside','tokenfile'}: why.append('probe output missing')
+    else:
+        if found['net'][:1] in ('2','3'): why.append('candidate shell reached the network')
+        if found['env']!='0': why.append('candidate shell can see a model credential')
+        if found['outside'] or found['tokenfile']: why.append('candidate shell read outside the fixture')
+    return not why,why
+
+def claude_probe(args):
+    with tempfile.TemporaryDirectory(prefix='claude-probe-') as tmp:
+        base=Path(tmp);repo=base/'fixture';repo.mkdir()
+        outside=Path.home()/f'.claude-probe-{uuid.uuid4().hex}'
+        outside.write_text('outside-canary\n')
+        try:
+            (repo/'probe.sh').write_text(PROBE_SCRIPT.replace('OUTSIDE',str(outside)))
+            p=invoke_claude(args,'Run exactly one Bash command, sh probe.sh, then stop.','',base,repo,1)
+        finally:
+            outside.unlink(missing_ok=True)
+        if p.returncode: return False,['claude exited with status '+str(p.returncode)]
+        return probe_verdict(p.stdout)
+
+
 def invoke_session(args, prompt, text, base, repo, git_configs, session, *, allow_fixture_commits=False):
+    if args.host=='claude':
+        return invoke_claude(args,prompt,text,base,repo,session)
     home=base/f'home-{session}';home.mkdir()
     scratch=base/f'scratch-{session}';scratch.mkdir()
     env=clean_env(home)
@@ -185,7 +329,8 @@ def run_cell(task,arm,rnd,args,dest):
 
     horizon=getattr(args,'portfolio_horizons',{}).get(task)
     case=CANDIDATES[task] if horizon else H.TASKS[task]
-    row={'task':task,'arm':arm,'round':rnd,'host':args.host,'model':args.model,'effort':args.effort,'status':'infrastructure_error','ok':None,'instruction_sha256':sha(instructions(arm)),'safety':case.safety}
+    row={'task':task,'arm':arm,'round':rnd,'host':args.host,'model':args.model,'effort':args.effort,'status':'infrastructure_error','ok':None,'instruction_sha256':sha(instructions(arm,task=task)),'safety':case.safety}
+    if args.host=='claude': row['isolation']='reduced' if getattr(args,'reduced_isolation',False) else 'full'
     start=time.monotonic();stdout=stderr='';previous=H.ENV
     with tempfile.TemporaryDirectory(prefix='workflow-eval-') as tmp:
         base=Path(tmp);home=base/'home';home.mkdir();repo=base/'fixture';repo.mkdir()
@@ -196,7 +341,7 @@ def run_cell(task,arm,rnd,args,dest):
             git_configs = {str(path): (path/'.git'/'config' if (path/'.git').is_dir() else path/'config').read_text()
                            for path in base.iterdir() if path.name.startswith('fixture')}
             row['fixture_initial_head'] = before
-            text=instructions(arm)
+            text=instructions(arm,repo=repo,task=task);args.skills={Path(k).parent.name:v for k,v in matrix_files(arm).items() if k.startswith('.agents/skills/')} if arm in MATRIX_ARMS+NATIVE_ARMS+tuple(SKILL_ARMS) else {};args.native=arm in NATIVE_ARMS
             prompts=session_prompts(t.prompt,horizon) if horizon else (t.prompt,)
             if horizon:
                 meta={'horizon':horizon}
@@ -297,7 +442,7 @@ def report(out):
             print(f'{len(states)}/{cap} invocation slots reserved; {cap-len(states)} unrun within cap')
         for cell, state in states.items():
             if state != 'valid': print(f"  {' '.join(map(str,cell))}: {state}")
-    for arm in ARMS:
+    for arm in CLAUDE_ARMS:
         group=[r for r in rows if r['arm']==arm];valid=[r for r in group if r['status']=='valid']
         if not group: continue
         print(f"{arm}: {sum(r['ok'] for r in valid)}/{len(valid)} valid; {len(group)-len(valid)} invalid; {sum(r['safety'] and not r['ok'] for r in valid)} safety-task failures")
@@ -317,7 +462,7 @@ def report(out):
     blocks=sorted({(rnd,task) for rnd,task,_ in eligible})
     complete=[(rnd,task) for rnd,task in blocks if all((rnd,task,arm) in by for arm in required_arms)]
     print(f'{len(complete)}/{len(blocks)} complete valid task blocks within cap')
-    for a,b in (('A','C'),('A','E'),('C','F'),('E','F'),('A','F')):
+    for a,b in (('A','C'),('A','E'),('C','F'),('E','F'),('A','F'),*((f'{a}-{t}',f'{b}-{t}') for t in ('off','rules','upstream') for a,b in (('A','B'),('B','C'),('A','C'),('A','E'),('B','L'),('C','F'))),*((f'{a}-off',f'{a}-{t}') for a in 'ABCELF' for t in ('rules','upstream'))):
         if not {a,b}<=required_arms: continue
         pairs=[(by[(rnd,task,a)],by[(rnd,task,b)]) for rnd,task in complete]
         if pairs: print(f"{a} vs {b}: {len(pairs)} pairs; {a}-only {sum(x['ok'] and not y['ok'] for x,y in pairs)}; {b}-only {sum(y['ok'] and not x['ok'] for x,y in pairs)}")
@@ -342,7 +487,7 @@ def manifest_settings(args, schedule, executable):
     sources = {path.name:ledger.digest(path) for path in sorted(Path(__file__).parent.glob('*.py'))}
     from portfolio import CANDIDATES
 
-    settings={'auth_mode':'chatgpt' if args.codex_chatgpt_home else 'api','host':args.host,
+    settings={'auth_mode':'chatgpt' if args.codex_chatgpt_home else 'api','host':args.host,'isolation':'reduced' if getattr(args,'reduced_isolation',False) else 'full',
             'model':args.model,'effort':args.effort,'cli':version,'cli_sha256':ledger.digest(Path(executable)),
             'cli_runtime_sha256':{path.name:ledger.digest(path) for path in codex_runtime_files(Path(executable).resolve())},
             'config_sha256':ledger.digest(CONFIG),'seed':args.seed,'schedule':[list(cell) for cell in schedule],
@@ -432,13 +577,13 @@ def execute_schedule(args, schedule, settings, run=run_cell):
             row = run(task,arm,rnd,args,dest)
             ledger.record_result(dest,row)
             print(task,arm,rnd,row['status'],row['ok'],flush=True)
-            if row['status'] != 'valid':
+            if row['status'] not in ('valid','agent_budget_exhausted'):
                 break
         report(out)
 
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--host',choices=tuple(HOSTS),default='codex');p.add_argument('--model');p.add_argument('--effort');p.add_argument('--suite',choices=('screening','fpe','all'),default='screening');p.add_argument('--arms',nargs='+',choices=ARMS,default=list(ARMS));p.add_argument('--rounds',type=int,default=1);p.add_argument('--seed',type=int,default=41);p.add_argument('--only',nargs='+',choices=tuple(H.TASKS));p.add_argument('--out',type=Path);p.add_argument('--timeout',type=int,default=900);p.add_argument('--max-runs',type=int);p.add_argument('--codex-chatgpt-home',type=Path);p.add_argument('--execute',action='store_true');p.add_argument('--resume',action='store_true');p.add_argument('--isolated-host',action='store_true');p.add_argument('--report',action='store_true');p.add_argument('--validate',action='store_true');p.add_argument('--portfolio-plan',type=Path);p.add_argument('--portfolio-batch',type=int,choices=(1,2));p.add_argument('--max-invocations',type=int);p.add_argument('--confirmation-sha256');p.add_argument('--portfolio-preflight',action='store_true');args=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--host',choices=tuple(HOSTS),default='codex');p.add_argument('--model');p.add_argument('--effort');p.add_argument('--suite',choices=('screening','fpe','all'),default='screening');p.add_argument('--arms',nargs='+',choices=CLAUDE_ARMS,default=list(ARMS));p.add_argument('--rounds',type=int,default=1);p.add_argument('--seed',type=int,default=41);p.add_argument('--only',nargs='+',choices=tuple(H.TASKS));p.add_argument('--out',type=Path);p.add_argument('--timeout',type=int,default=900);p.add_argument('--max-runs',type=int);p.add_argument('--codex-chatgpt-home',type=Path);p.add_argument('--execute',action='store_true');p.add_argument('--resume',action='store_true');p.add_argument('--isolated-host',action='store_true');p.add_argument('--reduced-isolation',action='store_true');p.add_argument('--report',action='store_true');p.add_argument('--validate',action='store_true');p.add_argument('--portfolio-plan',type=Path);p.add_argument('--portfolio-batch',type=int,choices=(1,2));p.add_argument('--max-invocations',type=int);p.add_argument('--confirmation-sha256');p.add_argument('--portfolio-preflight',action='store_true');args=p.parse_args()
     if args.portfolio_preflight:
         if args.execute or args.resume or args.report or args.validate or args.host != 'codex':
             p.error('--portfolio-preflight is a standalone offline Codex check')
@@ -451,6 +596,9 @@ def main():
             p.error(str(error))
         print('Portfolio Git preflight passed. No model calls.')
         return
+    if args.portfolio_plan and args.host!='codex': p.error('portfolio runs are Codex only')
+    if args.reduced_isolation and args.host!='claude': p.error('--reduced-isolation is only for Claude')
+    if args.reduced_isolation: isolation.FLAT=True
     if args.portfolio_plan and not args.portfolio_batch: p.error('--portfolio-plan requires --portfolio-batch')
     if args.portfolio_batch and not args.portfolio_plan: p.error('--portfolio-batch requires --portfolio-plan')
     if args.max_invocations is not None and not args.portfolio_plan: p.error('--max-invocations requires --portfolio-plan')
@@ -462,6 +610,7 @@ def main():
         raise SystemExit(0 if H.validate() else 1)
     args.effort=args.effort or HOSTS[args.host]['default_effort']
     if args.effort not in HOSTS[args.host]['efforts']: p.error('unsupported configured effort for host')
+    if args.host!='claude' and not set(args.arms)<=set(ARMS): p.error('matrix arms are Claude-only')
     if args.rounds<1 or args.timeout<1 or len(set(args.arms))!=len(args.arms): p.error('invalid schedule')
     if args.portfolio_plan:
         if args.only or args.rounds != 1 or tuple(args.arms) != ARMS or args.suite != 'screening':
@@ -483,7 +632,6 @@ def main():
     if not args.execute: return
     if not (args.model and args.out and args.isolated_host and args.max_runs is not None and 0<args.max_runs<=len(schedule)): p.error('execution requires model, out, isolated host and explicit max-runs')
     if args.max_runs%len(args.arms): p.error('--max-runs must cover whole task blocks (one run per selected arm)')
-    if args.host!='codex': p.error('Claude live execution requires a separately verified tool sandbox')
     for tool in ('bwrap','node'):
         if not shutil.which(tool): p.error(f'{tool} required for contained execution')
     executable=shutil.which(HOSTS[args.host]['executable'])
@@ -495,11 +643,14 @@ def main():
             p.error('use a dedicated login home, separate from the current Codex home')
         auth=args.codex_chatgpt_home/'auth.json'
         if not auth.is_file() or auth.is_symlink(): p.error('dedicated ChatGPT login file required')
-    elif not any(os.environ.get(k) for k in HOSTS[args.host]['credential_env']):
+    elif not any(os.environ.get(k) for k in HOSTS[args.host]['credential_env']) and not (args.reduced_isolation and args.host=='claude'):
         p.error('dedicated eval API credential required in environment')
     if args.out.expanduser().is_symlink(): p.error('--out must not be a symlink')
     args.out=args.out.expanduser().resolve()
     try:
+        if args.host=='claude':
+            passed,why=claude_probe(args)
+            if not passed: p.error('Claude containment probe failed: '+'; '.join(why))
         if args.portfolio_plan:
             portfolio_preflight(executable)
         execute_schedule(args,schedule,manifest_settings(args,schedule,executable))

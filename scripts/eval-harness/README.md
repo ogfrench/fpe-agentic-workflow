@@ -29,7 +29,9 @@ The experimental kernel is the exact concatenation of `project/maintainer-contra
 
 On Linux, use Bubblewrap with nested user namespaces, Git, Node, system Python 3.11+, and a pinned Codex CLI. Offline canaries were exercised with `0.172.0-alpha.2`. From the harness directory, run `AW_ISOLATION_TEST=1 python3 -m unittest -v test_p0` on the intended disposable host before a live run. The controller starts Codex in a fixture-only namespace. The native shell policy disables tool networking and hides the trial credential directory. A separate offline namespace runs the grader and each command that executes fixture code. `--isolated-host` attests that the operator verified the host and its model transport.
 
-Use a dedicated `CODEX_API_KEY` or `OPENAI_API_KEY`. The runner imports the key using `codex login --with-api-key` over stdin in an offline namespace. The trial process receives credential files through its private Codex home. For ChatGPT authentication, use a fresh dedicated `CODEX_HOME="$LOGIN_HOME" codex login --device-auth` and pass `--codex-chatgpt-home "$LOGIN_HOME"`. Only the dedicated `auth.json` is copied into each trial. Authenticated routing and live model availability require a separate native smoke. Keep Claude planning and historical reports separate while its live sandbox is pending verification.
+Use a dedicated `CODEX_API_KEY` or `OPENAI_API_KEY`. The runner imports the key using `codex login --with-api-key` over stdin in an offline namespace. The trial process receives credential files through its private Codex home. For ChatGPT authentication, use a fresh dedicated `CODEX_HOME="$LOGIN_HOME" codex login --device-auth` and pass `--codex-chatgpt-home "$LOGIN_HOME"`. Only the dedicated `auth.json` is copied into each trial. Authenticated routing and live model availability require a separate native smoke. 
+
+Claude live runs use a dedicated `ANTHROPIC_API_KEY` and the same outer namespace. The CLI receives Claude Code's own sandbox through a generated settings file: enabled, fail closed, no unsandboxed retry, empty network allowlist. `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=1` strips the key from the candidate's shell. With `--execute`, the runner first makes one live probe call: the candidate shell must fail to reach the network, must not see a model credential and must not read outside the fixture. A failed probe stops the run. Run it on a host where `AW_ISOLATION_TEST=1 python3 -m unittest -v test_p0` passes. Keep Claude results in their own output directory and never pool them with Codex.
 
 After approval for a complete matched block, substitute the verified model ID and run:
 
@@ -64,3 +66,15 @@ An independent custodian can prepare the unseen confirmation fixture sources, ta
 5. Prefer the least complex configuration that maintains correctness and safety at acceptable total cost. Agree on numerical promotion thresholds and holdout design before confirmation. Do not promote FPE or any other rule based on screening alone.
 
 `harness.py`, `heldout.py`, `skillval.py`, `fpe.py` and `screening.py` contain executable fixtures and independent checks. `analyze.py` remains the historical Claude result analyzer.
+
+Claude native Ponytail arms (`A-native` to `F-native`) run the pinned plugin's SessionStart and UserPromptSubmit hooks through a networkless worker with private state and a read-only plugin and repository. Set `AW_PONYTAIL_ROOT` to a checkout of the pinned plugin commit. A cell counts only when the trace shows both hook events with exit code 0 and the SessionStart output carries the plugin banner.
+
+## Claude matrix, SymPy tasks and ablation arms
+
+Reduced-isolation Claude series only; never pool them with Codex or full-isolation runs.
+
+- **Arms.** Instruction level `A` none, `B` lean, `C` full text; `E`, `L`, `F` are the same levels plus three frozen skills (delivery-loop, test-strategy, session-continuity). Each level crosses Ponytail `off`, `rules`, `upstream` and `native`. The exact texts are in `sympy_treatments.json`, copied from the Codex study inputs and checked by hash. `B-dl`, `B-ts` and `B-sc` add one frozen skill to lean for single-skill ablation.
+- **Delivery.** Instructions go in through `--append-system-prompt`. Skills are written to the fixture's `.claude/skills/` and the tool list becomes `Bash,Skill`. The CLI's own built-in skills still appear in skill arms.
+- **SymPy tasks.** `sympy_lite.py` registers `lite-sympy-<n>` tasks from `AW_SYMPY_INSTANCE` and `AW_SYMPY_SOURCE` (one task) or from `AW_SYMPY_DIR` with ids in `AW_SYMPY_IDS`. With none of these set it registers nothing. Register by id, not by scanning at import: the grader worker cannot see the task directories.
+- **Halting.** A series stops on any non-valid cell except `agent_budget_exhausted`, which is recorded as a failed attempt.
+- **Frozen copies.** Run a series from a frozen copy of this directory. The grader worker re-imports these files, so editing them mid-series invalidates cells.
