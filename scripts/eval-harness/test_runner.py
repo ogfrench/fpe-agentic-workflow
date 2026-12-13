@@ -267,4 +267,12 @@ class RunnerTests(unittest.TestCase):
             E.H.w(d,'test/summary.test.js','')
             self.assertEqual(case.check(d,'',meta),(False,['original test changed']))
 
+    def test_skill_ablation_arms_add_exactly_one_skill_to_lean(self):
+        lean=E.matrix_files('B-off')
+        for arm,skill in E.SKILL_ARMS.items():
+            files=E.matrix_files(arm)
+            self.assertEqual(files['AGENTS.md'],lean['AGENTS.md'])
+            self.assertEqual([k for k in files if k!='AGENTS.md'],[f'.agents/skills/{skill}/SKILL.md'])
+            self.assertEqual(E.instructions(arm),E.instructions('B-off'))
+
 if __name__=='__main__': unittest.main()

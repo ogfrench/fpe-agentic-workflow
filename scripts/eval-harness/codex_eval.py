@@ -11,10 +11,15 @@ ARMS=('A','C','E','F')
 TREATMENTS=json.loads(Path(__file__).with_name('sympy_treatments.json').read_text())
 MATRIX_ARMS=tuple(f'{a}-{t}' for a in 'ABCELF' for t in ('off','rules','upstream'))
 NATIVE_ARMS=tuple(f'{a}-native' for a in 'ABCELF')
-CLAUDE_ARMS=ARMS+MATRIX_ARMS+NATIVE_ARMS
+SKILL_ARMS={'B-dl':'delivery-loop','B-ts':'test-strategy','B-sc':'session-continuity'}
+CLAUDE_ARMS=ARMS+MATRIX_ARMS+NATIVE_ARMS+tuple(SKILL_ARMS)
 PONYTAIL_ROOT=Path(os.environ.get('AW_PONYTAIL_ROOT','/nonexistent'))
 
 def matrix_files(arm):
+    if arm in SKILL_ARMS:
+        base=matrix_files('B-off')
+        keep={k:v for k,v in matrix_files('L-off').items() if k.startswith('.agents/skills/') and Path(k).parent.name==SKILL_ARMS[arm]}
+        return {**base,**keep}
     a,t=arm.split('-')
     t='off' if t=='native' else t
     return {k:TREATMENTS['texts'][h] for k,h in TREATMENTS['arms'][a][t].items()}
@@ -25,7 +30,7 @@ FPE_RULE='Frame first: state the outcome and the proof you will accept. Propose 
 def sha(text): return hashlib.sha256(text.encode()).hexdigest()
 
 def instructions(arm,root=ROOT,repo=None,task='lite-sympy-20049'):
-    if arm in MATRIX_ARMS+NATIVE_ARMS:
+    if arm in MATRIX_ARMS+NATIVE_ARMS+tuple(SKILL_ARMS):
         if arm.endswith('-upstream') and task!='lite-sympy-20049':
             base=matrix_files(arm.split('-')[0]+'-off').get('AGENTS.md','')
             return base+(upstream_text(repo) if repo is not None else '\n[captured at task start]')
@@ -336,7 +341,7 @@ def run_cell(task,arm,rnd,args,dest):
             git_configs = {str(path): (path/'.git'/'config' if (path/'.git').is_dir() else path/'config').read_text()
                            for path in base.iterdir() if path.name.startswith('fixture')}
             row['fixture_initial_head'] = before
-            text=instructions(arm,repo=repo,task=task);args.skills={Path(k).parent.name:v for k,v in matrix_files(arm).items() if k.startswith('.agents/skills/')} if arm in MATRIX_ARMS+NATIVE_ARMS else {};args.native=arm in NATIVE_ARMS
+            text=instructions(arm,repo=repo,task=task);args.skills={Path(k).parent.name:v for k,v in matrix_files(arm).items() if k.startswith('.agents/skills/')} if arm in MATRIX_ARMS+NATIVE_ARMS+tuple(SKILL_ARMS) else {};args.native=arm in NATIVE_ARMS
             prompts=session_prompts(t.prompt,horizon) if horizon else (t.prompt,)
             if horizon:
                 meta={'horizon':horizon}
