@@ -2,7 +2,7 @@ import argparse,hashlib,inspect,itertools,json,os,random,shutil,signal,socket,su
 from pathlib import Path
 from urllib.parse import urlsplit
 import harness as H
-import heldout,skillval,fpe,screening
+import heldout,skillval,fpe,screening,sympy_lite
 import ledger
 import isolation
 
