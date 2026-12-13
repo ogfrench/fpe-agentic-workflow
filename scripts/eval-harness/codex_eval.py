@@ -35,7 +35,7 @@ def instructions(arm,root=ROOT,repo=None,task='lite-sympy-20049'):
             base=matrix_files(arm.split('-')[0]+'-off').get('AGENTS.md','')
             return base+(upstream_text(repo) if repo is not None else '\n[captured at task start]')
         return matrix_files(arm).get('AGENTS.md','')
-    kernel='\n\n'.join((root/p).read_text().strip() for p in ('project/maintainer-contract.md','user/rules/pr-progress.md'))+'\n'
+    kernel='\n\n'.join((root/p).read_text().strip() for p in ('project/standing-instructions.md','user/rules/pr-progress.md'))+'\n'
     return {'A':'','C':kernel,'E':FPE_RULE,'F':kernel+'\n'+FPE_RULE}[arm]
 
 def task_names(suite):

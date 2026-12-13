@@ -21,7 +21,7 @@
       "source": [
         "plugins/agent-workflow/skills/delivery-loop",
         "plugins/agent-workflow/skills/session-continuity",
-        "project/maintainer-contract.md",
+        "project/standing-instructions.md",
         "user/rules/pr-progress.md",
         "REVIEW.md",
         ".github/pull_request_template.md",

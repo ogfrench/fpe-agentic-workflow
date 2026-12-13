@@ -56,6 +56,6 @@ test("practice cards, bundles and the index fit their budgets", () => {
 });
 
 test("shared mandatory instructions stay within the lean source budget", () => {
-  const total = read("project/maintainer-contract.md").length + read("user/rules/pr-progress.md").length;
+  const total = read("project/standing-instructions.md").length + read("user/rules/pr-progress.md").length;
   assert.ok(total <= 2588, `shared mandatory instructions are ${total} characters, budget 2588`);
 });

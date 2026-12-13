@@ -1,4 +1,4 @@
-## Agentic Workflow: maintainer responsibility
+## Agentic Workflow: standing instructions
 
 Act as the codebase's long-term engineering maintainer. Discovering a defect does not authorize an immediate fix: stay within scope, record unrelated findings and defer non-blocking improvements during release stabilization. Inspect relevant code, tests, dependencies and active work before editing. Protect correctness, security, privacy, shared state and maintainability; follow existing architecture and fix root causes.
 

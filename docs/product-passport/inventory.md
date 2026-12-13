@@ -86,7 +86,7 @@ The [marketplace manifest](../../.claude-plugin/marketplace.json) pins the third
 | Claude subagent (1) | [`cheap-reviewer.md`](../../plugins/agent-workflow/agents/cheap-reviewer.md) | Optional review delegation for hosts that support Claude subagents |
 | Personal response modes (2) | [`caveman`](../../user/skills/caveman/SKILL.md), [`ponytail`](../../user/skills/ponytail/SKILL.md) | Personal Markdown skills installed by `setup-user.sh`; not automatic project plugins |
 | Personal rule | [`user/rules/pr-progress.md`](../../user/rules/pr-progress.md) | User-scope progress guidance, guarded against overwriting unrelated rules |
-| Maintainer contract | [`project/maintainer-contract.md`](../../project/maintainer-contract.md) | Bounded, managed additions to selected downstream `AGENTS.md` / `CLAUDE.md` |
+| Standing instructions | [`project/standing-instructions.md`](../../project/standing-instructions.md) | Bounded, managed additions to selected downstream `AGENTS.md` / `CLAUDE.md` |
 | Project settings | [`project/settings.json`](../../project/settings.json) | Registers the canonical `ogfrench` marketplace and a `SessionStart` hook reading project `must.md`; no automatic third-party activation |
 | Project MCP | [`project/mcp.json`](../../project/mcp.json) | `mcpServers` is **empty**, so this repo declares no project MCP server |
 | Retired settings | [`project/retired.json`](../../project/retired.json) | Removes named obsolete managed `enabledPlugins` keys during sync |
@@ -124,7 +124,7 @@ Supporting implementation modules (6):
 - [`lib/frontmatter.mjs`](../../lib/frontmatter.mjs)
 - [`lib/kb.mjs`](../../lib/kb.mjs)
 - [`lib/maintain.mjs`](../../lib/maintain.mjs)
-- [`lib/maintainer-contract.mjs`](../../lib/maintainer-contract.mjs)
+- [`lib/standing-instructions.mjs`](../../lib/standing-instructions.mjs)
 - [`lib/sync-status.mjs`](../../lib/sync-status.mjs)
 
 The [Product Passport index](index.json) is navigation metadata; [`scripts/check-product-passport.mjs`](../../scripts/check-product-passport.mjs) verifies referenced paths and tests exist. This is **not proof** of real host behavior.

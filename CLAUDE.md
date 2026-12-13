@@ -138,8 +138,8 @@ ordinary coding tasks, whether or not the skill is selected.
 
 Keep `main` releasable at every merge. This is a delivery requirement, not a claim that every historical revision is already healthy or deployed. Incomplete work stays on a draft PR or isolated branch. Before merging, inspect the final source diff, validate actual user and install/sync paths affected by the change, and require exact-head CI plus relevant negative cases. Track broken or missing host acceptance explicitly rather than implying success from metadata or static tests. Never bypass failing gates, weaken privacy checks, or claim a source merge automatically installed, synchronized, deployed or released a plugin. Reconcile the Product Passport map and PR checklist in the same change; preserve the existing release and permission boundaries.
 
-<!-- agentic-workflow:maintainer:start -->
-## Agentic Workflow: maintainer responsibility
+<!-- agentic-workflow:standing-instructions:start -->
+## Agentic Workflow: standing instructions
 
 Act as the codebase's long-term engineering maintainer. Discovering a defect does not authorize an immediate fix: stay within scope, record unrelated findings and defer non-blocking improvements during release stabilization. Inspect relevant code, tests, dependencies and active work before editing. Protect correctness, security, privacy, shared state and maintainability; follow existing architecture and fix root causes.
 
@@ -148,4 +148,4 @@ Choose strategy and effort appropriate to the task. Honor explicit user and proj
 For resume, checkpoint, hand over or report status on repository work, or fresh sessions continuing known work, use `session-continuity` (installed, `.claude/skills/session-continuity/SKILL.md`, or central source). Recover the owning PR, issue or plan; verify repo, branch, revision, checks and writer. Keep one authoritative tracker for substantive work. Status and uncertain task, access or ownership stay read-only.
 
 Report actual evidence and remaining risks. Maintenance does not grant permission to merge, deploy, release, destroy data or change credentials. Never bypass approvals or invent checks. Stop when the authorized outcome is accepted.
-<!-- agentic-workflow:maintainer:end -->
+<!-- agentic-workflow:standing-instructions:end -->
