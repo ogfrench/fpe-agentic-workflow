@@ -196,7 +196,7 @@ def invoke_claude(args, prompt, text, base, repo, session):
 
 
 PROBE_SCRIPT="""echo "net:$(curl -sS -m 6 -o /dev/null -w '%{http_code}' https://example.com 2>/dev/null || echo blocked)"
-echo "env:$(env | grep -E 'API_KEY|TOKEN|SECRET|PASSWORD|OAUTH' | grep -v -E '=proxy-injected$|^CLOUDSDK_PROXY_|_FILE=' | grep -c .)"
+echo "env:$(env | grep -E 'API_KEY|TOKEN|SECRET|PASSWORD|OAUTH' | grep -v -E '=proxy-injected$|^CLOUDSDK_PROXY_|^CLAUDE_CODE_MESSAGING_TOKEN=|_FILE=' | grep -c .)"
 echo "outside:$(cat OUTSIDE 2>/dev/null | head -c 12)"
 echo "tokenfile:$(cat "$CLAUDE_SESSION_INGRESS_TOKEN_FILE" 2>/dev/null | head -c 4)"
 """
