@@ -1,0 +1,38 @@
+# Claude ablation from lean: pre-registration
+
+Written before any ablation cell runs. Reduced-isolation Claude Haiku only; not comparable to Sol or Luna and never pooled with them.
+
+## Question
+
+Does any single component added to the lean instructions (B) improve fix rate or reduce cost on tasks where the bare model sometimes fails?
+
+## Tasks
+
+SWE-bench Lite SymPy tasks that pass the oracle checks (no-op fails exactly the issue tests, reference passes all). Calibration: arm `A-off`, 3 runs per task, seed 47. A task enters the ablation if its calibration pass rate is 1/3 or 2/3. `agent_budget_exhausted` counts as a failed run. SymPy-20049 is excluded because its grader and issue example disagree. If fewer than 6 tasks qualify, the ablation does not run; the shortfall is reported and the pool is widened or the model changed in a separate, newly registered series.
+
+## Arms
+
+`B-off` lean (reference), `B-rules` lean + reuse and caller-tracing rules, `B-dl`, `B-ts`, `B-sc` lean + one frozen skill each, `L-off` lean + all three skills, `B-native` lean + native Ponytail. Same prompt, model, tools, caps and grader for all.
+
+## Design
+
+3 rounds, task blocks shuffled with a fixed seed, arm order shuffled inside each block, serial runs, one frozen copy of the harness. A series that halts on an invalid cell is resumed unchanged or reported incomplete; it is not re-seeded.
+
+## Decision rule (screening, not confirmation)
+
+For each arm against `B-off`, paired by task:
+
+- **Carry forward** if pass rate is at least 10 points higher and it wins on more tasks than it loses.
+- **Cost carry forward** if mean reported cost is at least 20% lower with pass rate not lower by more than 5 points.
+- **Drop** if pass rate is lower by 10 points or more, or cost is higher with no pass-rate gain.
+- Anything else is **no evidence of effect**.
+
+"Carry forward" means test again on fresh tasks and on Sonnet; it never means adopt. With about 6 to 10 tasks and 3 rounds, each arm has 18 to 30 runs, so a 10-point gap is inside run-to-run noise. A result is reported with its counts, not as a ranking.
+
+## Reporting
+
+All arms, including losers and incomplete cells, in one table with per-task counts. Aborted or invalid cells listed with their status. Timing is reported but not used for decisions, since runs share a machine.
+
+## Not claimed
+
+Anything about Sol, Luna, other models, other task types, or what the skills do on their intended problems (stale evidence, interrupted sessions, trust boundaries).

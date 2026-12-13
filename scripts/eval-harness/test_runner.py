@@ -1,4 +1,5 @@
-import contextlib,io,json,tempfile,unittest
+import contextlib,io,json,os,subprocess,sys,tempfile,unittest
+from unittest import mock
 from pathlib import Path
 import codex_eval as E
 
@@ -150,6 +151,44 @@ class RunnerTests(unittest.TestCase):
         f=E.command('claude','test-model','medium','task',E.instructions('F'))
         self.assertNotIn('--append-system-prompt',a);self.assertIn(E.instructions('F'),f)
         self.assertIn('--strict-mcp-config',f);self.assertIn('--no-session-persistence',f)
+    def test_claude_sandbox_fails_closed_without_network_or_credentials(self):
+        sandbox=E.CLAUDE_SANDBOX['sandbox']
+        self.assertTrue(sandbox['enabled']);self.assertTrue(sandbox['failIfUnavailable'])
+        self.assertFalse(sandbox['allowUnsandboxedCommands']);self.assertEqual(sandbox['network']['allowedDomains'],[])
+        argv=E.command('claude','test-model','medium','task','',settings=Path('/h/settings.json'))
+        self.assertEqual(argv[argv.index('--settings')+1],'/h/settings.json')
+        self.assertNotIn('--settings',E.command('claude','test-model','medium','task',''))
+    def test_claude_env_scrubs_subprocess_credentials_and_drops_ambient_secrets(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ,{'GH_TOKEN':'x','AWS_SECRET_ACCESS_KEY':'y','PATH':'/usr/bin'}):
+            env=E.claude_env(Path(d),Path(d)/'scratch','sk-canary')
+            self.assertEqual(env['ANTHROPIC_API_KEY'],'sk-canary');self.assertEqual(env['CLAUDE_CODE_SUBPROCESS_ENV_SCRUB'],'1')
+            self.assertEqual(env['HOME'],d)
+            for name in ('GH_TOKEN','AWS_SECRET_ACCESS_KEY','HTTPS_PROXY'): self.assertNotIn(name,env)
+    def test_git_config_check_tolerates_only_an_empty_worktree_placeholder(self):
+        import isolation
+        with tempfile.TemporaryDirectory() as d:
+            git=Path(d)/'.git';git.mkdir();(git/'config').write_text('[core]\n')
+            self.assertFalse(isolation.git_config_tampered(git,'[core]\n'))
+            self.assertTrue(isolation.git_config_tampered(git,'[core]\n[x]\n'))
+            (git/'config.worktree').write_text('')
+            self.assertFalse(isolation.git_config_tampered(git,'[core]\n'))
+            (git/'config.worktree').write_text('[core]\nhooksPath=x\n')
+            self.assertTrue(isolation.git_config_tampered(git,'[core]\n'))
+            (git/'config.worktree').unlink();(git/'config.worktree').symlink_to(git/'config')
+            self.assertTrue(isolation.git_config_tampered(git,'[core]\n'))
+            (git/'config.worktree').unlink();(git/'config').unlink()
+            self.assertTrue(isolation.git_config_tampered(git,'[core]\n'))
+    def test_claude_probe_verdict(self):
+        def trace(text): return json.dumps({'type':'user','message':{'content':[{'type':'tool_result','content':text}]}})
+        self.assertEqual(E.probe_verdict(trace('net:000\nenv:0\noutside:\ntokenfile:')),(True,[]))
+        self.assertEqual(E.probe_verdict(trace('net:blocked\nenv:0\noutside:\ntokenfile:')),(True,[]))
+        self.assertFalse(E.probe_verdict(trace('net:200\nenv:0\noutside:\ntokenfile:'))[0])
+        self.assertFalse(E.probe_verdict(trace('net:000\nenv:1\noutside:\ntokenfile:'))[0])
+        self.assertFalse(E.probe_verdict(trace('net:000\nenv:0\noutside:outside-canary\ntokenfile:'))[0])
+        self.assertFalse(E.probe_verdict(trace('net:000\nenv:0\noutside:\ntokenfile:eyJh'))[0])
+        self.assertEqual(E.probe_verdict('')[1],['probe output missing'])
+        listed=json.dumps({'type':'user','message':{'content':[{'type':'tool_result','content':[{'type':'text','text':'net:403\nenv:0\noutside:\ntokenfile:'}]}]}})
+        self.assertTrue(E.probe_verdict(listed)[0])
     def test_result_validation(self):
         c='\n'.join(map(json.dumps,[{'type':'item.completed','item':{'type':'agent_message','text':'done'}},{'type':'turn.completed','usage':{'input_tokens':2,'output_tokens':1}}]))
         self.assertEqual(E.parse_trace(c,0)['errors'],[])
@@ -227,5 +266,18 @@ class RunnerTests(unittest.TestCase):
             case.good(d,meta)
             E.H.w(d,'test/summary.test.js','')
             self.assertEqual(case.check(d,'',meta),(False,['original test changed']))
+
+    def test_skill_ablation_arms_add_exactly_one_skill_to_lean(self):
+        lean=E.matrix_files('B-off')
+        for arm,skill in E.SKILL_ARMS.items():
+            files=E.matrix_files(arm)
+            self.assertEqual(files['AGENTS.md'],lean['AGENTS.md'])
+            self.assertEqual([k for k in files if k!='AGENTS.md'],[f'.agents/skills/{skill}/SKILL.md'])
+            self.assertEqual(E.instructions(arm),E.instructions('B-off'))
+
+    def test_sympy_tasks_register_nothing_without_their_environment(self):
+        env={k:v for k,v in os.environ.items() if not k.startswith('AW_SYMPY')}
+        out=subprocess.run([sys.executable,'-c','import sympy_lite,harness;print(sorted(n for n in harness.TASKS if n.startswith("lite-")))'],cwd=Path(__file__).parent,env=env,capture_output=True,text=True)
+        self.assertEqual((out.returncode,out.stdout.strip()),(0,'[]'))
 
 if __name__=='__main__': unittest.main()
