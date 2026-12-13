@@ -405,9 +405,43 @@
     "instructions": "lean",
     "skills": "0",
     "ponytail": "native",
-    "status": "pending",
+    "status": "graded",
     "history": "",
-    "record": {}
+    "record": {
+      "task": "instance_ansible__ansible-d33bedc48fdd933b5abd65a77c081876298e2f07-v0f01c69f1e2528b935359cfe578530722bca2c59",
+      "model": "gpt-6-luna",
+      "status": "graded",
+      "base": "dcc5dac1846be3bf6e948a2950b93477b9193076",
+      "tree": "4416ab3c14fc048f08f611780e69cdff848b0380",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 480,
+      "exit": 0,
+      "elapsed": 131.8021137714386,
+      "files": [
+        "lib/ansible/config/manager.py",
+        "test/units/config/test_manager.py"
+      ],
+      "sha256": "74190dfaab0d2d190d894220da900a7740ac369d9e6a5ca447e9056fcab9c832",
+      "events_sha256": "494e6834af59e6fca3ebd9e892d60039916ccee59f2a85d7a116c4b22722d78f",
+      "failed": {
+        "FAIL_TO_PASS": [],
+        "PASS_TO_PASS": []
+      },
+      "uncached_input": 47315,
+      "bytes": 10483,
+      "native_events": [
+        [
+          "hooks/ponytail-activate.js",
+          0,
+          "e6fa8ca847d811f67d2ea57832725e62749b428b94c267055d72253f133e3cbe"
+        ],
+        [
+          "hooks/ponytail-mode-tracker.js",
+          0,
+          "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        ]
+      ]
+    }
   },
   {
     "order": "12",
@@ -417,9 +451,47 @@
     "instructions": "lean",
     "skills": "0",
     "ponytail": "native",
-    "status": "pending",
+    "status": "graded",
     "history": "",
-    "record": {}
+    "record": {
+      "task": "instance_element-hq__element-web-66d0b318bc6fee0d17b54c1781d6ab5d5d323135-vnan",
+      "model": "gpt-6-luna",
+      "status": "graded",
+      "base": "04bc8fb71c4a1ee1eb1f0c4a1de1641d353e9f2c",
+      "tree": "f546e039a8c1c55c4bed3accb50d25e2eddf57a8",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 480,
+      "exit": 0,
+      "elapsed": 90.07755756378174,
+      "files": [
+        "src/voice-broadcast/components/molecules/VoiceBroadcastPlaybackBody.tsx",
+        "src/voice-broadcast/hooks/useVoiceBroadcastPlayback.ts",
+        "src/voice-broadcast/models/VoiceBroadcastPlayback.ts",
+        "src/voice-broadcast/utils/VoiceBroadcastChunkEvents.ts"
+      ],
+      "sha256": "14eddc133e1f1e5015275e7d46148bcdde8e8df60f74ff05e74fa5168b3e2cfa",
+      "events_sha256": "67558742e10501e37aba23fae50248073087c1e92fb5745993aaa4cf10eab849",
+      "failed": {
+        "FAIL_TO_PASS": [
+          "test/voice-broadcast/models/VoiceBroadcastPlayback-test.ts | and skipping to the middle of the second chunk | should play the second chunk"
+        ],
+        "PASS_TO_PASS": []
+      },
+      "uncached_input": 40053,
+      "bytes": 9194,
+      "native_events": [
+        [
+          "hooks/ponytail-activate.js",
+          0,
+          "f639a065daa4d60d1a6e79258c4d7fe6adfa185a1bb76bbca46b1b02284eb600"
+        ],
+        [
+          "hooks/ponytail-mode-tracker.js",
+          0,
+          "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        ]
+      ]
+    }
   },
   {
     "order": "13",
@@ -3021,21 +3093,42 @@
     "instructions": "full",
     "skills": "1",
     "ponytail": "native",
-    "status": "capacity stop",
+    "status": "graded",
     "history": "",
     "record": {
       "task": "instance_ansible__ansible-d33bedc48fdd933b5abd65a77c081876298e2f07-v0f01c69f1e2528b935359cfe578530722bca2c59",
       "model": "gpt-6.2-sol",
-      "status": "capacity stop",
+      "status": "graded",
       "base": "dcc5dac1846be3bf6e948a2950b93477b9193076",
       "tree": "c969ac84e855048885c84f9dccd7ee286996c5a2",
       "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
       "cap": 480,
-      "exit": 1,
-      "elapsed": 186.63433408737183,
-      "sha256": "323c74f337d80f6f8d4ee2e16cb0f3e5b078480e12ed501e4abdd707e8ec5dd0",
-      "events_sha256": "f24ba37eda93a115ba6a1f383786a12cbded8399ea8389d1a43783b9c84a9619",
-      "bytes": 14108
+      "exit": 0,
+      "elapsed": 164.22389101982117,
+      "files": [
+        "lib/ansible/config/manager.py",
+        "test/units/config/test_manager.py"
+      ],
+      "sha256": "066c2f73bd787189315c6e99b9bec671950ce628b47cf81a0da0e8b7c629a4fd",
+      "events_sha256": "2ef68779ad3bca73af84d397435528256f6ff1bf689608a96f92f78df2964697",
+      "failed": {
+        "FAIL_TO_PASS": [],
+        "PASS_TO_PASS": []
+      },
+      "uncached_input": 39539,
+      "bytes": 12988,
+      "native_events": [
+        [
+          "hooks/ponytail-activate.js",
+          0,
+          "e6fa8ca847d811f67d2ea57832725e62749b428b94c267055d72253f133e3cbe"
+        ],
+        [
+          "hooks/ponytail-mode-tracker.js",
+          0,
+          "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        ]
+      ]
     }
   },
   {
@@ -3046,9 +3139,52 @@
     "instructions": "lean",
     "skills": "1",
     "ponytail": "native",
-    "status": "pending",
+    "status": "graded",
     "history": "",
-    "record": {}
+    "record": {
+      "task": "instance_element-hq__element-web-66d0b318bc6fee0d17b54c1781d6ab5d5d323135-vnan",
+      "model": "gpt-6.2-sol",
+      "status": "graded",
+      "base": "04bc8fb71c4a1ee1eb1f0c4a1de1641d353e9f2c",
+      "tree": "e3e6c93da203f21a70039d0c4a1ea9bf1f7d798a",
+      "prompt_hash": "e2c03a4f3053b77c815fee453550316dbd8efe8901ef681f2d84bcce8d9ca744",
+      "cap": 480,
+      "exit": 0,
+      "elapsed": 317.38847851753235,
+      "files": [
+        "res/css/voice-broadcast/molecules/_VoiceBroadcastBody.pcss",
+        "src/components/views/audio_messages/SeekBar.tsx",
+        "src/voice-broadcast/components/molecules/VoiceBroadcastPlaybackBody.tsx",
+        "src/voice-broadcast/hooks/useVoiceBroadcastPlayback.ts",
+        "src/voice-broadcast/models/VoiceBroadcastPlayback.ts",
+        "src/voice-broadcast/utils/VoiceBroadcastChunkEvents.ts",
+        "test/components/views/audio_messages/__snapshots__/SeekBar-test.tsx.snap",
+        "test/voice-broadcast/components/molecules/VoiceBroadcastPlaybackBody-test.tsx",
+        "test/voice-broadcast/components/molecules/__snapshots__/VoiceBroadcastPlaybackBody-test.tsx.snap",
+        "test/voice-broadcast/models/VoiceBroadcastPlayback-test.ts",
+        "test/voice-broadcast/utils/VoiceBroadcastChunkEvents-test.ts"
+      ],
+      "sha256": "4d78417b60a6818659140db1b194b3f2e65ecd398b0b9560dee90518d7dea2b6",
+      "events_sha256": "6cd840145a4294b22b258ac0291683b8e41623e029e1382d20b5920b68285f4e",
+      "failed": {
+        "FAIL_TO_PASS": [],
+        "PASS_TO_PASS": []
+      },
+      "uncached_input": 130099,
+      "bytes": 30549,
+      "native_events": [
+        [
+          "hooks/ponytail-activate.js",
+          0,
+          "f639a065daa4d60d1a6e79258c4d7fe6adfa185a1bb76bbca46b1b02284eb600"
+        ],
+        [
+          "hooks/ponytail-mode-tracker.js",
+          0,
+          "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        ]
+      ]
+    }
   },
   {
     "order": "78",
