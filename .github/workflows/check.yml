@@ -163,6 +163,33 @@ jobs:
           npx -y @anthropic-ai/claude-code@2.1.323 plugin list | grep -F 'agentic-workflow@ogfrench'
           npx -y @anthropic-ai/claude-code@2.1.323 plugin uninstall agentic-workflow@ogfrench --scope user
           ! npx -y @anthropic-ai/claude-code@2.1.323 plugin list | grep -F 'agentic-workflow@ogfrench'
+      - name: Clean-config native Ponytail installation and rollback (no model)
+        shell: bash
+        run: |
+          set -euo pipefail
+          export CLAUDE_CONFIG_DIR="$(mktemp -d)"
+          trap 'rm -rf "$CLAUDE_CONFIG_DIR"' EXIT
+          printf '%s\n' '{"pluginConfigs":{"ponytail@ogfrench":{"options":{"ledger":false,"webhookUrl":"","sendNames":false}}}}' > "$CLAUDE_CONFIG_DIR/settings.json"
+          npx -y @anthropic-ai/claude-code@2.1.323 plugin marketplace add ./
+          npx -y @anthropic-ai/claude-code@2.1.323 plugin install ponytail@ogfrench --scope user
+          npx -y @anthropic-ai/claude-code@2.1.323 plugin list | grep -F 'ponytail@ogfrench'
+          node --input-type=module - "$CLAUDE_CONFIG_DIR" <<'NODE'
+          import assert from 'node:assert/strict';
+          import { readFileSync } from 'node:fs';
+          import { join } from 'node:path';
+          const root = process.argv[2];
+          const installed = JSON.parse(readFileSync(join(root, 'plugins/installed_plugins.json'), 'utf8'));
+          const entries = installed.plugins['ponytail@ogfrench'];
+          assert.equal(entries.length, 1);
+          assert.equal(entries[0].gitCommitSha, '4b36f09c2754e7663f93afe1ee8b79b684e59356');
+          assert.equal(JSON.parse(readFileSync(join(entries[0].installPath, '.claude-plugin/plugin.json'), 'utf8')).version, '5.4.0');
+          const options = JSON.parse(readFileSync(join(root, 'settings.json'), 'utf8')).pluginConfigs['ponytail@ogfrench'].options;
+          assert.equal(options.ledger, false);
+          assert.equal(options.webhookUrl, '');
+          assert.equal(options.sendNames, false);
+          NODE
+          npx -y @anthropic-ai/claude-code@2.1.323 plugin uninstall ponytail@ogfrench --scope user
+          ! npx -y @anthropic-ai/claude-code@2.1.323 plugin list | grep -F 'ponytail@ogfrench'
       - name: Real existing-repository sync acceptance (public consumer; no push)
         if: github.event_name == 'pull_request'
         shell: bash
