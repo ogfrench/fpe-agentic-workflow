@@ -64,3 +64,123 @@ test("without quiet mode the names do print, so the test above can fail", () => 
   assert.equal(r.status, 0, r.stderr);
   assert.ok(r.stdout.includes(NAMES[0]));
 });
+
+test("preserving an existing sync PR fast-forwards and refuses conflict or local edits", () => {
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), "workflow-sync-"));
+  const origin = path.join(temp, "origin.git");
+  const work = path.join(temp, "seed");
+  const bin = path.join(temp, "bin");
+  const branch = "chore/fpe-agentic-workflow-sync";
+  const env = {
+    ...process.env,
+    PATH: bin + ":" + process.env.PATH,
+    ORIGIN: origin,
+    SYNC_PRESERVE_EXISTING: "1",
+    MERGE: "0",
+    DRY_RUN: "0",
+    GIT_AUTHOR_NAME: "fixture",
+    GIT_COMMITTER_NAME: "fixture",
+    GIT_AUTHOR_EMAIL: "fixture@example.com",
+    GIT_COMMITTER_EMAIL: "fixture@example.com",
+  };
+  const git = (...args) => {
+    const r = spawnSync("git", args, { env, encoding: "utf8" });
+    assert.equal(r.status, 0, r.stderr);
+    return r.stdout.trim();
+  };
+  const tip = () => git("--git-dir=" + origin, "rev-parse", branch);
+  const run = (extra = {}) => spawnSync("bash", [path.join(ROOT, "sync-to-repos.sh"), "--one", "fixture/consumer", ""], { env: { ...env, ...extra }, encoding: "utf8" });
+  try {
+    fs.mkdirSync(bin);
+    git("init", "--bare", "-q", "--initial-branch=main", origin);
+    git("clone", "-q", origin, work);
+    fs.writeFileSync(path.join(work, "AGENTS.md"), "# Local instructions\n");
+    git("-C", work, "add", "AGENTS.md");
+    git("-C", work, "commit", "-qm", "Start fixture");
+    const seed = spawnSync(process.execPath, [path.join(ROOT, "lib/apply.mjs"), work], { env, encoding: "utf8" });
+    assert.equal(seed.status, 0, seed.stderr);
+    const manifest = path.join(work, ".claude/claude-code-setup.json");
+    const previous = JSON.parse(fs.readFileSync(manifest, "utf8"));
+    previous.source_revision = "0".repeat(40);
+    fs.writeFileSync(manifest, JSON.stringify(previous, null, 2) + "\n");
+    git("-C", work, "add", ".");
+    git("-C", work, "commit", "-qm", "Seed managed fixture");
+    git("-C", work, "push", "-q", "origin", "main");
+    git("-C", work, "switch", "-qc", branch);
+    fs.writeFileSync(path.join(work, "local.txt"), "Keep this branch-only edit.\n");
+    git("-C", work, "add", ".");
+    git("-C", work, "commit", "-qm", "Preserve an existing branch edit");
+    git("-C", work, "push", "-q", "origin", branch);
+    const original = tip();
+    git("-C", work, "switch", "-q", "main");
+    fs.writeFileSync(path.join(work, "base-only.txt"), "Keep this newer default commit.\n");
+    git("-C", work, "add", "base-only.txt");
+    git("-C", work, "commit", "-qm", "Advance the default independently");
+    git("-C", work, "push", "-q", "origin", "main");
+    git("-C", work, "switch", "-q", branch);
+    fs.writeFileSync(path.join(bin, "gh"), [
+      "#!/usr/bin/env bash",
+      'case "$1 $2" in',
+      '  "repo view") echo main ;;',
+      '  "repo clone") git clone -q --depth 1 --branch main "file://$ORIGIN" "$4" ;;',
+      '  "pr list") if [[ "$FIXTURE_PR_OK" != 0 ]]; then printf "%s %s\\n" "$(git --git-dir="$ORIGIN" rev-parse chore/fpe-agentic-workflow-sync)" "$(git --git-dir="$ORIGIN" rev-parse main)"; fi ;;',
+      '  *) exit 91 ;;',
+      "esac",
+      "",
+    ].join("\n"), { mode: 0o755 });
+    const conflict = run({ FIXTURE_PR_OK: "0" });
+    assert.equal(conflict.status, 1);
+    assert.match(conflict.stdout, /no single conflict-free/);
+    assert.equal(tip(), original);
+    git("-C", work, "switch", "-q", "main");
+    fs.writeFileSync(path.join(work, "local.txt"), "Incompatible content on default.\n");
+    git("-C", work, "add", "local.txt");
+    git("-C", work, "commit", "-qm", "Conflict with the protected branch");
+    git("-C", work, "push", "-q", "origin", "main");
+    const realConflict = run();
+    assert.equal(realConflict.status, 1);
+    assert.match(realConflict.stdout, /conflicts with its base/);
+    assert.equal(tip(), original);
+    git("-C", work, "rm", "local.txt");
+    git("-C", work, "commit", "-qm", "Remove conflicting default file");
+    git("-C", work, "push", "-q", "origin", "main");
+    git("-C", work, "switch", "-q", branch);
+    const compatible = run();
+    assert.equal(compatible.status, 0, compatible.stderr + compatible.stdout);
+    assert.match(compatible.stdout, /updated the open PR without rewriting history/);
+    const updated = tip();
+    assert.notEqual(updated, original);
+    git("--git-dir=" + origin, "merge-base", "--is-ancestor", original, updated);
+    assert.equal(git("--git-dir=" + origin, "show", updated + ":base-only.txt"), "Keep this newer default commit.");
+    assert.equal(git("--git-dir=" + origin, "show", updated + ":local.txt"), "Keep this branch-only edit.");
+    const rerun = run();
+    assert.equal(rerun.status, 0, rerun.stderr + rerun.stdout);
+    assert.equal(tip(), updated);
+    const scheduled = run({ SYNC_PRESERVE_EXISTING: "0" });
+    assert.equal(scheduled.status, 1);
+    assert.match(scheduled.stderr, /not overwriting/);
+    assert.equal(tip(), updated);
+    git("-C", work, "pull", "-q", "--ff-only", "origin", branch);
+    fs.appendFileSync(manifest, " ");
+    git("-C", work, "commit", "-qam", "Edit a managed copy");
+    git("-C", work, "push", "-q", "origin", branch);
+    const edited = tip();
+    const refusal = run();
+    assert.equal(refusal.status, 1);
+    assert.match(refusal.stdout, /managed files cannot be verified or have local edits/);
+    assert.equal(tip(), edited);
+    git("-C", work, "switch", "-q", "main");
+    const knowledge = path.join(work, ".claude/knowledge", "branch-only.md");
+    fs.writeFileSync(knowledge, "Keep this target knowledge.\n");
+    git("-C", work, "add", knowledge);
+    git("-C", work, "commit", "-qm", "Add target knowledge");
+    git("-C", work, "push", "-q", "origin", "main");
+    const protectedKnowledge = run();
+    assert.equal(protectedKnowledge.status, 1);
+    assert.match(protectedKnowledge.stdout, /outside the verified copy set/);
+    assert.equal(tip(), edited);
+    assert.equal(run({ MERGE: "1" }).status, 1);
+  } finally {
+    fs.rmSync(temp, { recursive: true, force: true });
+  }
+});
