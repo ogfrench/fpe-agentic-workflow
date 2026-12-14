@@ -23,7 +23,7 @@ The last two commands only print the planned run count. The shared runner `codex
 | E | FPE only | None |
 | F | Kernel + FPE | None |
 
-The experimental kernel is the exact concatenation of `project/standing-instructions.md` and `user/rules/pr-progress.md`; it is not a full plugin install. Codex receives it through an isolated `CODEX_HOME/AGENTS.md`; Claude receives the identical text through `--append-system-prompt`. Confirm effective delivery and absence of accidental inherited instructions in native smoke runs. The profiles are candidates until verified with the installed CLI versions. Check `codex exec --help` or `claude --help` before execution. Use exact available model identifiers, not guessed aliases.
+The experimental kernel is the exact concatenation of `project/standing-instructions.md` and `user/rules/pr-progress.md`; it is not a full plugin install. The recorded Haiku matrix ran the earlier 2,507-character text as level C (hash-pinned in `sympy_treatments.json`); a rebuilt kernel now reads the shorter files, so new C or F cells are not comparable with those results. Codex receives it through an isolated `CODEX_HOME/AGENTS.md`; Claude receives the identical text through `--append-system-prompt`. Confirm effective delivery and absence of accidental inherited instructions in native smoke runs. The profiles are candidates until verified with the installed CLI versions. Check `codex exec --help` or `claude --help` before execution. Use exact available model identifiers, not guessed aliases.
 
 ## Native smoke and controlled execution
 
