@@ -253,8 +253,7 @@ refresh re-runs the target repo's CI, which costs minutes in a private repo. The
 applies as by hand: only a `main` that passed `check` is synced.
 
 If a sync PR has branch commits the bot cannot replace, use the manual workflow
-with **preserve_existing** on and **merge** off. It only fast-forwards an
-existing, conflict-free same-repository PR after checking its managed snapshot.
+with **preserve_existing** on and **merge** off. It fast-forwards a conflict-free same-repository PR, or opens a replacement on a new branch if neither sync branch has an open PR. Old branches are not overwritten.
 It stops on a moved branch, a conflict or modified managed files. Review each
 resulting PR and its required checks before merging.
 
