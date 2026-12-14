@@ -16,10 +16,8 @@ const listed = (section) => [...section.matchAll(/^\| \[`([^`]+)`\]\([^)]+\) \|/
 
 test("Product Passport skills inventory matches actual source", () => {
   const doc = read("docs/product-passport/inventory.md");
-  const canonical = doc.split("## Canonical skills (24)")[1]?.split("## ChatGPT-only additions")[0] ?? "";
-  const additions = doc.split("## ChatGPT-only additions (4)")[1]?.split("## Configured Claude Code plugins")[0] ?? "";
+  const canonical = doc.split("## Canonical skills (24)")[1]?.split("## Configured Claude Code plugins")[0] ?? "";
   assert.deepEqual(listed(canonical), dirNames("plugins/agent-workflow/skills"));
-  assert.deepEqual(listed(additions), dirNames("portable/ogfrench-workflow/skills"));
 });
 
 test("Product Passport configured plugin inventory matches setup file", () => {

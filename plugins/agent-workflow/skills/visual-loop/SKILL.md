@@ -22,6 +22,7 @@ Check the most consequential defects first: misleading charts, unsourced claims,
 - Inject each option into the real built page or artifact: a stylesheet and, where
   needed, a few lines of script scoped by an attribute (`html[data-opt="b"] ...`). The
   user judges the actual content, fonts, data and neighbors, not a drawing of them.
+  Never use a generated mockup as evidence that the implementation changed.
 - Use the real words. A footer judged on placeholder text fails once the real line
   arrives. When the user says what the content usually is, rebuild the options with it.
 - Usually two or three options that differ in kind, plus "Now" for reference.
@@ -67,7 +68,7 @@ that share a premise are one option. Name it, and vary that.
 - Implement the requested fix or the selected option in real code, on a branch.
 - Shoot the real build on every state from step 2 and read it. The mock and the build
   differ more often than expected.
-- Show the user the build, then open the PR. Record what was rejected and why where the
+- Show the verified build; if it is unavailable, state the gap and show the actual code if accessible. Then open the PR when authorized. Record what was rejected and why where the
   project keeps its review log.
 
 ## 7. Briefing an agent to run the loop

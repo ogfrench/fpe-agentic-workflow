@@ -125,3 +125,5 @@ worker report, and unavailable consumer acceptance. These exercise single-writer
 recovery, evidence verification and release boundaries; they are simulated
 behavioral prompts, not evidence that native event subscriptions or installed
 hosts work. Record actual runs and costs separately.
+
+The `canonical-*` cases probe the consolidated review, UI, release and setup routes. The existing security, release readiness, ambiguous and unrelated cases retain separate coverage. Fixture validation is not a recorded model run.

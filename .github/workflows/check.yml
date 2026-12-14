@@ -125,7 +125,16 @@ jobs:
               assert "skills/humanizer/LICENSE" in names
               assert json.loads(z.read(".claude-plugin/plugin.json"))["version"] == version
           PY
+          python3 scripts/package_agentic_workflow_chatgpt.py
+          python3 - <<'PYTHON'
+          from pathlib import Path
+          from scripts.package_agentic_workflow_chatgpt import verify_skill_parity
+          dist = Path("dist")
+          verify_skill_parity(next(dist.glob("agentic-workflow-claude-v*.zip")),
+                              next(dist.glob("agentic-workflow-chatgpt-v*.zip")))
+          PYTHON
           (cd dist && sha256sum agentic-workflow-claude-v*.zip > SHA256SUMS-claude.txt)
+          rm dist/agentic-workflow-chatgpt-v*.zip
           (cd dist && sha256sum -c SHA256SUMS-claude.txt)
       - name: Scan generated artifacts for credentials before distribution
         run: |
