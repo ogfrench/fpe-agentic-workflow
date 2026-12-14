@@ -123,11 +123,25 @@ test("preserving an existing sync PR fast-forwards and refuses conflict or local
       'case "$1 $2" in',
       '  "repo view") echo main ;;',
       '  "repo clone") git clone -q --depth 1 --branch main "file://$ORIGIN" "$4" ;;',
-      '  "pr list") if [[ "$FIXTURE_PR_OK" != 0 ]]; then printf "%s %s\\n" "$(git --git-dir="$ORIGIN" rev-parse chore/fpe-agentic-workflow-sync)" "$(git --git-dir="$ORIGIN" rev-parse main)"; fi ;;',
+      '  "pr list") while (($#)); do if [[ "$1" == --head ]]; then ref="$2"; break; fi; shift; done',
+      '    if [[ "$ref" == *-preserved || "$FIXTURE_PR_OK" == none ]]; then echo none',
+      '    elif [[ "$FIXTURE_PR_OK" == 0 ]]; then echo blocked',
+      '    else printf "%s %s\\n" "$(git --git-dir="$ORIGIN" rev-parse "$ref")" "$(git --git-dir="$ORIGIN" rev-parse main)"; fi ;;',
+      '  "pr create") echo https://example.invalid/fixture/pull/1 ;;',
       '  *) exit 91 ;;',
       "esac",
       "",
     ].join("\n"), { mode: 0o755 });
+    const newPr = run({ FIXTURE_PR_OK: "none" });
+    assert.equal(newPr.status, 0, newPr.stderr + newPr.stdout);
+    assert.match(newPr.stdout, /opened a PR/);
+    const freshTip = git("--git-dir=" + origin, "rev-parse", branch + "-preserved");
+    assert.equal(git("--git-dir=" + origin, "rev-parse", freshTip + "^"), git("--git-dir=" + origin, "rev-parse", "main"));
+    assert.equal(tip(), original);
+    const collision = run({ FIXTURE_PR_OK: "none" });
+    assert.equal(collision.status, 1);
+    assert.match(collision.stdout, /replacement branch already exists/);
+    assert.equal(git("--git-dir=" + origin, "rev-parse", branch + "-preserved"), freshTip);
     const conflict = run({ FIXTURE_PR_OK: "0" });
     assert.equal(conflict.status, 1);
     assert.match(conflict.stdout, /no single conflict-free/);

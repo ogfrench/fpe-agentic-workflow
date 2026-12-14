@@ -27,7 +27,7 @@ on:
         default: false
 
       preserve_existing:
-        description: Fast-forward existing conflict-free sync PRs without rewriting history; leave merge unchecked
+        description: Preserve old branches; refresh an eligible PR or open a replacement if none is open; leave merge unchecked
         type: boolean
         default: false
 
