@@ -11,7 +11,7 @@ This is the source-backed inventory for [`ogfrench/fpe-agentic-workflow`](https:
 | Claude Code edition | [`plugins/agent-workflow/`](../../plugins/agent-workflow/) | `agentic-workflow` **v2026.12.12**, 24 canonical skills, one optional `cheap-reviewer` agent and the [FPE mark](../../plugins/agent-workflow/assets/fpe-mark-white-on-black.svg) | `ogfrench` Claude marketplace or reviewed ZIP; explicitly installed |
 | ChatGPT edition | [`portable/agentic-workflow/`](../../portable/agentic-workflow/), [builder](../../scripts/package_agentic_workflow_chatgpt.py) | `agentic-workflow` **v2026.12.12**, 24 shared skills + 4 portable additions = **28** | Generated, deterministic skills-only ZIP; separately installed private ChatGPT plugin |
 | Legacy portable Lite | [`portable/ogfrench-workflow/`](../../portable/ogfrench-workflow/) | `chatgpt-workflow-lite` **v1.12.0**, 4 review/setup skills | Legacy source and local marketplace entry; not the canonical full edition |
-| Claude marketplace | [`.claude-plugin/marketplace.json`](../../.claude-plugin/marketplace.json) | `agentic-workflow` (local canonical plugin source); `21st` (pinned third-party Git subdirectory) | Marketplace declaration, not proof an account installed either plugin |
+| Claude marketplace | [`.claude-plugin/marketplace.json`](../../.claude-plugin/marketplace.json) | `agentic-workflow` (local canonical plugin source); `21st` (pinned third-party Git subdirectory); `ponytail` (optional pinned upstream 5.4.0) | Marketplace declaration, not proof an account installed either plugin |
 | Local marketplace | [`.agents/plugins/marketplace.json`](../../.agents/plugins/marketplace.json) | `ogfrench-local` exposes the Lite package | Local optional integration, not the primary ChatGPT plugin |
 
 The two full editions share a source version but **do not have identical host capabilities**. The ChatGPT ZIP contains Markdown guidance, linked references, curated public practices, an icon and provenance metadata. It does **not** ship Claude-specific hooks, subagents, installer scripts, an MCP service, credentials or autonomous execution. The Claude installation and per-project sync are separate actions.
@@ -78,6 +78,8 @@ These are the exact entries in [`user/plugins.txt`](../../user/plugins.txt), con
 | `commit-commands@claude-plugins-official` | Claude official plugin marketplace |
 
 The [marketplace manifest](../../.claude-plugin/marketplace.json) pins the third-party `21st` plugin to its upstream Git SHA. Other official-marketplace versions and their live installation status are host-managed; this repository does not claim to pin or independently verify them.
+
+Optional native Ponytail is installed at user scope only with `setup-user.sh --ponytail-native`; it is not an entry in the default `user/plugins.txt`. Real-host acceptance is pending. See the [Haiku-first profile](../maintainers-guide.md#lean--native-ponytail-haiku-first-explicit-opt-in).
 
 ## Other agent, instructions and configuration
 
