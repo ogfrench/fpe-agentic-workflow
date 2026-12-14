@@ -134,6 +134,10 @@ test("preserving an existing sync PR fast-forwards and refuses conflict or local
     const rerun = run();
     assert.equal(rerun.status, 0, rerun.stderr + rerun.stdout);
     assert.equal(tip(), updated);
+    const scheduled = run({ SYNC_PRESERVE_EXISTING: "0" });
+    assert.equal(scheduled.status, 1);
+    assert.match(scheduled.stderr, /not overwriting/);
+    assert.equal(tip(), updated);
     git("-C", work, "pull", "-q", "--ff-only", "origin", branch);
     fs.appendFileSync(path.join(work, ".claude/skills/delivery-loop/SKILL.md"), "\nA downstream edit.\n");
     git("-C", work, "commit", "-qam", "Edit a managed copy");

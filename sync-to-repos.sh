@@ -154,7 +154,9 @@ sync_one() {
 
   [[ "$before" == modified ]] && echo "   a managed copy had been edited in the repo; this sync overwrites it"
 
-  git -C "$dir" commit -q -m "$SUBJECT
+  local commit_subject="$SUBJECT"
+  [[ "$preserve" == 1 ]] && commit_subject="Refresh Agentic Workflow while preserving branch history"
+  git -C "$dir" commit -q -m "$commit_subject
 
 From ogfrench/fpe-agentic-workflow. Skills are committed under .claude/
 because cloud sessions load those but never install plugins from
