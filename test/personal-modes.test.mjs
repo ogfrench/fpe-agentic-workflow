@@ -8,13 +8,15 @@ import { ROOT } from "../lib/kb.mjs";
 
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), "utf8");
 
-test("retired plugins are absent, but the 21st pin is unchanged", () => {
+test("Caveman stays retired; native Ponytail is pinned and opt-in", () => {
   const marketplace = JSON.parse(read(".claude-plugin/marketplace.json"));
   const plugins = read("user/plugins.txt");
-  for (const name of ["caveman", "ponytail"]) {
-    assert.ok(!marketplace.plugins.some((p) => p.name === name));
-    assert.ok(!plugins.includes(name + "@ogfrench"));
-  }
+  assert.ok(!marketplace.plugins.some((p) => p.name === "caveman"));
+  assert.ok(!plugins.includes("caveman@ogfrench"));
+  assert.ok(!plugins.includes("ponytail@ogfrench"));
+  assert.deepEqual(marketplace.plugins.find((p) => p.name === "ponytail").source, {
+    source: "github", repo: "DietrichGebert/ponytail", sha: "4b36f09c2754e7663f93afe1ee8b79b684e59356",
+  });
   assert.equal(marketplace.plugins.find((p) => p.name === "21st").source.sha, "f76b07aec6e65a582abe4b20bf3ec7b0fa64968a");
   assert.match(plugins, /^21st@ogfrench$/m);
 });
@@ -73,6 +75,33 @@ test("setup-user migrates user scope with a fake CLI, without fetching old modes
     }
     assert.match(calls, /plugin install 21st@ogfrench --scope user/);
     assert.ok(calls.indexOf("plugin uninstall caveman@ogfrench") < calls.indexOf("plugin marketplace add"));
+    fs.writeFileSync(log, "");
+    const unsafe = spawnSync("bash", [path.join(source, "setup-user.sh"), "--ponytail-native"], {
+      encoding: "utf8", timeout: 10000,
+      env: { ...process.env, PATH: bin + path.delimiter + process.env.PATH, HOME: temp,
+        CLAUDE_CONFIG_DIR: config, FAKE_LOG: log },
+    });
+    assert.equal(unsafe.status, 1);
+    assert.match(unsafe.stderr, /requires explicit private plugin options/);
+    assert.equal(fs.readFileSync(log, "utf8"), "");
+    const nativeConfig = path.join(temp, "native-claude");
+    fs.mkdirSync(nativeConfig);
+    fs.writeFileSync(path.join(nativeConfig, "settings.json"), JSON.stringify({ pluginConfigs: {
+      "ponytail@ogfrench": { options: { ledger: false, webhookUrl: "", sendNames: false } },
+    } }));
+    const native = spawnSync("bash", [path.join(source, "setup-user.sh"), "--ponytail-native"], {
+      encoding: "utf8", timeout: 10000,
+      env: { ...process.env, PATH: bin + path.delimiter + process.env.PATH, HOME: temp,
+        CLAUDE_CONFIG_DIR: nativeConfig, FAKE_LOG: log },
+    });
+    assert.equal(native.status, 0, native.stderr || native.error?.message);
+    const nativeCalls = fs.readFileSync(log, "utf8");
+    assert.equal(nativeCalls.split("\n").filter((line) => line === "plugin install ponytail@ogfrench --scope user").length, 1);
+    assert.ok(nativeCalls.indexOf("plugin uninstall ponytail@ogfrench") < nativeCalls.indexOf("plugin install ponytail@ogfrench"));
+    assert.deepEqual(nativeCalls.split("\n").filter((line) => line.startsWith("plugin install ")), ["plugin install ponytail@ogfrench --scope user"]);
+    assert.ok(!nativeCalls.includes("plugin marketplace add anthropics/claude-plugins-official"));
+    assert.ok(!fs.existsSync(path.join(nativeConfig, "skills", "ponytail", "SKILL.md")));
+    assert.ok(fs.existsSync(path.join(nativeConfig, "skills", "caveman", "SKILL.md")));
   } finally {
     fs.rmSync(temp, { recursive: true, force: true });
   }

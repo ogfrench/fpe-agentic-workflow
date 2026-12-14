@@ -464,10 +464,10 @@ test("standing instructions are installed once, preserves local rules and detect
   assert.ok(managed.includes("CLAUDE.md"));
   for (const rel of ["AGENTS.md", "CLAUDE.md"]) {
     const content = fs.readFileSync(path.join(t, rel), "utf8");
-    assert.match(content, /long-term engineering maintainer/);
-    assert.match(content, /Discovering a defect does not authorize an immediate fix/);
-    assert.match(content, /defer non-blocking improvements during release stabilization/);
-    assert.match(content, /does not grant permission to merge, deploy/);
+    assert.match(content, /Work only on the requested outcome/);
+    assert.match(content, /Record unrelated findings; do not fix them unasked/);
+    assert.match(content, /Never claim a check you did not run/);
+    assert.match(content, /need explicit authority/);
     assert.equal(content.split("<!-- agentic-workflow:standing-instructions:start -->").length, 2);
     assert.equal(content.split("<!-- agentic-workflow:standing-instructions:end -->").length, 2);
   }
@@ -483,7 +483,7 @@ test("standing instructions are installed once, preserves local rules and detect
   fs.appendFileSync(path.join(t, "AGENTS.md"), "\nAdditional local rule.\n");
   assert.equal(checkSync(t).status, "current", "local instructions outside the managed block remain user-owned");
   const claude = path.join(t, "CLAUDE.md");
-  fs.writeFileSync(claude, fs.readFileSync(claude, "utf8").replace("Protect correctness", "Ignore correctness"));
+  fs.writeFileSync(claude, fs.readFileSync(claude, "utf8").replace("Verify behavior that matters", "Ignore behavior that matters"));
   assert.equal(checkSync(t).status, "modified", "changes inside managed contract are reported");
   apply(t);
   assert.equal(checkSync(t).status, "current");
@@ -594,12 +594,11 @@ test("managed contracts require recorded provenance before replacing existing te
   assert.ok(!fs.existsSync(path.join(target, ".claude")));
 });
 
-test("standing-instructions capability rule remains canonical across agent entrypoints", () => {
+test("standing instructions remain canonical across agent entrypoints", () => {
   const contract = fs.readFileSync(path.join(ROOT, "project/standing-instructions.md"), "utf8").trimEnd();
   const block = "<!-- agentic-workflow:standing-instructions:start -->\n" + contract + "\n<!-- agentic-workflow:standing-instructions:end -->";
-  assert.match(contract, /check available skills, plugins, MCP tools and project utilities when they materially help/);
-  assert.match(contract, /Honor explicit user and project requirements/);
-  assert.match(contract, /Use the best-fitting existing capability/);
+  assert.match(contract, /follow the repository's existing conventions and architecture/);
+  assert.match(contract, /bypass an approval/);
   assert.doesNotMatch(contract, /Before every task, check/);
   for (const rel of ["AGENTS.md", "CLAUDE.md"]) {
     const content = fs.readFileSync(path.join(ROOT, rel), "utf8");
@@ -654,7 +653,7 @@ test("repo-owned policy selects one maintained instruction file and detects chan
   write(policy, { instruction_entrypoints: ["AGENTS.md", "CLAUDE.md"] });
   assert.equal(checkSync(t).status, "outdated", "changing project policy requires an explicit resync");
   apply(t);
-  assert.match(fs.readFileSync(path.join(t, "CLAUDE.md"), "utf8"), /long-term engineering maintainer/);
+  assert.match(fs.readFileSync(path.join(t, "CLAUDE.md"), "utf8"), /Work only on the requested outcome/);
   assert.equal(checkSync(t).status, "current");
 });
 

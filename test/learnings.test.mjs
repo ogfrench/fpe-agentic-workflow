@@ -9,7 +9,7 @@ import { parseFrontmatter } from "../lib/frontmatter.mjs";
 const ROOT = path.resolve(import.meta.dirname, "..");
 const LEARNINGS = path.join(ROOT, "learnings");
 const PRACTICES = path.join(ROOT, "plugins/agent-workflow/skills/best-practices");
-const STATUSES = ["raw", "practice", "promoted", "retired"];
+const STATUSES = ["raw", "practice", "promoted", "scoped", "retired"];
 const NAME = /^\d{4}-\d{2}-\d{2}-[a-z0-9]+(-[a-z0-9]+)*\.md$/;
 const PUBLIC_REPOS = new Set(
   fs.readFileSync(path.join(ROOT, "public-repos.txt"), "utf8").split("\n")
@@ -46,6 +46,11 @@ test("every learning is well formed and its promotions exist", () => {
       assert.ok(fs.existsSync(path.join(ROOT, target)), `${file}: promoted_to ${target} does not exist`);
     }
   }
+});
+
+test("the learnings README documents every status", () => {
+  const readme = fs.readFileSync(path.join(LEARNINGS, "README.md"), "utf8");
+  for (const status of STATUSES) assert.ok(readme.includes(`| \`${status}\` |`), `README.md: no row for status ${status}`);
 });
 
 test("every practice cites learnings that exist, and every practice-status learning is cited", () => {

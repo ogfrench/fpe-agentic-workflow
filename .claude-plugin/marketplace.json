@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "ogfrench",
-  "description": "ogfrench's Claude Code setup: own skills and one pinned third-party UI plugin.",
+  "description": "ogfrench's Claude Code setup: own skills and pinned third-party plugins.",
   "owner": {
     "name": "ogfrench",
     "url": "https://github.com/ogfrench"
@@ -23,6 +23,16 @@
         "sha": "f76b07aec6e65a582abe4b20bf3ec7b0fa64968a"
       },
       "category": "design"
+    },
+    {
+      "name": "ponytail",
+      "description": "Native Ponytail 5.4.0, pinned for the optional Lean + Ponytail profile.",
+      "source": {
+        "source": "github",
+        "repo": "DietrichGebert/ponytail",
+        "sha": "4b36f09c2754e7663f93afe1ee8b79b684e59356"
+      },
+      "category": "productivity"
     }
   ]
 }

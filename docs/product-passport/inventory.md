@@ -11,7 +11,7 @@ This is the source-backed inventory for [`ogfrench/fpe-agentic-workflow`](https:
 | Claude Code edition | [`plugins/agent-workflow/`](../../plugins/agent-workflow/) | `agentic-workflow` **v2026.12.12**, 24 canonical skills, one optional `cheap-reviewer` agent and the [FPE mark](../../plugins/agent-workflow/assets/fpe-mark-white-on-black.svg) | `ogfrench` Claude marketplace or reviewed ZIP; explicitly installed |
 | ChatGPT edition | [`portable/agentic-workflow/`](../../portable/agentic-workflow/), [builder](../../scripts/package_agentic_workflow_chatgpt.py) | `agentic-workflow` **v2026.12.12**, 24 shared skills + 4 portable additions = **28** | Generated, deterministic skills-only ZIP; separately installed private ChatGPT plugin |
 | Legacy portable Lite | [`portable/ogfrench-workflow/`](../../portable/ogfrench-workflow/) | `chatgpt-workflow-lite` **v1.12.0**, 4 review/setup skills | Legacy source and local marketplace entry; not the canonical full edition |
-| Claude marketplace | [`.claude-plugin/marketplace.json`](../../.claude-plugin/marketplace.json) | `agentic-workflow` (local canonical plugin source); `21st` (pinned third-party Git subdirectory) | Marketplace declaration, not proof an account installed either plugin |
+| Claude marketplace | [`.claude-plugin/marketplace.json`](../../.claude-plugin/marketplace.json) | `agentic-workflow` (local canonical plugin source); `21st` (pinned third-party Git subdirectory); `ponytail` (optional pinned upstream 5.4.0) | Marketplace declaration, not proof an account installed either plugin |
 | Local marketplace | [`.agents/plugins/marketplace.json`](../../.agents/plugins/marketplace.json) | `ogfrench-local` exposes the Lite package | Local optional integration, not the primary ChatGPT plugin |
 
 The two full editions share a source version but **do not have identical host capabilities**. The ChatGPT ZIP contains Markdown guidance, linked references, curated public practices, an icon and provenance metadata. It does **not** ship Claude-specific hooks, subagents, installer scripts, an MCP service, credentials or autonomous execution. The Claude installation and per-project sync are separate actions.
@@ -79,6 +79,8 @@ These are the exact entries in [`user/plugins.txt`](../../user/plugins.txt), con
 
 The [marketplace manifest](../../.claude-plugin/marketplace.json) pins the third-party `21st` plugin to its upstream Git SHA. Other official-marketplace versions and their live installation status are host-managed; this repository does not claim to pin or independently verify them.
 
+Optional native Ponytail is installed at user scope only with `setup-user.sh --ponytail-native`; it is not an entry in the default `user/plugins.txt`. Real-host acceptance is pending. See the [Lean + native Ponytail profile](../maintainers-guide.md#lean--native-ponytail-explicit-opt-in).
+
 ## Other agent, instructions and configuration
 
 | Item | Actual source | Scope and behavior |
@@ -95,7 +97,7 @@ The [marketplace manifest](../../.claude-plugin/marketplace.json) pins the third
 
 ## Knowledge, evaluations and tests
 
-The repository contains **55 curated practice cards** in [`kb/practices/`](../../kb/practices/), **40 tool-reference cards** in [`kb/tools/`](../../kb/tools/), **89 dated learning records** in [`learnings/`](../../learnings/), **72 behavioral evaluation prompts** under [`plugins/agent-workflow/evals/`](../../plugins/agent-workflow/evals/) and **30 test source files** under [`test/`](../../test/). Counts describe tracked sources, not runtime evaluation scores.
+The repository contains **55 curated practice cards** in [`kb/practices/`](../../kb/practices/), **40 tool-reference cards** in [`kb/tools/`](../../kb/tools/), **90 dated learning records** in [`learnings/`](../../learnings/), **78 behavioral evaluation prompts** under [`plugins/agent-workflow/evals/`](../../plugins/agent-workflow/evals/) and **31 test source files** under [`test/`](../../test/). Counts describe tracked sources, not runtime evaluation scores.
 
 The knowledge flow is **dated learning → reviewed practice → generated KB index/bundles → on-demand skill or project context**. `kb/tools/` is an index of *documented tools, plugins and skills*, **not an installed-tools manifest**. Its 40 entries are:
 
@@ -107,10 +109,11 @@ Generated KB outputs are [`kb/INDEX.md`](../../kb/INDEX.md), [`kb/index.jsonl`](
 
 **Root entry points:** [`setup-user.sh`](../../setup-user.sh) installs user-scoped Claude capabilities; [`sync-to-repos.sh`](../../sync-to-repos.sh) opens or updates reviewable downstream sync PRs; [`scripts/check-sync.mjs`](../../scripts/check-sync.mjs) performs read-only drift checks.
 
-Other tracked scripts (8 total):
+Other tracked scripts (9 total):
 
 - [`scripts/build-kb.mjs`](../../scripts/build-kb.mjs)
 - [`scripts/check-added-comments.mjs`](../../scripts/check-added-comments.mjs)
+- [`scripts/check-doc-drift.mjs`](../../scripts/check-doc-drift.mjs)
 - [`scripts/check-product-passport.mjs`](../../scripts/check-product-passport.mjs)
 - [`scripts/check-public.mjs`](../../scripts/check-public.mjs)
 - [`scripts/check-sync.mjs`](../../scripts/check-sync.mjs)
