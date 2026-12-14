@@ -1,76 +1,61 @@
 # Agentic Workflow
 
-**Plan, build, review and ship software with AI assistants that work from evidence.**
+**A set of rules, skills and checks that make AI coding assistants work from evidence instead of guesses.** It runs in Claude Code and ChatGPT.
 
-Agentic Workflow is a modular product-engineering toolkit for **Claude Code and ChatGPT**. It combines specialized skills, reusable engineering practices, architecture and visual-design methods, knowledge management, and end-to-end delivery guidance.
+## What this repo is
 
-It favors one capable assistant using the right skill for the job over rigid processes or unnecessary multi-agent orchestration. **Code and observed behavior take precedence over documentation; tests and real user journeys determine correctness.**
+This is the source of Agentic Workflow. It holds three things:
 
-For everyday implementation, [Delivery Loop](plugins/agent-workflow/skills/delivery-loop/SKILL.md) uses **Frame–Propose–Evaluate (FPE)** as lightweight, iterative reasoning. High-risk or ambiguous decisions can trigger independent read-only critics under [Model Delegation](plugins/agent-workflow/skills/model-delegation/SKILL.md), with an optional judge to reconcile findings. One executive retains responsibility, and agent agreement never substitutes for observed evidence. These are instructions, not an always-running multi-agent service.
+1. **Skills.** Short how-to guides an AI assistant loads when a task needs one, such as reviewing security, choosing the right tests or shipping a pull request. There are 24.
+2. **Practices.** Rules learned from real mistakes. Each one traces back to a dated note ([`learnings/`](learnings/)) and the evidence behind it ([`kb/`](kb/)).
+3. **Checks.** Small hooks and scripts that run on their own. One example: a check that blocks a push that would publish something private.
+
+It also holds the tools that package all of this for Claude Code and ChatGPT, and copy it into your own projects.
+
+## What problem it solves
+
+AI assistants lose context, skip tests and say "done" when the work is not. Agentic Workflow gives them a working method: read the code first, make the smallest sound change, prove it works, leave a record.
+
+The core rule: **code and observed behavior beat documentation. Tests and real user journeys decide what is correct.**
+
+## How a task goes
+
+1. **Frame.** Read the code, the tests and the instructions. State the outcome and how to prove it.
+2. **Propose.** Pick the smallest sound change.
+3. **Evaluate.** Check the real behavior. If the evidence disproves the plan, start again from step 1.
+
+This loop is called Frame, Propose, Evaluate (FPE). It lives in the [Delivery Loop](plugins/agent-workflow/skills/delivery-loop/SKILL.md) skill. For risky or unclear decisions, independent read-only reviewers can critique the plan first, and an optional judge can reconcile them ([Model Delegation](plugins/agent-workflow/skills/model-delegation/SKILL.md)). One agent stays responsible. Reviewers agreeing never replaces a passing test.
+
+These are instructions, not a service that runs in the background. Installing them does **not** grant repository access, credentials, browser access, MCP connections or background execution.
 
 ## What it helps you do
 
 | Capability | What it covers |
 | --- | --- |
-| **Architecture and product understanding** | Map features and dependencies, detect architecture drift, investigate root causes, and keep implementation-backed product maps. |
-| **Development and delivery** | Plan scoped changes, edit existing code, manage issues and PRs, recover CI, and carry work through verified handover. |
-| **Design and diagrams** | Review real UI output, iterate on visual improvements, and produce editable Mermaid architecture, process, and sequence diagrams. |
-| **Knowledge and research** | Build source-grounded knowledge bases, retrieve curated practices, capture learnings, and design retrieval and MCP integrations. |
-| **Agent coordination** | Select useful skills or tools, delegate only when warranted, preserve progress across sessions, and manage context efficiently. |
-| **Cost and operations** | Review GitHub Actions and Netlify costs, audit plugin installation, and maintain disciplined release workflows. |
-
-The [Product Passport](docs/product-passport/README.md) includes an editable [Mermaid architecture map](docs/product-passport/README.md#architecture-and-responsibility-boundaries) and a [complete source inventory](docs/product-passport/inventory.md) of skills, plugins, agents, scripts, knowledge, CI, sync and release boundaries.
-
-Skills are invoked selectively. Installing the package does **not** grant repository access, credentials, browser capabilities, MCP connections, or background execution.
+| **Understand a product** | Map each feature to the code that owns it, spot architecture drift and find root causes. |
+| **Build and ship** | Plan a scoped change, edit existing code, manage issues and pull requests, recover failing CI and hand work over cleanly. |
+| **Design and diagrams** | Review the real rendered UI, improve it step by step and draw editable architecture, process and sequence diagrams. |
+| **Knowledge and research** | Build knowledge bases that cite their sources, look up proven practices and capture new lessons. |
+| **Coordinate agents** | Pick the right skill or tool, delegate only when it pays off, keep progress across sessions and save tokens. |
+| **Cost and operations** | Review GitHub Actions and Netlify costs, audit plugin installs and keep releases disciplined. |
 
 ## Choose an edition
 
 | | **Claude Workflow** | **ChatGPT Agentic Workflow** |
 | --- | --- | --- |
-| Source version | `2026.12.14` | `2026.12.14` (account installation stays private) |
-| Skills | 24 canonical engineering, story, design, writing, testing and security skills | The same 24 canonical skills, adapted for ChatGPT |
-| Environment | Claude Code | ChatGPT |
-| Integration | Claude-specific setup, agents, hooks, and optional project sync | Skills and curated knowledge using the tools available in ChatGPT |
+| Source version | `2026.12.14` | `2026.12.14` (the account installation stays private) |
+| Skills | 24 skills for engineering, stories, design, writing, testing and security | The same 24 skills, adapted for ChatGPT |
+| Runs in | Claude Code | ChatGPT |
+| Extras | Hooks, an optional review agent and optional project sync | Skills and curated knowledge, using the tools ChatGPT has |
 | Package | [Claude source](plugins/agent-workflow/) | [ChatGPT package](portable/agentic-workflow/) |
 
-The editions share canonical engineering guidance and a coordinated release version, but **not identical runtime capabilities**. Workflow Lite is historical and not part of the maintained distribution.
-
-## Plugin ecosystem
-
-The marketplace provides the unified workflow and pinned UI tooling:
-
-| Plugin | Purpose |
-| --- | --- |
-| `agentic-workflow` | Full Claude Code edition of Agentic Workflow (24 canonical engineering, story, design, writing, testing and security skills). Published as `claude-workflow` through 2026.11.3. |
-| `21st` | Pinned, externally maintained UI tooling. |
-| `ponytail` | Optional native upstream plugin, pinned to 5.4.0 for the model-independent Lean + Ponytail profile. |
-
-**Names:** the repository is `ogfrench/fpe-agentic-workflow`; the Claude and ChatGPT plugin IDs remain `agentic-workflow`, with the existing FPE logo. A repository rename does not rename or republish installed plugins.
-
-The full **ChatGPT `agentic-workflow`** edition is packaged separately and does not require these Claude marketplace entries.
-
-## Core skills
-
-| Area | Skills |
-| --- | --- |
-| Architecture and products | [Architecture Gardener](plugins/agent-workflow/skills/architecture-gardener/SKILL.md), [Product Passport](plugins/agent-workflow/skills/product-passport/SKILL.md), [Diagram Craft](plugins/agent-workflow/skills/diagram-craft/SKILL.md) |
-| Implementation and delivery | [Delivery Loop](plugins/agent-workflow/skills/delivery-loop/SKILL.md), [Issue Management](plugins/agent-workflow/skills/issue-management/SKILL.md), [Session Continuity](plugins/agent-workflow/skills/session-continuity/SKILL.md) |
-| Quality and security | [Test Strategy](plugins/agent-workflow/skills/test-strategy/SKILL.md), [Security Review](plugins/agent-workflow/skills/security-review/SKILL.md) |
-| Engineering knowledge | [Best Practices](plugins/agent-workflow/skills/best-practices/SKILL.md), [Learning Loop](plugins/agent-workflow/skills/learning-loop/SKILL.md), [Knowledge Base Builder](plugins/agent-workflow/skills/knowledge-base-builder/SKILL.md) |
-| Design and experience | [Visual Loop](plugins/agent-workflow/skills/visual-loop/SKILL.md), [Plugin Experience Design](plugins/agent-workflow/skills/plugin-experience-design/SKILL.md) |
-| Orchestration and efficiency | [Model Delegation](plugins/agent-workflow/skills/model-delegation/SKILL.md), [Token Efficiency](plugins/agent-workflow/skills/token-efficiency/SKILL.md), [Actions Cost](plugins/agent-workflow/skills/actions-cost/SKILL.md), [Netlify Cost](plugins/agent-workflow/skills/netlify-cost/SKILL.md) |
-
-Three shared skills, **Presentation Story**, **Presentation Design** and **Design System Adapter**, support narrative work and independent authoring when appropriate. **Visual Loop** incorporates visual-restraint review. A named specialist such as frogViz owns its real template/build/export pipeline. Independent critique, implementation proof, release handover and setup checks now route to the relevant canonical skills on both hosts. Read the [plugin product map](plugins/agent-workflow/skills/product-passport/references/plugin-product-map.md) for ownership, boundaries, and routing.
-
-**Optional testing reference:** [mobile-agent-testers](https://github.com/pierridotite/mobile-agent-testers) illustrates parallel mobile persona testing. Its exploratory findings complement, rather than replace, repeatable regression tests. It is not part of this plugin or required CI; see [DUNE testing guidance](docs/dune.md#5-testing-and-independent-proof).
-
-See the [full DUNE Engineering handbook](docs/dune.md) for the Product Passport loop, paved paths, verification, CI, releases, and active-repository adoption. The handbook links the [Claude plugin](plugins/agent-workflow/) and [ChatGPT plugin source](portable/agentic-workflow/). DUNE strengthens existing skills; it is not a new plugin or mandatory agent.
+Both editions share the same engineering guidance and release version. They do **not** have the same abilities: hooks, agents and project sync exist only in Claude Code.
 
 ## Get started
 
 ### Claude Code
 
-From a reviewed checkout:
+From a checkout you have reviewed:
 
 ```bash
 git clone https://github.com/ogfrench/fpe-agentic-workflow.git
@@ -78,49 +63,94 @@ cd fpe-agentic-workflow
 bash setup-user.sh
 ```
 
-This installs supported user-level Claude Code skills and plugin configuration. Project setup is separate: `sync-to-repos.sh` copies managed skills into selected repositories and adds a bounded standing-instructions block only to their chosen root instruction files. An existing `AGENTS.md`-only repository remains single-source; projects can specify `instruction_entrypoints` in their own `.claude/agentic-workflow-sync.json`. Plugin activation remains project-owned under `.claude/settings.json`; the central sync no longer enables third-party plugins by default. Existing repository instructions remain intact, and later syncs update only managed sections. Installation and synchronization are explicit actions, not automatic consequences of merging a PR. Validate an existing project checkout with `node scripts/check-sync.mjs /path/to/project --json` from this central checkout. The read-only checker verifies the downstream fingerprint and detects canonical skill, knowledge, or settings changes even inside the short commit buffer; an open sync PR is not evidence of merged or current copies.
+This installs the skills and plugin settings for your user account. Setting up a project is a separate step:
 
-See the [full Claude Code setup and sync guide](docs/maintainers-guide.md#claude-code-installation-and-repository-sync) for cloud sessions, local overrides, drift checking, and rollback.
+- `sync-to-repos.sh` copies the managed skills into the repositories you choose and adds a small block of standing instructions to their root instruction files.
+- Existing instructions stay as they are. Later syncs only touch the managed sections.
+- A repo that only has `AGENTS.md` stays single-source. A project can name its own instruction files in `.claude/agentic-workflow-sync.json`.
+- Each project decides which plugins to turn on in `.claude/settings.json`. The sync no longer enables third-party plugins by default.
+- Installing and syncing are choices you make. Merging a pull request never does either.
+- To check a project, run `node scripts/check-sync.mjs /path/to/project --json` from this checkout. It is read-only and reports copies that are out of date or edited by hand. An open sync pull request does not prove the copies are current.
 
-For the optional model-independent Lean + native Ponytail configuration, see the [explicit installation and verification steps](docs/maintainers-guide.md#lean--native-ponytail-explicit-opt-in). No automatic activation in synced projects.
+More detail, including cloud sessions, local overrides and rollback, is in the [Claude Code setup and sync guide](docs/maintainers-guide.md#claude-code-installation-and-repository-sync). The optional Lean + native Ponytail setup has its own [opt-in steps](docs/maintainers-guide.md#lean--native-ponytail-explicit-opt-in). Nothing turns it on automatically in synced projects.
 
 ### ChatGPT
 
-Use the full [Agentic Workflow ChatGPT edition](portable/agentic-workflow/). It contains 24 canonical skills, their references, and curated public engineering knowledge.
+Use the [ChatGPT edition](portable/agentic-workflow/). It has the 24 skills, their references and curated public engineering knowledge.
 
-The ChatGPT plugin remains a private account installation, even when its ZIP is published as a GitHub release download. Since `v2026.11.10`, the release workflow attaches validated Claude and ChatGPT archives with a shared SHA-256 file. The older `v2026.11.9` release is immutable and contains only the Claude ZIP. See the [installation and update flow](docs/agentic-workflow-chatgpt.md).
+The ChatGPT plugin stays a private account install, even when its ZIP is published as a GitHub release download. Each release attaches validated Claude and ChatGPT archives with one SHA-256 checksum file. See the [install and update flow](docs/agentic-workflow-chatgpt.md).
 
-## Native PR delivery
+## The 24 skills
 
-Use the existing Delivery Loop with native Claude Code shipping when available
-and authorized. Other hosts retain their own tool-based delivery path. Managed
-review, remediation and approval policies are opt-in, not installed or synced
-by this repository. See the [shipping contract](plugins/agent-workflow/skills/delivery-loop/references/native-shipping.md).
+| Area | Skills |
+| --- | --- |
+| Understand the product | [Product Passport](plugins/agent-workflow/skills/product-passport/SKILL.md) maps features to code and proof. [Architecture Gardener](plugins/agent-workflow/skills/architecture-gardener/SKILL.md) finds drift and root causes. [Diagram Craft](plugins/agent-workflow/skills/diagram-craft/SKILL.md) draws editable diagrams. |
+| Build and ship | [Delivery Loop](plugins/agent-workflow/skills/delivery-loop/SKILL.md) takes a change from plan to handover. [Issue Management](plugins/agent-workflow/skills/issue-management/SKILL.md) scopes issues. [Session Continuity](plugins/agent-workflow/skills/session-continuity/SKILL.md) keeps progress across chats. [Release Readiness](plugins/agent-workflow/skills/release-readiness/SKILL.md) checks the final commit before release. |
+| Quality and security | [Test Strategy](plugins/agent-workflow/skills/test-strategy/SKILL.md) picks the right tests. [Security Review](plugins/agent-workflow/skills/security-review/SKILL.md) checks access, secrets and untrusted input. |
+| Knowledge | [Best Practices](plugins/agent-workflow/skills/best-practices/SKILL.md) looks up proven rules. [Learning Loop](plugins/agent-workflow/skills/learning-loop/SKILL.md) turns lessons into rules. [Knowledge Base Builder](plugins/agent-workflow/skills/knowledge-base-builder/SKILL.md) builds searchable knowledge bases. |
+| Design and presentations | [Visual Loop](plugins/agent-workflow/skills/visual-loop/SKILL.md) inspects real rendered UI. [Presentation Story](plugins/agent-workflow/skills/presentation-story/SKILL.md), [Presentation Design](plugins/agent-workflow/skills/presentation-design/SKILL.md) and [Design System Adapter](plugins/agent-workflow/skills/design-system-adapter/SKILL.md) build and style slides and pages. [Plugin Experience Design](plugins/agent-workflow/skills/plugin-experience-design/SKILL.md) plans plugin install and onboarding. |
+| Writing | [Deslopify](plugins/agent-workflow/skills/deslopify/SKILL.md), [Frogify](plugins/agent-workflow/skills/frogify/SKILL.md) and [Humanizer](plugins/agent-workflow/skills/humanizer/SKILL.md) edit text so it reads naturally. |
+| Agents and cost | [Model Delegation](plugins/agent-workflow/skills/model-delegation/SKILL.md) decides when to delegate. [Token Efficiency](plugins/agent-workflow/skills/token-efficiency/SKILL.md) cuts wasted tokens. [Actions Cost](plugins/agent-workflow/skills/actions-cost/SKILL.md) and [Netlify Cost](plugins/agent-workflow/skills/netlify-cost/SKILL.md) review CI and hosting bills. |
 
-## How it works
+Independent review, implementation proof, release handover and setup checks are handled by these same skills on both hosts. The [plugin product map](plugins/agent-workflow/skills/product-passport/references/plugin-product-map.md) shows who owns what and how tasks are routed.
 
-**Canonical skills and practices → host-specific package → explicit installation → real-task verification.**
+## What is DUNE?
 
-- The canonical engineering skills live in [`plugins/agent-workflow/skills/`](plugins/agent-workflow/skills/).
-- Reviewed lessons and practices live in [`learnings/`](learnings/) and [`kb/`](kb/). The generated knowledge index supports targeted lookup instead of loading everything into every task.
-- A task router ([`plugins/agent-workflow/route/`](plugins/agent-workflow/route/)) recommends context, model tier, verification and, for secret-logging prompts, the security review skill. Two advisory hooks use it: a prompt hook prints the recommendation, and a Stop hook flags new explanatory comments, workarounds without an issue and dependencies without an ADR. The prompt hook appends one metadata line per prompt (tier, model, context, skill, length, a hash of the project, never the prompt text) to `~/.claude/route-log.jsonl`; set `ROUTE_LOG=off` to disable it. `node scripts/route-report.mjs` summarizes the log. Sync also installs `.github/workflows/dune-comments.yml` in a repo that has a `.github` folder and none yet: it reports newly added explanatory comments on each pull request without failing it. Remove `"--advisory"` in that file to make it block. Policy: a greenfield repo blocks from the start; an existing repo stays advisory and moves to blocking once its added-comment annotations have stayed clean through normal maintenance.
-- The Claude Code setup can integrate skills, hooks, agents, and project sync; the ChatGPT builder adapts skills for a skills-only host.
-- A source merge, passing CI, installed plugin, and proven end-user outcome are separate milestones.
+DUNE is the method this repo uses to change a product safely:
+
+**Start at the Product Passport, check the owning code, change one path, prove real behavior, update the map.**
+
+The [Product Passport](docs/product-passport/README.md) is a map from each feature to the code that owns it and the test that proves it. DUNE says to read that code before you edit, add a test for the change, and update the map afterwards.
+
+DUNE is deliberately **not** a skill, a plugin or an agent, and nothing "invokes" it. It is a written contract ([the DUNE handbook](docs/dune.md)) that shows up in three places:
+
+- **In this repo, always.** A short DUNE block in `CLAUDE.md` is loaded every session.
+- **In any project with the skills installed, when a task loads one.** [Delivery Loop](plugins/agent-workflow/skills/delivery-loop/SKILL.md), [Product Passport](plugins/agent-workflow/skills/product-passport/SKILL.md) and [Architecture Gardener](plugins/agent-workflow/skills/architecture-gardener/SKILL.md) each have a short DUNE section. Skills load only when a task calls for them or you ask for one by name.
+- **On every pull request.** The [pull request template](.github/pull_request_template.md) has a "DUNE impact" section.
+
+The standing instructions that sync copies into other projects do not mention DUNE. The [pruning note](docs/agentic-workflow-pruning-2026-11-13.md) records the decision not to add a separate DUNE skill or agent.
+
+## How the Claude Code setup works
+
+The flow is: **canonical skills and practices, then a package for each host, then an install you choose, then a check on real tasks.**
+
+- The skills live in [`plugins/agent-workflow/skills/`](plugins/agent-workflow/skills/).
+- Reviewed lessons live in [`learnings/`](learnings/) and [`kb/`](kb/). A generated index lets an assistant look up one rule instead of loading everything. Start at `kb/INDEX.md`.
+- A task router ([`plugins/agent-workflow/route/`](plugins/agent-workflow/route/)) suggests the context to load, the model tier and the checks to run. For prompts about logging secrets it also names the security skill.
+- Two advisory hooks use the router. A prompt hook prints the suggestion. A Stop hook flags new explanatory comments, workarounds without an issue and new dependencies without a recorded decision.
+- The prompt hook writes one metadata line per prompt to `~/.claude/route-log.jsonl`: tier, model, context, skill, length and a hash of the project. It never stores the prompt text. Set `ROUTE_LOG=off` to turn this off, and run `node scripts/route-report.mjs` for a summary.
+- Sync also adds `.github/workflows/dune-comments.yml` to a repo that has a `.github` folder and no such file. It reports new explanatory comments on each pull request without failing it. Remove `"--advisory"` from that file to make it block. A new repo should block from the start. An existing repo stays advisory until its added-comment warnings stay clean through normal maintenance.
+- A source merge, a passing CI run, an installed plugin and a proven end-user result are four separate milestones. Treat them separately.
+
+### Shipping pull requests
+
+Delivery Loop uses Claude Code's native shipping when it is available and you have authorized it. Other hosts use their own tools. Managed review, fix and approval policies are opt-in, and this repo does not install or sync them. See the [shipping contract](plugins/agent-workflow/skills/delivery-loop/references/native-shipping.md).
+
+## Plugins in the marketplace
+
+| Plugin | Purpose |
+| --- | --- |
+| `agentic-workflow` | The full Claude Code edition (24 skills). Published as `claude-workflow` through 2026.11.3. |
+| `21st` | Pinned UI tooling maintained by someone else. |
+| `ponytail` | An optional upstream plugin, pinned to 5.4.0, for the Lean + Ponytail setup. |
+
+The repository is `ogfrench/fpe-agentic-workflow`. The plugin ID stays `agentic-workflow`, with the existing FPE logo. Renaming the repo does not rename or republish installed plugins.
 
 ## Documentation
 
-- [Plugin product map](plugins/agent-workflow/skills/product-passport/references/plugin-product-map.md): ecosystem, skill ownership, supported hosts, release boundaries.
-- [Repository engineering and maintainer guide](docs/maintainers-guide.md): architecture, setup, sync, knowledge base, maintenance, CI, and security.
-- [ChatGPT edition and packaging](docs/agentic-workflow-chatgpt.md): contents, capability contract, installation, and integrity checks.
-- [Host capability standards](docs/host-capability-standards.md): what instructions, available tools, and verification can actually do.
-- [Skill evaluations](plugins/agent-workflow/evals/README.md): behavioral evaluation cases and acceptance boundaries.
-- [Contributing](CONTRIBUTING.md): PR requirements, tests, and privacy controls.
+- [Plugin product map](plugins/agent-workflow/skills/product-passport/references/plugin-product-map.md): skill ownership, supported hosts and release boundaries.
+- [Product Passport](docs/product-passport/README.md): the architecture map and the [full source inventory](docs/product-passport/inventory.md).
+- [DUNE handbook](docs/dune.md): the change loop, verification, CI and releases.
+- [Maintainer guide](docs/maintainers-guide.md): architecture, setup, sync, knowledge base, CI and security.
+- [ChatGPT edition](docs/agentic-workflow-chatgpt.md): contents, install and integrity checks.
+- [Host capability standards](docs/host-capability-standards.md): what instructions, tools and checks can and cannot do on each host.
+- [Skill evaluations](plugins/agent-workflow/evals/README.md): the test cases behind the skills.
+- [Contributing](CONTRIBUTING.md): pull request rules, tests and privacy controls.
 
 ## Releases
 
-**Public releases:** [Latest GitHub release](https://github.com/ogfrench/fpe-agentic-workflow/releases/latest).
-Each published dual-host release includes separately validated Claude and ChatGPT ZIPs and their checksums. See [versioned release notes](docs/releases/) for changes and explicit acceptance limits. Source, package, published release and installed-host acceptance are different states; published archives do not update existing account installations.
+[Latest GitHub release](https://github.com/ogfrench/fpe-agentic-workflow/releases/latest). Each dual-host release has separately validated Claude and ChatGPT ZIPs and their checksums. [Release notes](docs/releases/) list the changes and what was not verified. Source, package, published release and installed host are different states. A published archive does not update an existing account installation.
 
-Both full editions follow `YYYY.MM.N` CalVer and are checked for version parity. The standalone presentation-craft plugin is retired; its content is part of Agentic Workflow. The writing skills ship inside Agentic Workflow; the old standalone marketplace entries are retired. The published first release uses the historical tag `v.2026.11.1`; future Git tags use the convention `vYYYY.MM.N` (no dot after `v`). See [release conventions](docs/maintainers-guide.md#release-versioning-and-publication).
+Both editions use `YYYY.MM.N` versions and are checked for version parity. Tags use `vYYYY.MM.N`. See the [release conventions](docs/maintainers-guide.md#release-versioning-and-publication).
 
-This repository is public by design. Private client code, research corpora, credentials, and project-specific evidence belong in their owning repositories.
+This repository is public by design. Private client code, research data, credentials and project-specific evidence belong in the repositories that own them.
