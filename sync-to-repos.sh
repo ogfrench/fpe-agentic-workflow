@@ -55,7 +55,7 @@ merge_pr() {
 sync_open_pr() {
   gh pr list --repo "$1" --head "$BRANCH" --base "$2" --state open \
     --json headRefOid,baseRefOid,isCrossRepository,mergeable \
-    -q 'if length == 1 then .[0] | select(.isCrossRepository == false and .mergeable == "MERGEABLE") | [.headRefOid, .baseRefOid] | join(" ") else empty end'
+    -q 'if length == 0 then "none" elif length == 1 and (.[0] | .isCrossRepository == false and .mergeable == "MERGEABLE") then .[0] | [.headRefOid, .baseRefOid] | join(" ") else "blocked" end'
 }
 
 sync_status() {
@@ -73,13 +73,13 @@ sync_one() {
   base="$(gh repo view "$repo" --json defaultBranchRef -q .defaultBranchRef.name)"
   dir="$work/${repo##*/}"
   gh repo clone "$repo" "$dir" -- --quiet --depth 1 --branch "$base" 2>/dev/null
-  local preserve="${SYNC_PRESERVE_EXISTING:-0}" expected="" expected_base="" base_sha="" pr_state generated
+  local preserve="${SYNC_PRESERVE_EXISTING:-0}" expected="" expected_base="" base_sha="" pr_state generated common integrated mode
   base_sha="$(git -C "$dir" rev-parse HEAD)"
   if [[ "$preserve" == 1 ]]; then
     pr_state="$(sync_open_pr "$repo" "$base")"
     read -r expected expected_base <<<"$pr_state"
     if [[ ! "$expected" =~ ^[0-9a-f]{40}$ || "$expected_base" != "$base_sha" ]]; then
-      if [[ "$(sync_status "$dir")" == current ]]; then
+      if [[ "$pr_state" == none && "$(sync_status "$dir")" == current ]]; then
         echo "   already in sync"
         return 0
       fi
@@ -135,6 +135,11 @@ sync_one() {
   done <<<"$managed"
 
   if git -C "$dir" diff --cached --quiet; then
+    if [[ "$preserve" == 1 ]] && ! git -C "$dir" diff --quiet "$base_sha" "$expected" -- \
+      .claude/skills .claude/agents .claude/commands .claude/route .claude/claude-code-setup.json; then
+      echo "   stopped: managed files cannot be verified or have local edits"
+      return 1
+    fi
     echo "   already in sync"
     return 0
   fi
@@ -144,7 +149,7 @@ sync_one() {
   local moved
   moved="$(git -C "$dir" diff --cached -U0 -- .claude/claude-code-setup.json | grep -E '^[+-]' \
            | grep -vE '^(\+\+\+|---) ' | grep -v '"source_revision"' || true)"
-  if [[ "$before" == current && -z "$moved" \
+  if [[ "$preserve" != 1 && "$before" == current && -z "$moved" \
         && "$(git -C "$dir" diff --cached --name-only)" == ".claude/claude-code-setup.json" ]]; then
     echo "   in sync within the buffer: only the recorded commit would move"
     return 0
@@ -182,30 +187,40 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
   if [[ "$preserve" == 1 ]]; then
     generated="$(git -C "$dir" rev-parse HEAD)"
     local paths=()
-    mapfile -d '' -t paths < <(git -C "$dir" diff --name-only -z "$base_sha" "$generated")
+    mapfile -d '' -t paths < <(git -C "$dir" diff --no-renames --name-only -z "$base_sha" "$generated")
     for rel in "${paths[@]}"; do
-      if [[ "$rel" != ".claude/claude-code-setup.json" &&
-            ! "$rel" =~ ^\.claude/(skills|agents|commands|route)/ ]]; then
+      mode="$(git -C "$dir" --literal-pathspecs ls-tree "$generated" -- "$rel" | cut -d' ' -f1)"
+      if [[ "$mode" != 100644 ||
+            ( "$rel" != ".claude/claude-code-setup.json" &&
+              ! "$rel" =~ ^\.claude/(skills|agents|commands|route)/ ) ]]; then
         echo "   stopped: update touches files outside the verified copy set"
         return 1
       fi
     done
-    if git -C "$dir" diff --quiet "$generated" "$expected" -- "${paths[@]}"; then
+    if git -C "$dir" --literal-pathspecs diff --quiet "$generated" "$expected" -- "${paths[@]}"; then
       echo "   the open sync PR already has this"
       return 0
+    fi
+    common="$(git -C "$dir" merge-base "$base_sha" "$expected")"
+    if ! git -C "$dir" --literal-pathspecs diff --quiet "$common" "$expected" -- "${paths[@]}"; then
+      echo "   stopped: managed files cannot be verified or have local edits"
+      return 1
     fi
     git -C "$dir" checkout -q --detach "$expected"
     if ! git -C "$dir" merge -q --no-edit "$base_sha"; then
       echo "   stopped: sync PR conflicts with its base"
       return 1
     fi
-    if ! git -C "$dir" diff --quiet "$base_sha" HEAD -- "${paths[@]}"; then
+    if ! git -C "$dir" --literal-pathspecs diff --quiet "$base_sha" HEAD -- "${paths[@]}"; then
       echo "   stopped: managed files cannot be verified or have local edits"
       return 1
     fi
+    integrated="$(git -C "$dir" rev-parse HEAD)"
     if ! git -C "$dir" cherry-pick "$generated" > /dev/null ||
+       ! cmp -s <(git -C "$dir" diff --no-renames --name-only -z "$base_sha" "$generated") \
+                <(git -C "$dir" diff --no-renames --name-only -z "$integrated" HEAD) ||
        ! git -C "$dir" merge-base --is-ancestor "$expected" HEAD ||
-       ! git -C "$dir" diff --quiet "$generated" HEAD -- "${paths[@]}" ||
+       ! git -C "$dir" --literal-pathspecs diff --quiet "$generated" HEAD -- "${paths[@]}" ||
        [[ "$(sync_status "$dir")" != current ]]; then
       echo "   stopped: managed files cannot be verified or have local edits"
       return 1

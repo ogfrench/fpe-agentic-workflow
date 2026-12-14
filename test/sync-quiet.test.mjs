@@ -112,6 +112,12 @@ test("preserving an existing sync PR fast-forwards and refuses conflict or local
     git("-C", work, "commit", "-qm", "Preserve an existing branch edit");
     git("-C", work, "push", "-q", "origin", branch);
     const original = tip();
+    git("-C", work, "switch", "-q", "main");
+    fs.writeFileSync(path.join(work, "base-only.txt"), "Keep this newer default commit.\n");
+    git("-C", work, "add", "base-only.txt");
+    git("-C", work, "commit", "-qm", "Advance the default independently");
+    git("-C", work, "push", "-q", "origin", "main");
+    git("-C", work, "switch", "-q", branch);
     fs.writeFileSync(path.join(bin, "gh"), [
       "#!/usr/bin/env bash",
       'case "$1 $2" in',
@@ -126,12 +132,26 @@ test("preserving an existing sync PR fast-forwards and refuses conflict or local
     assert.equal(conflict.status, 1);
     assert.match(conflict.stdout, /no single conflict-free/);
     assert.equal(tip(), original);
+    git("-C", work, "switch", "-q", "main");
+    fs.writeFileSync(path.join(work, "local.txt"), "Incompatible content on default.\n");
+    git("-C", work, "add", "local.txt");
+    git("-C", work, "commit", "-qm", "Conflict with the protected branch");
+    git("-C", work, "push", "-q", "origin", "main");
+    const realConflict = run();
+    assert.equal(realConflict.status, 1);
+    assert.match(realConflict.stdout, /conflicts with its base/);
+    assert.equal(tip(), original);
+    git("-C", work, "rm", "local.txt");
+    git("-C", work, "commit", "-qm", "Remove conflicting default file");
+    git("-C", work, "push", "-q", "origin", "main");
+    git("-C", work, "switch", "-q", branch);
     const compatible = run();
     assert.equal(compatible.status, 0, compatible.stderr + compatible.stdout);
     assert.match(compatible.stdout, /updated the open PR without rewriting history/);
     const updated = tip();
     assert.notEqual(updated, original);
-    assert.equal(git("--git-dir=" + origin, "rev-parse", updated + "^"), original);
+    git("--git-dir=" + origin, "merge-base", "--is-ancestor", original, updated);
+    assert.equal(git("--git-dir=" + origin, "show", updated + ":base-only.txt"), "Keep this newer default commit.");
     assert.equal(git("--git-dir=" + origin, "show", updated + ":local.txt"), "Keep this branch-only edit.");
     const rerun = run();
     assert.equal(rerun.status, 0, rerun.stderr + rerun.stdout);
@@ -148,6 +168,16 @@ test("preserving an existing sync PR fast-forwards and refuses conflict or local
     const refusal = run();
     assert.equal(refusal.status, 1);
     assert.match(refusal.stdout, /managed files cannot be verified or have local edits/);
+    assert.equal(tip(), edited);
+    git("-C", work, "switch", "-q", "main");
+    const knowledge = path.join(work, ".claude/knowledge", "branch-only.md");
+    fs.writeFileSync(knowledge, "Keep this target knowledge.\n");
+    git("-C", work, "add", knowledge);
+    git("-C", work, "commit", "-qm", "Add target knowledge");
+    git("-C", work, "push", "-q", "origin", "main");
+    const protectedKnowledge = run();
+    assert.equal(protectedKnowledge.status, 1);
+    assert.match(protectedKnowledge.stdout, /outside the verified copy set/);
     assert.equal(tip(), edited);
     assert.equal(run({ MERGE: "1" }).status, 1);
   } finally {
