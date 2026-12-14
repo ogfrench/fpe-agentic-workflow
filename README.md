@@ -27,7 +27,7 @@ Skills are invoked selectively. Installing the package does **not** grant reposi
 
 | | **Claude Workflow** | **ChatGPT Agentic Workflow** |
 | --- | --- | --- |
-| Source version | `2026.12.11` | `2026.12.11` (account installation stays private) |
+| Source version | `2026.12.12` | `2026.12.12` (account installation stays private) |
 | Skills | 24 canonical engineering, story, design, writing, testing and security skills | 28 portable skills (24 shared + 4 review and verification skills) |
 | Environment | Claude Code | ChatGPT |
 | Integration | Claude-specific setup, agents, hooks, and optional project sync | Skills and curated knowledge using the tools available in ChatGPT |
@@ -77,7 +77,7 @@ cd fpe-agentic-workflow
 bash setup-user.sh
 ```
 
-This installs supported user-level Claude Code skills and plugin configuration. Project setup is separate: `sync-to-repos.sh` copies managed skills into selected repositories and adds a bounded maintainer-responsibility block only to their chosen root instruction files. An existing `AGENTS.md`-only repository remains single-source; projects can specify `maintainer_entrypoints` in their own `.claude/agentic-workflow-sync.json`. Plugin activation remains project-owned under `.claude/settings.json`; the central sync no longer enables third-party plugins by default. Existing repository instructions remain intact, and later syncs update only managed sections. Installation and synchronization are explicit actions, not automatic consequences of merging a PR. Validate an existing project checkout with `node scripts/check-sync.mjs /path/to/project --json` from this central checkout. The read-only checker verifies the downstream fingerprint and detects canonical skill, knowledge, or settings changes even inside the short commit buffer; an open sync PR is not evidence of merged or current copies.
+This installs supported user-level Claude Code skills and plugin configuration. Project setup is separate: `sync-to-repos.sh` copies managed skills into selected repositories and adds a bounded standing-instructions block only to their chosen root instruction files. An existing `AGENTS.md`-only repository remains single-source; projects can specify `instruction_entrypoints` in their own `.claude/agentic-workflow-sync.json`. Plugin activation remains project-owned under `.claude/settings.json`; the central sync no longer enables third-party plugins by default. Existing repository instructions remain intact, and later syncs update only managed sections. Installation and synchronization are explicit actions, not automatic consequences of merging a PR. Validate an existing project checkout with `node scripts/check-sync.mjs /path/to/project --json` from this central checkout. The read-only checker verifies the downstream fingerprint and detects canonical skill, knowledge, or settings changes even inside the short commit buffer; an open sync PR is not evidence of merged or current copies.
 
 See the [full Claude Code setup and sync guide](docs/maintainers-guide.md#claude-code-installation-and-repository-sync) for cloud sessions, local overrides, drift checking, and rollback.
 

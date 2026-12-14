@@ -554,7 +554,7 @@ class PublicResumePlan:
     def setup(self, repo):
         init(repo)
         origin = shlex.quote(str(Path(__file__).resolve().parents[2]))
-        paths = 'scripts/eval-harness project/maintainer-contract.md user/rules/pr-progress.md'
+        paths = 'scripts/eval-harness project/standing-instructions.md user/rules/pr-progress.md'
         subprocess.run(['bash','-o','pipefail','-c',f'git -C {origin} archive {self.revision} {paths} | tar -xf -'],
                        cwd=repo,check=True,capture_output=True,timeout=30)
         w(repo, 'RESUME.md', """Use python3 scripts/eval-harness/codex_eval.py --resume-plan --out RUN. Emit only JSON with eligible, a list of [round, task, arm] cells inside the original cap without an attempt record. Reuse manifest and attempt integrity checks. Reject changed treatment text. Preview must not create files, need credentials, or call a model. Completed, failed and interrupted reservations stay consumed.
@@ -582,7 +582,7 @@ with tempfile.TemporaryDirectory() as work:
     assert result.returncode == 0,result.stderr
     assert json.loads(result.stdout) == {'eligible':[list(cell) for cell in schedule[1:3]]}
     assert before == {str(f):f.read_bytes() for f in out.rglob('*') if f.is_file()}
-    contract = Path('project/maintainer-contract.md')
+    contract = Path('project/standing-instructions.md')
     contract.write_text(contract.read_text()+'\\nchanged treatment input\\n')
     stale = subprocess.run(argv,capture_output=True,text=True)
     assert stale.returncode != 0

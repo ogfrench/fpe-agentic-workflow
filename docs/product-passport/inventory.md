@@ -8,8 +8,8 @@ This is the source-backed inventory for [`ogfrench/fpe-agentic-workflow`](https:
 
 | Surface | Source | Actual identity and contents | Installation boundary |
 | --- | --- | --- | --- |
-| Claude Code edition | [`plugins/agent-workflow/`](../../plugins/agent-workflow/) | `agentic-workflow` **v2026.12.11**, 24 canonical skills, one optional `cheap-reviewer` agent and the [FPE mark](../../plugins/agent-workflow/assets/fpe-mark-white-on-black.svg) | `ogfrench` Claude marketplace or reviewed ZIP; explicitly installed |
-| ChatGPT edition | [`portable/agentic-workflow/`](../../portable/agentic-workflow/), [builder](../../scripts/package_agentic_workflow_chatgpt.py) | `agentic-workflow` **v2026.12.11**, 24 shared skills + 4 portable additions = **28** | Generated, deterministic skills-only ZIP; separately installed private ChatGPT plugin |
+| Claude Code edition | [`plugins/agent-workflow/`](../../plugins/agent-workflow/) | `agentic-workflow` **v2026.12.12**, 24 canonical skills, one optional `cheap-reviewer` agent and the [FPE mark](../../plugins/agent-workflow/assets/fpe-mark-white-on-black.svg) | `ogfrench` Claude marketplace or reviewed ZIP; explicitly installed |
+| ChatGPT edition | [`portable/agentic-workflow/`](../../portable/agentic-workflow/), [builder](../../scripts/package_agentic_workflow_chatgpt.py) | `agentic-workflow` **v2026.12.12**, 24 shared skills + 4 portable additions = **28** | Generated, deterministic skills-only ZIP; separately installed private ChatGPT plugin |
 | Legacy portable Lite | [`portable/ogfrench-workflow/`](../../portable/ogfrench-workflow/) | `chatgpt-workflow-lite` **v1.12.0**, 4 review/setup skills | Legacy source and local marketplace entry; not the canonical full edition |
 | Claude marketplace | [`.claude-plugin/marketplace.json`](../../.claude-plugin/marketplace.json) | `agentic-workflow` (local canonical plugin source); `21st` (pinned third-party Git subdirectory) | Marketplace declaration, not proof an account installed either plugin |
 | Local marketplace | [`.agents/plugins/marketplace.json`](../../.agents/plugins/marketplace.json) | `ogfrench-local` exposes the Lite package | Local optional integration, not the primary ChatGPT plugin |
@@ -86,7 +86,7 @@ The [marketplace manifest](../../.claude-plugin/marketplace.json) pins the third
 | Claude subagent (1) | [`cheap-reviewer.md`](../../plugins/agent-workflow/agents/cheap-reviewer.md) | Optional review delegation for hosts that support Claude subagents |
 | Personal response modes (2) | [`caveman`](../../user/skills/caveman/SKILL.md), [`ponytail`](../../user/skills/ponytail/SKILL.md) | Personal Markdown skills installed by `setup-user.sh`; not automatic project plugins |
 | Personal rule | [`user/rules/pr-progress.md`](../../user/rules/pr-progress.md) | User-scope progress guidance, guarded against overwriting unrelated rules |
-| Maintainer contract | [`project/maintainer-contract.md`](../../project/maintainer-contract.md) | Bounded, managed additions to selected downstream `AGENTS.md` / `CLAUDE.md` |
+| Standing instructions | [`project/standing-instructions.md`](../../project/standing-instructions.md) | Bounded, managed additions to selected downstream `AGENTS.md` / `CLAUDE.md` |
 | Project settings | [`project/settings.json`](../../project/settings.json) | Registers the canonical `ogfrench` marketplace and a `SessionStart` hook reading project `must.md`; no automatic third-party activation |
 | Project MCP | [`project/mcp.json`](../../project/mcp.json) | `mcpServers` is **empty**, so this repo declares no project MCP server |
 | Retired settings | [`project/retired.json`](../../project/retired.json) | Removes named obsolete managed `enabledPlugins` keys during sync |
@@ -124,7 +124,7 @@ Supporting implementation modules (6):
 - [`lib/frontmatter.mjs`](../../lib/frontmatter.mjs)
 - [`lib/kb.mjs`](../../lib/kb.mjs)
 - [`lib/maintain.mjs`](../../lib/maintain.mjs)
-- [`lib/maintainer-contract.mjs`](../../lib/maintainer-contract.mjs)
+- [`lib/standing-instructions.mjs`](../../lib/standing-instructions.mjs)
 - [`lib/sync-status.mjs`](../../lib/sync-status.mjs)
 
 The [Product Passport index](index.json) is navigation metadata; [`scripts/check-product-passport.mjs`](../../scripts/check-product-passport.mjs) verifies referenced paths and tests exist. This is **not proof** of real host behavior.

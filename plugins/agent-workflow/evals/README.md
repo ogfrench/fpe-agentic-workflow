@@ -104,7 +104,7 @@ consequential and discrepant cases. Budget and authorize model spend before
 execution. A screening result is not a statistically conclusive comparison.
 Report paired task-level results and uncertainty, not just averages.
 
-Measure the shared maintainer contract and user rule before/after, using source
+Measure the shared standing instructions and user rule before/after, using source
 characters for a reproducible static proxy (pinned baseline: 4314 characters;
 40% reduction budget: 2588 characters), and the actual assembled host context
 separately. Target at least 40% less shared mandatory text and a 20% reduction
