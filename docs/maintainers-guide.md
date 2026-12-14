@@ -252,6 +252,12 @@ Unless you tick merge, nothing is merged: the PRs wait for you. Weekly, not on e
 refresh re-runs the target repo's CI, which costs minutes in a private repo. The same gate
 applies as by hand: only a `main` that passed `check` is synced.
 
+If a sync PR has branch commits the bot cannot replace, use the manual workflow
+with **preserve_existing** on and **merge** off. It only fast-forwards an
+existing, conflict-free same-repository PR after checking its managed snapshot.
+It stops on a moved branch, a conflict or modified managed files. Review each
+resulting PR and its required checks before merging.
+
 Logs here are public and the repo list is not, so the bot runs with `SYNC_QUIET=1`. It prints
 `repo 3 of 9` and a count, never a name, a PR link or an error's text. A failed repo is named
 by its position in the list: run `bash sync-to-repos.sh owner/name` on the laptop to see why.

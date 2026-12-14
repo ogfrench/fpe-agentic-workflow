@@ -52,6 +52,14 @@ merge_pr() {
   fi
 }
 
+sync_status() {
+  node --input-type=module -e '
+    const { pathToFileURL } = await import("node:url");
+    const { checkSync } = await import(pathToFileURL(process.argv[1]).href);
+    console.log(checkSync(process.argv[2]).status);
+  ' "$HERE/lib/sync-status.mjs" "$1" 2>/dev/null || echo unknown
+}
+
 # One repo, in its own process, so a failure aborts that repo and nothing else.
 sync_one() {
   local repo="$1" stacks="${2:-}" base dir renamed="" odd managed rel out url remote_sha
@@ -59,14 +67,36 @@ sync_one() {
   base="$(gh repo view "$repo" --json defaultBranchRef -q .defaultBranchRef.name)"
   dir="$work/${repo##*/}"
   gh repo clone "$repo" "$dir" -- --quiet --depth 1 --branch "$base" 2>/dev/null
-  git -C "$dir" checkout -q -b "$BRANCH"
+  local preserve="${SYNC_PRESERVE_EXISTING:-0}" expected="" pr_state
+  if [[ "$preserve" == 1 ]]; then
+    pr_state="$(gh pr list --repo "$repo" --head "$BRANCH" --base "$base" --state open \
+      --json headRefOid,isCrossRepository,mergeable \
+      -q 'if length == 1 then .[0] | select(.isCrossRepository == false and .mergeable == "MERGEABLE") | .headRefOid else empty end')"
+    if [[ ! "$pr_state" =~ ^[0-9a-f]{40}$ ]]; then
+      if [[ "$(sync_status "$dir")" == current ]]; then
+        echo "   already in sync"
+        return 0
+      fi
+      echo "   stopped: no single conflict-free same-repository sync PR"
+      return 1
+    fi
+    expected="$pr_state"
+    git -C "$dir" fetch -q --depth 1 origin "$BRANCH"
+    if [[ "$(git -C "$dir" rev-parse FETCH_HEAD)" != "$expected" ]]; then
+      echo "   stopped: sync branch moved"
+      return 1
+    fi
+    git -C "$dir" checkout -q -b "$BRANCH" "$expected"
+  else
+    git -C "$dir" checkout -q -b "$BRANCH"
+  fi
   # What the repo held before this sync: a hand-edited copy is about to be overwritten.
   local before
-  before="$(node --input-type=module -e '
-    const { pathToFileURL } = await import("node:url");
-    const { checkSync } = await import(pathToFileURL(process.argv[1]).href);
-    console.log(checkSync(process.argv[2]).status);
-  ' "$HERE/lib/sync-status.mjs" "$dir" 2>/dev/null || echo unknown)"
+  before="$(sync_status "$dir")"
+  if [[ "$preserve" == 1 && "$before" != current && "$before" != outdated ]]; then
+    echo "   stopped: managed files cannot be verified or have local edits"
+    return 1
+  fi
 
   # `.CLAUDE` works on Windows and macOS but Claude on Linux (cloud sessions)
   # only reads `.claude`. Rename through git, in two steps, or a case-insensitive
@@ -136,6 +166,24 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
   if [[ "${DRY_RUN:-0}" == 1 ]]; then
     [[ "${SYNC_QUIET:-0}" == 1 ]] || git -C "$dir" show --stat --format=%s HEAD | sed 's/^/   /'
     [[ -n "${KEEP:-}" ]] && cp -r "$dir" "$KEEP/"
+    return 0
+  fi
+
+  if [[ "$preserve" == 1 ]]; then
+    if [[ "$(sync_status "$dir")" != current ]]; then
+      echo "   stopped: managed files cannot be verified or have local edits"
+      return 1
+    fi
+    remote_sha="$(git -C "$dir" ls-remote origin "refs/heads/$BRANCH" | cut -f1)"
+    if [[ "$remote_sha" != "$expected" ]]; then
+      echo "   stopped: sync branch moved"
+      return 1
+    fi
+    if ! git -C "$dir" push -q origin "HEAD:refs/heads/$BRANCH"; then
+      echo "   stopped: fast-forward push refused"
+      return 1
+    fi
+    echo "   updated the open PR without rewriting history"
     return 0
   fi
 
@@ -212,6 +260,11 @@ $edited}
   fi
 }
 
+if [[ "${SYNC_PRESERVE_EXISTING:-0}" == 1 && "${MERGE:-0}" == 1 ]]; then
+  echo "Preserving sync branches and auto-merging in the same run is not supported." >&2
+  exit 1
+fi
+
 if [[ "${1:-}" == "--one" ]]; then
   sync_one "$2" "${3:-}"
   exit
@@ -270,7 +323,9 @@ for line in "${repos[@]}"; do
       grep -qE '^   (opened|updated)' <<<"$out" && changed=$((changed + 1))
       grep -qx '   merged' <<<"$out" && merged=$((merged + 1))
     else
-      echo "   failed (run it from a laptop to see why)"
+      if ! grep -xE '   stopped: (no single conflict-free same-repository sync PR|sync branch moved|managed files cannot be verified or have local edits|fast-forward push refused)' <<<"$out"; then
+        echo "   failed (run it from a laptop to see why)"
+      fi
       failed+=("$n")
     fi
   else

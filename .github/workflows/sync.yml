@@ -26,6 +26,11 @@ on:
         type: boolean
         default: false
 
+      preserve_existing:
+        description: Fast-forward existing conflict-free sync PRs without rewriting history; leave merge unchecked
+        type: boolean
+        default: false
+
 permissions:
   contents: read
   actions: read
@@ -78,6 +83,7 @@ jobs:
           GATE_GH_TOKEN: ${{ github.token }}
           SYNC_REPOS: ${{ secrets.SYNC_REPOS }}
           SYNC_QUIET: "1"
+          SYNC_PRESERVE_EXISTING: ${{ inputs.preserve_existing && '1' || '0' }}
           DRAFT: "1"
           # Empty on the scheduled run, so it never merges.
           MERGE: ${{ inputs.merge && '1' || '0' }}
