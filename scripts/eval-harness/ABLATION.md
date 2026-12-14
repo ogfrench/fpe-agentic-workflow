@@ -36,3 +36,15 @@ All arms, including losers and incomplete cells, in one table with per-task coun
 ## Not claimed
 
 Anything about Sol, Luna, other models, other task types, or what the skills do on their intended problems (stale evidence, interrupted sessions, trust boundaries).
+
+## Addendum 1: widened pool (registered after the first screen, before any ablation cell)
+
+The first screen (25 SymPy tasks, `A-off`, 3 runs each, seed 47) produced 4 qualifying tasks (15346, 15678, 20154, 21055), below the minimum of 6, so the ablation did not run.
+
+This addendum widens the pool and changes nothing else:
+
+- **New tasks.** Every SWE-bench Lite SymPy task not yet used, at version 1.4 or later (older versions fail on the container's Python). Each must pass the oracle checks (no-op fails exactly the issue tests, reference passes all) or it is dropped and listed.
+- **Screen.** Same as before: `A-off`, 3 runs per task, serial, one frozen harness copy, new seed. All new tasks are screened in full; there is no early stop once enough qualify.
+- **Qualifying tasks.** The 4 from the first screen plus new tasks passing 1 or 2 of 3. The minimum of 6 total and the decision rule above are unchanged.
+- **If still fewer than 6.** The ablation does not run and the shortfall is reported.
+- **Arms, rounds, seed discipline.** Unchanged.
