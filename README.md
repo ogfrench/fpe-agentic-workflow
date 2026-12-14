@@ -102,7 +102,13 @@ DUNE is the method this repo uses to change a product safely:
 
 The [Product Passport](docs/product-passport/README.md) is a map from each feature to the code that owns it and the test that proves it. DUNE says to read that code before you edit, add a test for the change, and update the map afterwards.
 
-DUNE is deliberately **not** a skill, a plugin or an agent. It is a short written contract ([the DUNE handbook](docs/dune.md)) plus lines inside Delivery Loop and Product Passport. That way it is always in view instead of waiting for a router to load it, and there is nothing new to install. The [pruning note](docs/agentic-workflow-pruning-2026-11-13.md) records the decision.
+DUNE is deliberately **not** a skill, a plugin or an agent, and nothing "invokes" it. It is a written contract ([the DUNE handbook](docs/dune.md)) that shows up in three places:
+
+- **In this repo, always.** A short DUNE block in `CLAUDE.md` is loaded every session.
+- **In any project with the skills installed, when a task loads one.** [Delivery Loop](plugins/agent-workflow/skills/delivery-loop/SKILL.md), [Product Passport](plugins/agent-workflow/skills/product-passport/SKILL.md) and [Architecture Gardener](plugins/agent-workflow/skills/architecture-gardener/SKILL.md) each have a short DUNE section. Skills load only when a task calls for them or you ask for one by name.
+- **On every pull request.** The [pull request template](.github/pull_request_template.md) has a "DUNE impact" section.
+
+The standing instructions that sync copies into other projects do not mention DUNE. The [pruning note](docs/agentic-workflow-pruning-2026-11-13.md) records the decision not to add a separate DUNE skill or agent.
 
 ## How the Claude Code setup works
 
