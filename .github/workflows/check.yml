@@ -20,6 +20,8 @@ jobs:
           node-version: 22
       - name: Validate Product Passport references (not runtime proof)
         run: node scripts/check-product-passport.mjs
+      - name: Check docs against code
+        run: node scripts/check-doc-drift.mjs
       - name: Block newly added source comments
         if: github.event_name == 'pull_request'
         env:

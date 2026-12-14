@@ -1,0 +1,4 @@
+# Paths that exist in downstream repos after a sync, not in this source repo.
+.claude/skills/session-continuity/SKILL.md
+.claude/agentic-workflow-sync.json
+.github/workflows/dune-comments.yml

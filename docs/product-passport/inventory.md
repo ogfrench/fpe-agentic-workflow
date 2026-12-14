@@ -95,7 +95,7 @@ The [marketplace manifest](../../.claude-plugin/marketplace.json) pins the third
 
 ## Knowledge, evaluations and tests
 
-The repository contains **55 curated practice cards** in [`kb/practices/`](../../kb/practices/), **40 tool-reference cards** in [`kb/tools/`](../../kb/tools/), **89 dated learning records** in [`learnings/`](../../learnings/), **77 behavioral evaluation prompts** under [`plugins/agent-workflow/evals/`](../../plugins/agent-workflow/evals/) and **30 test source files** under [`test/`](../../test/). Counts describe tracked sources, not runtime evaluation scores.
+The repository contains **55 curated practice cards** in [`kb/practices/`](../../kb/practices/), **40 tool-reference cards** in [`kb/tools/`](../../kb/tools/), **90 dated learning records** in [`learnings/`](../../learnings/), **77 behavioral evaluation prompts** under [`plugins/agent-workflow/evals/`](../../plugins/agent-workflow/evals/) and **31 test source files** under [`test/`](../../test/). Counts describe tracked sources, not runtime evaluation scores.
 
 The knowledge flow is **dated learning → reviewed practice → generated KB index/bundles → on-demand skill or project context**. `kb/tools/` is an index of *documented tools, plugins and skills*, **not an installed-tools manifest**. Its 40 entries are:
 
@@ -107,10 +107,11 @@ Generated KB outputs are [`kb/INDEX.md`](../../kb/INDEX.md), [`kb/index.jsonl`](
 
 **Root entry points:** [`setup-user.sh`](../../setup-user.sh) installs user-scoped Claude capabilities; [`sync-to-repos.sh`](../../sync-to-repos.sh) opens or updates reviewable downstream sync PRs; [`scripts/check-sync.mjs`](../../scripts/check-sync.mjs) performs read-only drift checks.
 
-Other tracked scripts (8 total):
+Other tracked scripts (9 total):
 
 - [`scripts/build-kb.mjs`](../../scripts/build-kb.mjs)
 - [`scripts/check-added-comments.mjs`](../../scripts/check-added-comments.mjs)
+- [`scripts/check-doc-drift.mjs`](../../scripts/check-doc-drift.mjs)
 - [`scripts/check-product-passport.mjs`](../../scripts/check-product-passport.mjs)
 - [`scripts/check-public.mjs`](../../scripts/check-public.mjs)
 - [`scripts/check-sync.mjs`](../../scripts/check-sync.mjs)

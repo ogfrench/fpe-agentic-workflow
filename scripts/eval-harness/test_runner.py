@@ -280,4 +280,18 @@ class RunnerTests(unittest.TestCase):
         out=subprocess.run([sys.executable,'-c','import sympy_lite,harness;print(sorted(n for n in harness.TASKS if n.startswith("lite-")))'],cwd=Path(__file__).parent,env=env,capture_output=True,text=True)
         self.assertEqual((out.returncode,out.stdout.strip()),(0,'[]'))
 
+    def test_series_table_selects_only_mid_difficulty_tasks(self):
+        import series_table as T
+        with tempfile.TemporaryDirectory() as d:
+            for task,oks in {'t-easy':(1,1,1),'t-mid':(1,0,1),'t-hard':(0,0,0),'t-short':(1,0)}.items():
+                for i,ok in enumerate(oks,1):
+                    cell=Path(d)/f'{i}-{task}-A-off';cell.mkdir()
+                    (cell/'result.json').write_text(json.dumps({'task':task,'arm':'A-off','round':i,'status':'valid' if ok else 'agent_budget_exhausted','ok':bool(ok),'reported_cost_usd':0.01,'wall_seconds':1}))
+            rows=T.load([d])
+            self.assertEqual(T.qualifying(rows,exclude=()),['t-mid'])
+            self.assertEqual(T.qualifying(rows,exclude=('t-mid',)),[])
+            self.assertEqual(T.summary(rows,lambda r:r['arm'])['A-off']['budget_exhausted'],5)
+            s=T.summary(rows,lambda r:r['arm'])['A-off']
+            self.assertEqual((s['mean_uncached'],s['mean_cache_read'],s['mean_output']),(0,0,0))
+
 if __name__=='__main__': unittest.main()
