@@ -13,6 +13,14 @@
 # repo that already has the synced copy.
 set -uo pipefail
 
+native_ponytail=false
+case "${1:-}" in
+  --ponytail-native) native_ponytail=true ;;
+  '') ;;
+  *) printf 'Usage: %s [--ponytail-native]\n' "$0" >&2; exit 2 ;;
+esac
+if (($# > 1)); then exit 2; fi
+
 CONFIG="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd)"
 if [[ ! -f "$SRC/user/plugins.txt" ]]; then
@@ -22,7 +30,7 @@ if [[ ! -f "$SRC/user/plugins.txt" ]]; then
 fi
 
 failed=()
-# Retire third-party personal plugins so their legacy hooks stop loading.
+# Remove retired personal plugins and any previous Ponytail pin before optional reinstall.
 # Detect before uninstalling to keep new-machine setup idempotent.
 for p in caveman@ogfrench ponytail@ogfrench; do
   # Consume all plugin-list output: grep -q can trigger SIGPIPE under pipefail.
@@ -43,6 +51,10 @@ while read -r p; do
   [[ -z "$p" || "$p" == \#* ]] && continue
   claude plugin install "$p" --scope user >/dev/null 2>&1 || failed+=("$p")
 done < "$SRC/user/plugins.txt"
+
+if $native_ponytail; then
+  claude plugin install ponytail@ogfrench --scope user >/dev/null 2>&1 || failed+=("ponytail@ogfrench")
+fi
 
 # This repo is public: in a real clone, turn on the hook that refuses to push anything private.
 if git -C "$SRC" rev-parse --git-dir >/dev/null 2>&1 && [[ -d "$SRC/.githooks" ]]; then
