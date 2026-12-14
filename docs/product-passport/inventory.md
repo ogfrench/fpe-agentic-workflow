@@ -79,7 +79,7 @@ These are the exact entries in [`user/plugins.txt`](../../user/plugins.txt), con
 
 The [marketplace manifest](../../.claude-plugin/marketplace.json) pins the third-party `21st` plugin to its upstream Git SHA. Other official-marketplace versions and their live installation status are host-managed; this repository does not claim to pin or independently verify them.
 
-Optional native Ponytail is installed at user scope only with `setup-user.sh --ponytail-native`; it is not an entry in the default `user/plugins.txt`. Real-host acceptance is pending. See the [Haiku-first profile](../maintainers-guide.md#lean--native-ponytail-haiku-first-explicit-opt-in).
+Optional native Ponytail is installed at user scope only with `setup-user.sh --ponytail-native`; it is not an entry in the default `user/plugins.txt`. Real-host acceptance is pending. See the [Lean + native Ponytail profile](../maintainers-guide.md#lean--native-ponytail-explicit-opt-in).
 
 ## Other agent, instructions and configuration
 
