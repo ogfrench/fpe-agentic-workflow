@@ -53,9 +53,11 @@ merge_pr() {
 }
 
 sync_open_pr() {
-  gh pr list --repo "$1" --head "${3:-$BRANCH}" --base "$2" --state open \
-    --json headRefOid,baseRefOid,isCrossRepository,mergeable \
-    -q 'if length == 0 then "none" elif length == 1 and (.[0] | .isCrossRepository == false and .mergeable == "MERGEABLE") then .[0] | [.headRefOid, .baseRefOid] | join(" ") else "blocked" end'
+  local base="$2"
+  gh pr list --repo "$1" --head "${3:-$BRANCH}" --state open \
+    --json headRefOid,baseRefOid,baseRefName,isCrossRepository,mergeable \
+    -q 'if length == 0 then "none" elif length == 1 and (.[0] | .isCrossRepository == false and .mergeable == "MERGEABLE") then .[0] | [.headRefOid, .baseRefOid, .baseRefName] | join(" ") else "blocked" end' \
+    | awk -v base="$base" 'NF == 3 && $3 == base {print $1, $2; next} $0 == "none" {print; next} {print "blocked"}'
 }
 
 sync_status() {
@@ -69,7 +71,7 @@ sync_status() {
 # One repo, in its own process, so a failure aborts that repo and nothing else.
 sync_one() {
   local repo="$1" stacks="${2:-}" base dir renamed="" odd managed rel out url remote_sha
-  local original_branch="$BRANCH" BRANCH="$BRANCH" fresh=0 alternate alternate_state
+  local original_branch="$BRANCH" BRANCH="$BRANCH" fresh=0 alternate alternate_state protected_tip
   local work; work="$(mktemp -d)"; trap 'rm -rf "$work"' RETURN
   base="$(gh repo view "$repo" --json defaultBranchRef -q .defaultBranchRef.name)"
   dir="$work/${repo##*/}"
@@ -91,6 +93,11 @@ sync_one() {
         if [[ "$(sync_status "$dir")" == current ]]; then
           echo "   already in sync"
           return 0
+        fi
+        protected_tip="$(git -C "$dir" ls-remote origin "refs/heads/$original_branch" | cut -f1)"
+        if [[ ! "$protected_tip" =~ ^[0-9a-f]{40}$ ]]; then
+          echo "   stopped: no existing protected branch to replace"
+          return 1
         fi
         if [[ -n "$(git -C "$dir" ls-remote origin "refs/heads/$BRANCH")" ]]; then
           echo "   stopped: replacement branch already exists without an open PR"
@@ -221,6 +228,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
       if [[ "$(sync_open_pr "$repo" "$base" "$original_branch")" != none ||
             "$(sync_open_pr "$repo" "$base")" != none ||
             "$(git -C "$dir" ls-remote origin "refs/heads/$base" | cut -f1)" != "$base_sha" ||
+            "$(git -C "$dir" ls-remote origin "refs/heads/$original_branch" | cut -f1)" != "$protected_tip" ||
             "$(sync_status "$dir")" != current ]]; then
         echo "   stopped: sync branch or base moved"
         return 1
@@ -258,7 +266,10 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
         echo "   stopped: managed files cannot be verified or have local edits"
         return 1
       fi
-      if [[ "$(sync_open_pr "$repo" "$base")" != "$pr_state" ]]; then
+      local other_branch="$alternate"
+      [[ "$BRANCH" == "$alternate" ]] && other_branch="$original_branch"
+      if [[ "$(sync_open_pr "$repo" "$base")" != "$pr_state" ||
+            "$(sync_open_pr "$repo" "$base" "$other_branch")" != none ]]; then
         echo "   stopped: sync branch or base moved"
         return 1
       fi
@@ -270,6 +281,10 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
       return 0
     fi
   else
+    if [[ "$(sync_open_pr "$repo" "$base" "${BRANCH}-preserved")" != none ]]; then
+      echo "   stopped: a protected replacement PR is open"
+      return 1
+    fi
 
     # The branch is ours to overwrite only if its tip is one of our sync commits.
     remote_sha="$(git -C "$dir" ls-remote origin "refs/heads/$BRANCH" | cut -f1)"
@@ -321,6 +336,21 @@ $edited}
   local ready=() f
   for f in ${flags[@]+"${flags[@]}"}; do [[ "$f" == --draft ]] || ready+=("$f"); done
   create() { gh pr create --repo "$repo" --base "$base" --head "$BRANCH" --title "$SUBJECT" --body "$body" "$@" 2>&1; }
+  if [[ "$fresh" == 1 ]]; then
+    if ! out="$(create ${flags[@]+"${flags[@]}"})"; then
+      echo "   stopped: replacement PR creation refused; branch retained"
+      return 1
+    fi
+    url="$(grep -o 'https://github.com/[^ ]*/pull/[0-9]*' <<<"$out" | tail -1 || true)"
+    if [[ -z "$url" || "$(gh pr view "$url" --json state,headRefOid,baseRefOid,isCrossRepository \
+      -q 'if .state == "OPEN" and .isCrossRepository == false then [.headRefOid,.baseRefOid] | join(" ") else "blocked" end')" != "$generated $base_sha" ]]; then
+      echo "   stopped: replacement PR head or base was not verified"
+      return 1
+    fi
+    echo "   opened a PR on the replacement branch"
+    [[ "${SYNC_QUIET:-0}" == 1 ]] || echo "   $url"
+    return 0
+  fi
   if out="$(create ${flags[@]+"${flags[@]}"})"; then
     echo "   opened a PR"
   elif [[ "${DRAFT:-0}" == 1 ]] && grep -qi "draft" <<<"$out" \
@@ -408,7 +438,7 @@ for line in "${repos[@]}"; do
       grep -qE '^   (opened|updated)' <<<"$out" && changed=$((changed + 1))
       grep -qx '   merged' <<<"$out" && merged=$((merged + 1))
     else
-      if ! grep -xE '   stopped: (no single conflict-free same-repository sync PR|more than one sync PR candidate|replacement branch already exists without an open PR|sync branch or base moved|sync PR conflicts with its base|update touches files outside the verified copy set|managed files cannot be verified or have local edits|fast-forward push refused)' <<<"$out"; then
+      if ! grep -xE '   stopped: (no single conflict-free same-repository sync PR|more than one sync PR candidate|replacement branch already exists without an open PR|no existing protected branch to replace|a protected replacement PR is open|replacement PR creation refused; branch retained|replacement PR head or base was not verified|sync branch or base moved|sync PR conflicts with its base|update touches files outside the verified copy set|managed files cannot be verified or have local edits|fast-forward push refused)' <<<"$out"; then
         echo "   failed (run it from a laptop to see why)"
       fi
       failed+=("$n")

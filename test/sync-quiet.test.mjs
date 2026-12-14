@@ -124,14 +124,26 @@ test("preserving an existing sync PR fast-forwards and refuses conflict or local
       '  "repo view") echo main ;;',
       '  "repo clone") git clone -q --depth 1 --branch main "file://$ORIGIN" "$4" ;;',
       '  "pr list") while (($#)); do if [[ "$1" == --head ]]; then ref="$2"; break; fi; shift; done',
-      '    if [[ "$ref" == *-preserved || "$FIXTURE_PR_OK" == none ]]; then echo none',
+      '    if [[ "$ref" == *-preserved && "$FIXTURE_ALT_OPEN" == 1 ]]; then echo blocked',
+      '    elif [[ "$ref" == *-preserved || "$FIXTURE_PR_OK" == none ]]; then echo none',
       '    elif [[ "$FIXTURE_PR_OK" == 0 ]]; then echo blocked',
-      '    else printf "%s %s\\n" "$(git --git-dir="$ORIGIN" rev-parse "$ref")" "$(git --git-dir="$ORIGIN" rev-parse main)"; fi ;;',
-      '  "pr create") echo https://example.invalid/fixture/pull/1 ;;',
+      '    elif [[ "$FIXTURE_PR_OK" == other-base ]]; then printf "%s %s other-base\\n" "$(git --git-dir="$ORIGIN" rev-parse "$ref")" "$(git --git-dir="$ORIGIN" rev-parse main)"',
+      '    else printf "%s %s main\\n" "$(git --git-dir="$ORIGIN" rev-parse "$ref")" "$(git --git-dir="$ORIGIN" rev-parse main)"; fi ;;',
+      '  "pr create") if [[ "$FIXTURE_CREATE_COLLISION" == 1 ]]; then echo already exists; exit 1; fi; echo https://github.com/fixture/consumer/pull/1 ;;',
+      '  "pr view") printf "%s %s\\n" "$(git --git-dir="$ORIGIN" rev-parse chore/fpe-agentic-workflow-sync-preserved)" "$(git --git-dir="$ORIGIN" rev-parse main)" ;;',
       '  *) exit 91 ;;',
       "esac",
       "",
     ].join("\n"), { mode: 0o755 });
+    const otherBase = run({ FIXTURE_PR_OK: "other-base" });
+    assert.equal(otherBase.status, 1);
+    assert.match(otherBase.stdout, /no single conflict-free/);
+    assert.equal(tip(), original);
+    const raced = run({ FIXTURE_PR_OK: "none", FIXTURE_CREATE_COLLISION: "1" });
+    assert.equal(raced.status, 1);
+    assert.match(raced.stdout, /replacement PR creation refused/);
+    assert.equal(tip(), original);
+    git("--git-dir=" + origin, "update-ref", "-d", "refs/heads/" + branch + "-preserved");
     const newPr = run({ FIXTURE_PR_OK: "none" });
     assert.equal(newPr.status, 0, newPr.stderr + newPr.stdout);
     assert.match(newPr.stdout, /opened a PR/);
@@ -142,6 +154,10 @@ test("preserving an existing sync PR fast-forwards and refuses conflict or local
     assert.equal(collision.status, 1);
     assert.match(collision.stdout, /replacement branch already exists/);
     assert.equal(git("--git-dir=" + origin, "rev-parse", branch + "-preserved"), freshTip);
+    const scheduledDuplicate = run({ SYNC_PRESERVE_EXISTING: "0", FIXTURE_ALT_OPEN: "1" });
+    assert.equal(scheduledDuplicate.status, 1);
+    assert.match(scheduledDuplicate.stdout, /protected replacement PR is open/);
+    assert.equal(tip(), original);
     const conflict = run({ FIXTURE_PR_OK: "0" });
     assert.equal(conflict.status, 1);
     assert.match(conflict.stdout, /no single conflict-free/);
