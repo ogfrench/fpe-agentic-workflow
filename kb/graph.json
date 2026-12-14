@@ -2908,6 +2908,20 @@
         "plugins/agent-workflow/route/route.mjs",
         "plugins/agent-workflow/route/hook.mjs"
       ]
+    },
+    {
+      "id": "2026-12-14-docs-drift-needs-a-script",
+      "type": "learning",
+      "summary": "Instruction and README drift needs a deterministic check, not a reviewer",
+      "tags": [
+        "docs",
+        "drift",
+        "agents"
+      ],
+      "status": "raw",
+      "source": "a private project",
+      "tokens": 412,
+      "promoted_to": []
     }
   ],
   "edges": [
