@@ -96,7 +96,8 @@ test("setup-user migrates user scope with a fake CLI, without fetching old modes
     const nativeCalls = fs.readFileSync(log, "utf8");
     assert.equal(nativeCalls.split("\n").filter((line) => line === "plugin install ponytail@ogfrench --scope user").length, 1);
     assert.ok(nativeCalls.indexOf("plugin uninstall ponytail@ogfrench") < nativeCalls.indexOf("plugin install ponytail@ogfrench"));
-    assert.ok(!nativeCalls.includes("plugin install caveman@ogfrench"));
+    assert.deepEqual(nativeCalls.split("\n").filter((line) => line.startsWith("plugin install ")), ["plugin install ponytail@ogfrench --scope user"]);
+    assert.ok(!nativeCalls.includes("plugin marketplace add anthropics/claude-plugins-official"));
   } finally {
     fs.rmSync(temp, { recursive: true, force: true });
   }
