@@ -57,3 +57,16 @@ Screen 2 produced 11 qualifying tasks in total (the 4 from the first screen plus
 - **Halts.** The runner halts on any non-valid cell other than `agent_budget_exhausted`. All halts were `infrastructure_error` cells caused by the one-completion rule (a session that starts a background test run emits an extra result event). Each halted shard was resumed with the original command, unchanged, and no cell was re-run or re-seeded.
 - **Not pooled.** A serial partial run, a four-shard run that contended on four cores, and a two-shard aside exist as separate directories and are excluded from every table.
 - **Reporting.** Timed-out runs report no usage. Token and cost means are taken over runs with usage, and a "no usage" column is reported. Invalid cells are listed per arm. The selection bias from the one-completion rule (arms or tasks where the agent runs tests in the background lose cells) is flagged in the report.
+
+## Addendum 3: Sonnet re-check of the carried-forward arm (registered before any cell runs)
+
+The Haiku ablation carried `B-native` forward for cost only. "Carry forward" means test again on Sonnet. This addendum registers that re-test and changes no rule.
+
+- **Model.** `claude-sonnet-5-5`, reduced isolation, same harness, caps, prompt and grader as the Haiku series. Never pooled with Haiku, Sol or Luna.
+- **Tasks.** The same 11 SymPy tasks as the Haiku ablation. They were selected on Haiku calibration, so this is a re-test on a stronger model, not on fresh tasks. A fresh-task confirmation needs a second repository in the harness and is a separate series.
+- **Arms.** `B-off` (reference) and `B-native`. No other arm runs. Splitting `B-native` into its rule text and its repository map needs a new arm in the harness and is out of scope here.
+- **Design.** 3 rounds, task blocks shuffled with a fixed seed, arm order shuffled inside each block, seed 83, 66 runs, 420 second cap, three task-partitioned shards. Halted shards are resumed unchanged. Shards that contend with other load are not pooled.
+- **Rule.** The pre-registered rule above, applied to `B-native` against `B-off`, paired by task.
+- **Inconclusive if.** More than 60% of `B-off` runs end in a timeout, because pass rate then measures finishing in time. This is reported as inconclusive, not as a result.
+- **Reporting.** Counts per arm, uncached input, cache read, output, cost per run and cost per pass, a no-usage column, timeouts per arm, invalid cells per arm and the background-run selection bias.
+- **Not claimed.** Anything about fresh tasks, other task types, Sol, Luna or Haiku.
