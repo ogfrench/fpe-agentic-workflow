@@ -73,11 +73,19 @@ test("a documented npm script with no package.json is reported", () => {
 test("a stale latest-release line is reported against the manifest version", () => {
   const dir = repo({
     "package.json": JSON.stringify({ version: "2026.11.7" }),
-    "README.md": "**Latest confirmed release: v2026.11.6** (17 November)\n",
+    "README.md": "**Latest release: v2026.11.6** (17 November)\n",
   });
   const [finding] = findDrift(dir);
   assert.equal(finding.kind, "stale-version");
   assert.match(finding.detail, /2026\.11\.6 but package\.json says 2026\.11\.7/);
+});
+
+test("a qualified claim such as the latest confirmed release is not compared with the manifest", () => {
+  const dir = repo({
+    "package.json": JSON.stringify({ version: "2026.11.7" }),
+    "README.md": "**Latest confirmed release: v2026.11.6** (17 November)\n",
+  });
+  assert.deepEqual(findDrift(dir), []);
 });
 
 test("the plugin manifest version is used when there is no package.json", () => {

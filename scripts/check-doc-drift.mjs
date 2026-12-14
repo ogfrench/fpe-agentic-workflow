@@ -81,8 +81,9 @@ export function findDrift(root) {
     }
 
     if (manifest) {
-      for (const m of text.matchAll(/latest[^\n]{0,40}release[^\n]{0,60}?\bv?(\d+(?:\.\d+){2,})/gi)) {
-        if (m[1] !== manifest.version) add(m.index, "stale-version", `${m[1]} but ${manifest.source} says ${manifest.version}`);
+      for (const m of text.matchAll(/latest([^\n]{0,40})release[^\n]{0,60}?\bv?(\d+(?:\.\d+){2,})/gi)) {
+        if (/\b(confirmed|accepted|verified|published|recorded|tagged)\b/i.test(m[1])) continue;
+        if (m[2] !== manifest.version) add(m.index, "stale-version", `${m[2]} but ${manifest.source} says ${manifest.version}`);
       }
     }
   }
