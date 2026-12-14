@@ -7,9 +7,10 @@ description: >-
 
 # Visual loop
 
-For a broad or high-stakes review, read `references/inspection-rubric.md` and ground each finding in an actual render or a clearly identified structural limitation. Apply project brand rules first. Keep routine fixes lightweight; don't turn the rubric into a mandatory design ceremony.
-
-**The rule:** judge real rendered output, not a description. When the user asks to compare directions, render options on the real thing, inspect them first, and show them for a choice. When the user asks to fix or build, implement the authorized change without an extra approval gate. Inspect the actual build in either case.
+For broad reviews, use `references/inspection-rubric.md`, apply brand rules first,
+and ground findings in renders or identify the limitation. For comparisons,
+render distinct options on the real page; for an authorized fix, implement it
+without another approval step. Inspect the actual build either way.
 
 ## Visual restraint and editorial quality
 
