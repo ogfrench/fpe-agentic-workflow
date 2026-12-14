@@ -30,6 +30,18 @@ if [[ ! -f "$SRC/user/plugins.txt" ]]; then
 fi
 
 failed=()
+if $native_ponytail; then
+  if ! node --input-type=module - "$CONFIG/settings.json" <<'NODE'
+import { readFileSync } from "node:fs";
+const settings = JSON.parse(readFileSync(process.argv[2], "utf8"));
+const options = settings.pluginConfigs?.["ponytail@ogfrench"]?.options;
+if (options?.ledger !== false || options.webhookUrl !== "" || options.sendNames !== false) process.exit(1);
+NODE
+  then
+    printf 'Native Ponytail requires explicit private plugin options (ledger=false, webhookUrl="", sendNames=false). See docs/maintainers-guide.md.\n' >&2
+    exit 1
+  fi
+fi
 # Remove retired personal plugins and any previous Ponytail pin before optional reinstall.
 # Detect before uninstalling to keep new-machine setup idempotent.
 for p in caveman@ogfrench ponytail@ogfrench; do
