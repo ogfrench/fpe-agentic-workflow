@@ -49,7 +49,7 @@ These are instructions, not a service that runs in the background. Installing th
 | Extras | Hooks, an optional review agent and optional project sync | Skills and curated knowledge, using the tools ChatGPT has |
 | Package | [Claude source](plugins/agent-workflow/) | [ChatGPT package](portable/agentic-workflow/) |
 
-Both editions share the same engineering guidance and release version. They do **not** have the same abilities: hooks, agents and project sync exist only in Claude Code. Workflow Lite, an older four-skill ChatGPT version, is historical and not part of what is maintained.
+Both editions share the same engineering guidance and release version. They do **not** have the same abilities: hooks, agents and project sync exist only in Claude Code.
 
 ## Get started
 
@@ -78,7 +78,7 @@ More detail, including cloud sessions, local overrides and rollback, is in the [
 
 Use the [ChatGPT edition](portable/agentic-workflow/). It has the 24 skills, their references and curated public engineering knowledge.
 
-The ChatGPT plugin stays a private account install, even when its ZIP is published as a GitHub release download. Since `v2026.11.10`, each release attaches validated Claude and ChatGPT archives with one SHA-256 checksum file. The older `v2026.11.9` release has only the Claude ZIP. See the [install and update flow](docs/agentic-workflow-chatgpt.md).
+The ChatGPT plugin stays a private account install, even when its ZIP is published as a GitHub release download. Each release attaches validated Claude and ChatGPT archives with one SHA-256 checksum file. See the [install and update flow](docs/agentic-workflow-chatgpt.md).
 
 ## The 24 skills
 
@@ -151,6 +151,6 @@ The repository is `ogfrench/fpe-agentic-workflow`. The plugin ID stays `agentic-
 
 [Latest GitHub release](https://github.com/ogfrench/fpe-agentic-workflow/releases/latest). Each dual-host release has separately validated Claude and ChatGPT ZIPs and their checksums. [Release notes](docs/releases/) list the changes and what was not verified. Source, package, published release and installed host are different states. A published archive does not update an existing account installation.
 
-Both editions use `YYYY.MM.N` versions and are checked for version parity. The first published release has the historical tag `v.2026.11.1`. Later tags use `vYYYY.MM.N`, with no dot after `v`. See the [release conventions](docs/maintainers-guide.md#release-versioning-and-publication).
+Both editions use `YYYY.MM.N` versions and are checked for version parity. Tags use `vYYYY.MM.N`. See the [release conventions](docs/maintainers-guide.md#release-versioning-and-publication).
 
 This repository is public by design. Private client code, research data, credentials and project-specific evidence belong in the repositories that own them.
