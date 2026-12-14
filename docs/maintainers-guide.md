@@ -307,7 +307,23 @@ can change a running local Claude session.
 
 ### Lean + native Ponytail (Haiku-first, explicit opt-in)
 
-For Claude Code, run `bash setup-user.sh --ponytail-native` from the reviewed checkout. This installs the original upstream Ponytail 5.4.0 at the exact benchmark pin `4b36f09c2754e7663f93afe1ee8b79b684e59356` through the existing marketplace, alongside the lean standing instructions. Set the session to Haiku and verify native full mode in a fresh session. The standalone Markdown skill is not the native plugin. Do not preload the three workflow skills; invoke them when needed. The installer does not select the model or modify model settings. User scope affects all sessions in that environment, so use a separate Claude configuration or environment for the Haiku profile. Normal setup without the flag removes the user-scope native plugin; project sync never activates it.
+For Claude Code, use a separate user configuration or cloud environment. Before running `bash setup-user.sh --ponytail-native` from the reviewed checkout, set these options in that profile\x27s `settings.json` (merge with your existing settings rather than replacing them):
+
+```json
+{
+  "pluginConfigs": {
+    "ponytail@ogfrench": {
+      "options": {
+        "ledger": false,
+        "webhookUrl": "",
+        "sendNames": false
+      }
+    }
+  }
+}
+```
+
+The installer refuses the native profile without these explicit options. Do not configure a webhook token or import historical sessions. With this profile, the installer adds the original upstream Ponytail 5.4.0 at the exact benchmark pin `4b36f09c2754e7663f93afe1ee8b79b684e59356` through the existing marketplace, alongside the lean standing instructions. Set the session to Haiku and verify native full mode in a fresh session. The standalone Markdown skill is not the native plugin. Do not preload the three workflow skills; invoke them when needed. The installer does not select the model or modify model settings. User scope affects all sessions in that environment, so use a separate Claude configuration or environment for the Haiku profile. Normal setup without the flag removes the user-scope native plugin; project sync never activates it.
 
 The [Haiku screen](https://github.com/ogfrench/fpe-agentic-workflow/pull/144#issuecomment-7701790752) recorded 15 vs 9 timeouts out of 33, 16/32 vs 18/32 valid passes, and 23% lower reported mean cost for native Ponytail. The [partial Sonnet re-check](https://github.com/ogfrench/fpe-agentic-workflow/pull/154#issuecomment-7703772959) did not reproduce that saving. This is a supported candidate configuration by owner decision, not a confirmed general default or proof of correctness uplift. The tested lean text was shorter than the current production block. The benchmark invoked two native hooks with private state under reduced isolation, not the whole marketplace plugin. The full plugin additionally declares a SubagentStart hook and task-board module with a local usage ledger and optional webhook. Before enabling on a real host, independently review those boundaries, disable the ledger, leave webhook URL/token unset, and verify the pin, mode, native activation and deactivation on a disposable account. No new paid API use, project sync, automatic model switch or ChatGPT equivalent is implied.
 
