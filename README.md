@@ -43,6 +43,7 @@ The marketplace provides the unified workflow and pinned UI tooling:
 | --- | --- |
 | `agentic-workflow` | Full Claude Code edition of Agentic Workflow (24 canonical engineering, story, design, writing, testing and security skills). Published as `claude-workflow` through 2026.11.3. |
 | `21st` | Pinned, externally maintained UI tooling. |
+| `ponytail` | Optional native upstream plugin, pinned to 5.4.0 for the Haiku-first Lean + Ponytail profile. |
 
 **Names:** the repository is `ogfrench/fpe-agentic-workflow`; the Claude and ChatGPT plugin IDs remain `agentic-workflow`, with the existing FPE logo. A repository rename does not rename or republish installed plugins.
 
@@ -80,6 +81,8 @@ bash setup-user.sh
 This installs supported user-level Claude Code skills and plugin configuration. Project setup is separate: `sync-to-repos.sh` copies managed skills into selected repositories and adds a bounded standing-instructions block only to their chosen root instruction files. An existing `AGENTS.md`-only repository remains single-source; projects can specify `instruction_entrypoints` in their own `.claude/agentic-workflow-sync.json`. Plugin activation remains project-owned under `.claude/settings.json`; the central sync no longer enables third-party plugins by default. Existing repository instructions remain intact, and later syncs update only managed sections. Installation and synchronization are explicit actions, not automatic consequences of merging a PR. Validate an existing project checkout with `node scripts/check-sync.mjs /path/to/project --json` from this central checkout. The read-only checker verifies the downstream fingerprint and detects canonical skill, knowledge, or settings changes even inside the short commit buffer; an open sync PR is not evidence of merged or current copies.
 
 See the [full Claude Code setup and sync guide](docs/maintainers-guide.md#claude-code-installation-and-repository-sync) for cloud sessions, local overrides, drift checking, and rollback.
+
+For the optional Haiku-first Lean + native Ponytail configuration, see the [explicit installation and verification steps](docs/maintainers-guide.md#lean--native-ponytail-haiku-first-explicit-opt-in). No automatic activation in synced projects.
 
 ### ChatGPT
 
