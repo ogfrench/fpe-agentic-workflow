@@ -43,7 +43,7 @@ The marketplace provides the unified workflow and pinned UI tooling:
 | --- | --- |
 | `agentic-workflow` | Full Claude Code edition of Agentic Workflow (24 canonical engineering, story, design, writing, testing and security skills). Published as `claude-workflow` through 2026.11.3. |
 | `21st` | Pinned, externally maintained UI tooling. |
-| `ponytail` | Optional native upstream plugin, pinned to 5.4.0 for the Haiku-first Lean + Ponytail profile. |
+| `ponytail` | Optional native upstream plugin, pinned to 5.4.0 for the model-independent Lean + Ponytail profile. |
 
 **Names:** the repository is `ogfrench/fpe-agentic-workflow`; the Claude and ChatGPT plugin IDs remain `agentic-workflow`, with the existing FPE logo. A repository rename does not rename or republish installed plugins.
 
@@ -82,7 +82,7 @@ This installs supported user-level Claude Code skills and plugin configuration. 
 
 See the [full Claude Code setup and sync guide](docs/maintainers-guide.md#claude-code-installation-and-repository-sync) for cloud sessions, local overrides, drift checking, and rollback.
 
-For the optional Haiku-first Lean + native Ponytail configuration, see the [explicit installation and verification steps](docs/maintainers-guide.md#lean--native-ponytail-haiku-first-explicit-opt-in). No automatic activation in synced projects.
+For the optional model-independent Lean + native Ponytail configuration, see the [explicit installation and verification steps](docs/maintainers-guide.md#lean--native-ponytail-explicit-opt-in). No automatic activation in synced projects.
 
 ### ChatGPT
 
