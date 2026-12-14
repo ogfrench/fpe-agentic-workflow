@@ -6,7 +6,7 @@ const read = (path) => readFileSync(new URL("../" + path, import.meta.url), "utf
 test("CalVer release publishes both validated plugin editions", () => {
   const claude = JSON.parse(read("plugins/agent-workflow/.claude-plugin/plugin.json"));
   const chatgpt = JSON.parse(read("portable/agentic-workflow/plugin.json"));
-  assert.equal(claude.version, "2026.12.12");
+  assert.equal(claude.version, "2026.12.14");
   assert.equal(chatgpt.version, claude.version);
   assert.ok(claude.description.length > 0 && claude.description.length <= 500, "Claude upload description must be at most 500 characters");
   const wf = read(".github/workflows/release.yml");
@@ -20,7 +20,7 @@ test("CalVer release publishes both validated plugin editions", () => {
   assert.ok(wf.includes('dist/agentic-workflow-claude-v*.zip'), "Release must attach the Claude edition");
   assert.ok(wf.includes('dist/agentic-workflow-chatgpt-v*.zip'), "Release must attach the ChatGPT edition");
   assert.ok(wf.includes('sha256sum agentic-workflow-chatgpt-v*.zip >> SHA256SUMS.txt'), "ChatGPT archive must be in published checksums");
-  assert.ok(wf.includes('verify_archive(path)'), "Validate ChatGPT archive against source");
+  assert.ok(wf.includes('verify_skill_parity(claude, path)'), "Validate both archives against canonical source");
   assert.doesNotMatch(wf, /acceptance_waiver|ACCEPTANCE_WAIVER/, "Do not require boilerplate host-acceptance waivers");
   assert.doesNotMatch(wf, /Keep ChatGPT package private for explicitly reviewed installation/, "Release must not hide distributable ZIP in a temporary artifact");
 });
@@ -39,10 +39,10 @@ test("ChatGPT portable installation guides match the canonical package", () => {
   const guide = read("docs/agentic-workflow-chatgpt.md");
   assert.ok(readme.includes(`Full portable edition, v${version}`));
   assert.ok(readme.includes("24 source-owned"));
-  assert.ok(readme.includes("all 28 skills"));
+  assert.ok(readme.includes("all 24 skills"));
   assert.ok(guide.includes('`agentic-workflow` v' + version + ' is the'));
-  assert.ok(guide.includes("**28 skills**"));
-  assert.ok(guide.includes("inventory (28 skills)"));
+  assert.ok(guide.includes("**24 skills**"));
+  assert.ok(guide.includes("inventory (24 skills)"));
   assert.ok(guide.includes(`dist/agentic-workflow-chatgpt-v${version}.zip`));
   assert.ok(guide.includes("release-readiness"));
 });
@@ -52,8 +52,8 @@ test("maintainer guide matches the distributed skill inventories and marketplace
   const marketplace = read(".claude-plugin/marketplace.json");
   const version = JSON.parse(read("plugins/agent-workflow/.claude-plugin/plugin.json")).version;
   assert.ok(guide.includes("Full 24-skill engineering"));
-  assert.ok(guide.includes("Full 28-skill ChatGPT"));
-  assert.ok(guide.includes("Full 28-skill"));
+  assert.ok(guide.includes("Full 24-skill ChatGPT"));
+  assert.ok(guide.includes("Full 24-skill"));
   assert.ok(marketplace.includes(`Agentic Workflow v${version}: 24 Claude skills`));
 });
 

@@ -43,13 +43,13 @@ These are instructions, not a service that runs in the background. Installing th
 
 | | **Claude Workflow** | **ChatGPT Agentic Workflow** |
 | --- | --- | --- |
-| Source version | `2026.12.12` | `2026.12.12` (the account installation stays private) |
-| Skills | 24 skills for engineering, stories, design, writing, testing and security | 28 portable skills (the same 24 plus 4 for review and verification) |
+| Source version | `2026.12.14` | `2026.12.14` (the account installation stays private) |
+| Skills | 24 skills for engineering, stories, design, writing, testing and security | The same 24 skills, adapted for ChatGPT |
 | Runs in | Claude Code | ChatGPT |
 | Extras | Hooks, an optional review agent and optional project sync | Skills and curated knowledge, using the tools ChatGPT has |
 | Package | [Claude source](plugins/agent-workflow/) | [ChatGPT package](portable/agentic-workflow/) |
 
-Both editions share the same engineering guidance and release version. They do **not** have the same abilities: hooks, agents and project sync exist only in Claude Code. The older four-skill [ChatGPT Workflow Lite](portable/ogfrench-workflow/) is deprecated for new ChatGPT installs.
+Both editions share the same engineering guidance and release version. They do **not** have the same abilities: hooks, agents and project sync exist only in Claude Code. Workflow Lite, an older four-skill ChatGPT version, is historical and not part of what is maintained.
 
 ## Get started
 
@@ -76,7 +76,7 @@ More detail, including cloud sessions, local overrides and rollback, is in the [
 
 ### ChatGPT
 
-Use the [ChatGPT edition](portable/agentic-workflow/). It has 28 portable skills, their references and curated public engineering knowledge.
+Use the [ChatGPT edition](portable/agentic-workflow/). It has the 24 skills, their references and curated public engineering knowledge.
 
 The ChatGPT plugin stays a private account install, even when its ZIP is published as a GitHub release download. Since `v2026.11.10`, each release attaches validated Claude and ChatGPT archives with one SHA-256 checksum file. The older `v2026.11.9` release has only the Claude ZIP. See the [install and update flow](docs/agentic-workflow-chatgpt.md).
 
@@ -92,7 +92,7 @@ The ChatGPT plugin stays a private account install, even when its ZIP is publish
 | Writing | [Deslopify](plugins/agent-workflow/skills/deslopify/SKILL.md), [Frogify](plugins/agent-workflow/skills/frogify/SKILL.md) and [Humanizer](plugins/agent-workflow/skills/humanizer/SKILL.md) edit text so it reads naturally. |
 | Agents and cost | [Model Delegation](plugins/agent-workflow/skills/model-delegation/SKILL.md) decides when to delegate. [Token Efficiency](plugins/agent-workflow/skills/token-efficiency/SKILL.md) cuts wasted tokens. [Actions Cost](plugins/agent-workflow/skills/actions-cost/SKILL.md) and [Netlify Cost](plugins/agent-workflow/skills/netlify-cost/SKILL.md) review CI and hosting bills. |
 
-The ChatGPT edition adds four more: **Adversarial Review**, **Implementation Proof**, **Release Handover** and **Setup Audit**. The [plugin product map](plugins/agent-workflow/skills/product-passport/references/plugin-product-map.md) shows who owns what and how tasks are routed.
+Independent review, implementation proof, release handover and setup checks are handled by these same skills on both hosts. The [plugin product map](plugins/agent-workflow/skills/product-passport/references/plugin-product-map.md) shows who owns what and how tasks are routed.
 
 ## What is DUNE?
 

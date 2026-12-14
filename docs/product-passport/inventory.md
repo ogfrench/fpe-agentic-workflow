@@ -8,11 +8,9 @@ This is the source-backed inventory for [`ogfrench/fpe-agentic-workflow`](https:
 
 | Surface | Source | Actual identity and contents | Installation boundary |
 | --- | --- | --- | --- |
-| Claude Code edition | [`plugins/agent-workflow/`](../../plugins/agent-workflow/) | `agentic-workflow` **v2026.12.12**, 24 canonical skills, one optional `cheap-reviewer` agent and the [FPE mark](../../plugins/agent-workflow/assets/fpe-mark-white-on-black.svg) | `ogfrench` Claude marketplace or reviewed ZIP; explicitly installed |
-| ChatGPT edition | [`portable/agentic-workflow/`](../../portable/agentic-workflow/), [builder](../../scripts/package_agentic_workflow_chatgpt.py) | `agentic-workflow` **v2026.12.12**, 24 shared skills + 4 portable additions = **28** | Generated, deterministic skills-only ZIP; separately installed private ChatGPT plugin |
-| Legacy portable Lite | [`portable/ogfrench-workflow/`](../../portable/ogfrench-workflow/) | `chatgpt-workflow-lite` **v1.12.0**, 4 review/setup skills | Legacy source and local marketplace entry; not the canonical full edition |
+| Claude Code edition | [`plugins/agent-workflow/`](../../plugins/agent-workflow/) | `agentic-workflow` **v2026.12.14**, 24 canonical skills, one optional `cheap-reviewer` agent and the [FPE mark](../../plugins/agent-workflow/assets/fpe-mark-white-on-black.svg) | `ogfrench` Claude marketplace or reviewed ZIP; explicitly installed |
+| ChatGPT edition | [`portable/agentic-workflow/`](../../portable/agentic-workflow/), [builder](../../scripts/package_agentic_workflow_chatgpt.py) | `agentic-workflow` **v2026.12.14**, 24 canonical skills | Generated, deterministic skills-only ZIP; separately installed private ChatGPT plugin |
 | Claude marketplace | [`.claude-plugin/marketplace.json`](../../.claude-plugin/marketplace.json) | `agentic-workflow` (local canonical plugin source); `21st` (pinned third-party Git subdirectory); `ponytail` (optional pinned upstream 5.4.0) | Marketplace declaration, not proof an account installed either plugin |
-| Local marketplace | [`.agents/plugins/marketplace.json`](../../.agents/plugins/marketplace.json) | `ogfrench-local` exposes the Lite package | Local optional integration, not the primary ChatGPT plugin |
 
 The two full editions share a source version but **do not have identical host capabilities**. The ChatGPT ZIP contains Markdown guidance, linked references, curated public practices, an icon and provenance metadata. It does **not** ship Claude-specific hooks, subagents, installer scripts, an MCP service, credentials or autonomous execution. The Claude installation and per-project sync are separate actions.
 
@@ -46,17 +44,6 @@ These exact skill directories are distributed as canonical Claude Code skills an
 | [`test-strategy`](../../plugins/agent-workflow/skills/test-strategy/SKILL.md) | Select proportionate unit, integration, E2E and host checks |
 | [`token-efficiency`](../../plugins/agent-workflow/skills/token-efficiency/SKILL.md) | Reduce successful-task cost and unnecessary context |
 | [`visual-loop`](../../plugins/agent-workflow/skills/visual-loop/SKILL.md) | Inspect actual rendered interfaces and visual behavior |
-
-## ChatGPT-only additions (4)
-
-These four are bundled into the **full ChatGPT edition** from the older portable source; they are not part of the Claude plugin's 24-skill canonical directory.
-
-| Skill | Ownership and task |
-| --- | --- |
-| [`adversarial-review`](../../portable/ogfrench-workflow/skills/adversarial-review/SKILL.md) | Challenge design and PR decisions using code and operational evidence |
-| [`implementation-proof`](../../portable/ogfrench-workflow/skills/implementation-proof/SKILL.md) | Verify real UI implementations with builds and screenshots |
-| [`release-handover`](../../portable/ogfrench-workflow/skills/release-handover/SKILL.md) | Record exact merge, CI, rollout and rollback evidence |
-| [`setup-audit`](../../portable/ogfrench-workflow/skills/setup-audit/SKILL.md) | Inspect plugin, skill, hook, sync and cross-host setup drift |
 
 ## Configured Claude Code plugins (12)
 
@@ -97,7 +84,7 @@ Optional native Ponytail is installed at user scope only with `setup-user.sh --p
 
 ## Knowledge, evaluations and tests
 
-The repository contains **55 curated practice cards** in [`kb/practices/`](../../kb/practices/), **40 tool-reference cards** in [`kb/tools/`](../../kb/tools/), **90 dated learning records** in [`learnings/`](../../learnings/), **78 behavioral evaluation prompts** under [`plugins/agent-workflow/evals/`](../../plugins/agent-workflow/evals/) and **31 test source files** under [`test/`](../../test/). Counts describe tracked sources, not runtime evaluation scores.
+The repository contains **55 curated practice cards** in [`kb/practices/`](../../kb/practices/), **40 tool-reference cards** in [`kb/tools/`](../../kb/tools/), **90 dated learning records** in [`learnings/`](../../learnings/), **82 behavioral evaluation prompts** under [`plugins/agent-workflow/evals/`](../../plugins/agent-workflow/evals/) and **31 test source files** under [`test/`](../../test/). Counts describe tracked sources, not runtime evaluation scores.
 
 The knowledge flow is **dated learning → reviewed practice → generated KB index/bundles → on-demand skill or project context**. `kb/tools/` is an index of *documented tools, plugins and skills*, **not an installed-tools manifest**. Its 40 entries are:
 

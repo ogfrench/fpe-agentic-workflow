@@ -11,8 +11,8 @@ The source-linked [capability index](index.json) is checked by `node scripts/che
 | User journey | Entry point and owning implementation | Intended outcome | Verification route |
 | --- | --- | --- | --- |
 | Install personal skills, agents and pinned plugins | `setup-user.sh`, `user/plugins.txt`, `.claude-plugin/marketplace.json` | User-scope install on a laptop or cloud environment | Isolated install and plugin list; **not run for this map** |
-| Package the full portable ChatGPT edition (24 shared + 4 portable skills) | `scripts/package_agentic_workflow_chatgpt.py`, `portable/agentic-workflow/plugin.json`, canonical source in `plugins/agent-workflow/skills/` | Deterministic 28-skill ZIP with curated public practices and provenance metadata | `test/test_agentic_workflow_chatgpt.py`, package/manifest checks and artifact integrity; private installation and real routing require independent host proof |
-| Sync shared capabilities into a project | `sync-to-repos.sh`, `lib/apply.mjs`, `project/settings.json` | Reviewable downstream PR with managed skills, settings and filtered knowledge | `test/apply.test.mjs`, disposable apply and pinned public-consumer upgrade on sync-relevant PR changes; inspect exact-head CI for results |
+| Package the full portable ChatGPT edition (24 canonical skills) | `scripts/package_agentic_workflow_chatgpt.py`, `portable/agentic-workflow/plugin.json`, canonical source in `plugins/agent-workflow/skills/` | Deterministic 24-skill ZIP with curated public practices and provenance metadata | `test/test_agentic_workflow_chatgpt.py`, package/manifest checks and artifact integrity; private installation and real routing require independent host proof |
+| Sync shared capabilities into a project | `sync-to-repos.sh`, `lib/apply.mjs`, `project/settings.json` | Reviewable downstream PR with managed skills and filtered knowledge; optional fast-forward refresh preserves existing sync-branch commits | `test/apply.test.mjs`, disposable apply and pinned public-consumer upgrade on sync-relevant PR changes; inspect exact-head CI for results |
 | Inspect copy drift | `scripts/check-sync.mjs`, `lib/sync-status.mjs` | Detect out-of-date or modified managed copies | `node scripts/check-sync.mjs <project-dir> --json`; **not run for this map** |
 | Capture and promote practices | `learnings/`, `kb/practices/`, `scripts/build-kb.mjs`, `plugins/agent-workflow/skills/learning-loop/` | Move evidence into on-demand reusable guidance | `node --test`; **not run for this map** |
 | Map features and verify products | `plugins/agent-workflow/skills/product-passport/` | Source-grounded feature ownership, journeys, verification and map upkeep | Test a substantive task in a real target repository; **not run** |
@@ -22,7 +22,6 @@ The source-linked [capability index](index.json) is checked by `node scripts/che
 | Preserve PR evidence and recover tasks across sessions | `plugins/agent-workflow/skills/session-continuity/`, `project/standing-instructions.md`, `user/rules/pr-progress.md` | Resume, checkpoint, handover, read-only status and bounded event recovery using the owning PR/issue/plan; scope, revision and writer verification | Source and package checks plus recovery evaluation fixtures; live cross-host recovery not yet verified |
 | Visual QA and other working practices | `plugins/agent-workflow/skills/` | Select specialized workflows only when task-relevant | Task-level evaluation; **not run** |
 | Evaluate native coding-agent instruction treatments | [`codex_eval.py`](../../scripts/eval-harness/codex_eval.py), [`isolation.py`](../../scripts/eval-harness/isolation.py), [`ledger.py`](../../scripts/eval-harness/ledger.py) | Matched dry plans, durable invocation accounting, and separate Linux namespaces for Codex tools and grading | [`test_p0.py`](../../scripts/eval-harness/test_p0.py) covers offline containment and resume. Authenticated smoke and Claude live execution, including its containment probe, are pending host acceptance. |
-| Cross-host review companion | `portable/ogfrench-workflow/` | Optional skill-only review workflows | Per-host acceptance; see source release record |
 
 ## Architecture and responsibility boundaries
 
@@ -37,7 +36,7 @@ flowchart TB
   end
   subgraph Hosts["Explicit host installations"]
     Claude["Claude Code: skills, optional agent, hooks"]
-    ChatGPT["ChatGPT: 28 portable skills and public knowledge"]
+    ChatGPT["ChatGPT: 24 canonical skills and public knowledge"]
     Projects["Downstream project PRs and managed copies"]
   end
   subgraph CI["GitHub Actions (separate stages)"]

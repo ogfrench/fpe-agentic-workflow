@@ -15,8 +15,8 @@ BUILD = runpy.run_path(str(ROOT / "scripts/package_agentic_workflow_chatgpt.py")
 build_files = BUILD["build_files"]
 package = BUILD["package"]
 verify_archive = BUILD["verify_archive"]
-FULL_SKILLS = BUILD["FULL_SKILLS"]
-PORTABLE_SKILLS = BUILD["PORTABLE_SKILLS"]
+verify_skill_parity = BUILD["verify_skill_parity"]
+CANONICAL = ROOT / BUILD["SKILL_SOURCE"]
 VERSION = BUILD["VERSION"]
 
 
@@ -27,25 +27,24 @@ class FullChatGPTWorkflowTest(unittest.TestCase):
             p.split("/")[1]
             for p in files if re.fullmatch(r"skills/[^/]+/SKILL\.md", p)
         }
-        self.assertEqual(skill_names, set(FULL_SKILLS) | set(PORTABLE_SKILLS))
-        source_skills = {p.name for p in (ROOT / "plugins/agent-workflow/skills").iterdir()
-                         if (p / "SKILL.md").is_file()}
-        self.assertEqual(set(FULL_SKILLS), source_skills,
+        source_skills = {p.name for p in CANONICAL.iterdir() if (p / "SKILL.md").is_file()}
+        self.assertEqual(skill_names, source_skills,
                          "Canonical skill omitted from ChatGPT distribution")
         for name in ("test-strategy", "security-review"):
             self.assertIn(f"skills/{name}/SKILL.md", files)
             self.assertTrue(any(p.startswith(f"skills/{name}/references/") for p in files))
 
-        self.assertEqual(len(skill_names), 28)
-        for name in FULL_SKILLS:
+        self.assertEqual(len(skill_names), 24)
+        for name in sorted(source_skills):
             content = files[f"skills/{name}/SKILL.md"].decode("utf-8")
             self.assertIn("## ChatGPT host capability contract", content)
             self.assertIn("no", content.lower())
             self.assertIn("actual", content.lower())
             self.assertIn("name: " + name, content)
-        for name in PORTABLE_SKILLS:
-            content = files[f"skills/{name}/SKILL.md"].decode("utf-8")
-            self.assertNotIn("## ChatGPT host capability contract", content)
+            source = (CANONICAL / name / "SKILL.md").read_text()
+            front, body = source[4:].split("\n---\n", 1)
+            self.assertTrue(content.startswith("---\n" + front + "\n---\n"))
+            self.assertTrue(content.endswith(body.lstrip()))
 
     def test_session_recovery_contract_is_packaged(self) -> None:
         files = build_files()
@@ -84,7 +83,7 @@ class FullChatGPTWorkflowTest(unittest.TestCase):
         self.assertIn("knowledge/README.md", best)
         self.assertIn("knowledge/source-index.jsonl", best)
         manifest = json.loads(files["assets/provenance.json"])
-        self.assertEqual(manifest["skill_count"], 28)
+        self.assertEqual(manifest["skill_count"], 24)
         self.assertEqual(manifest["practice_count"], len(practices))
         for name, checksum in manifest["sha256"].items():
             self.assertEqual(checksum, hashlib.sha256(files[name]).hexdigest())
@@ -106,7 +105,7 @@ class FullChatGPTWorkflowTest(unittest.TestCase):
                         "Blinking status dots"):
             self.assertIn(pattern, restraint)
         self.assertIn("visual-restraint.md", files["skills/deslopify/SKILL.md"].decode())
-        self.assertIn("visual-loop restraint catalog", files["skills/implementation-proof/SKILL.md"].decode())
+        self.assertIn("Never use a generated mockup", files["skills/visual-loop/SKILL.md"].decode())
 
     def test_product_passport_experience_review_is_packaged(self) -> None:
         files = build_files()
@@ -124,7 +123,7 @@ class FullChatGPTWorkflowTest(unittest.TestCase):
         doc = "skills/product-passport/references/plugin-product-map.md"
         self.assertIn(doc, files)
         product_map = files[doc].decode("utf-8")
-        for term in ("diagram-craft", "agentic-workflow", "chatgpt-workflow-lite"):
+        for term in ("diagram-craft", "agentic-workflow", "24 canonical skills"):
             self.assertIn(term, product_map)
 
     def test_manifest_is_standalone_and_lite_identity_distinct(self) -> None:
@@ -155,6 +154,48 @@ class FullChatGPTWorkflowTest(unittest.TestCase):
         lite = json.loads((ROOT / "portable/ogfrench-workflow/plugin.json").read_text("utf-8"))
         self.assertEqual(lite["name"], "chatgpt-workflow-lite")
         self.assertNotEqual(manifest["name"], lite["name"])
+
+    def test_merged_review_and_setup_guidance_is_source_traced(self) -> None:
+        files = build_files()
+        manifest = json.loads(files["assets/provenance.json"])
+        self.assertEqual(manifest["canonical_skill_root"], BUILD["SKILL_SOURCE"])
+        for name, ref in (
+            ("model-delegation", "references/risk-gated-review.md"),
+            ("plugin-experience-design", "references/setup-audit.md"),
+            ("release-readiness", "SKILL.md"),
+            ("session-continuity", "SKILL.md"),
+            ("security-review", "SKILL.md"),
+            ("test-strategy", "SKILL.md"),
+            ("visual-loop", "SKILL.md"),
+        ):
+            key = f"skills/{name}/{ref}"
+            self.assertEqual(manifest["source_paths"][key], f"{BUILD['SKILL_SOURCE']}/{name}/{ref}")
+        for name in ("adversarial-review", "implementation-proof", "release-handover", "setup-audit"):
+            self.assertNotIn(f"skills/{name}/SKILL.md", files)
+
+    def test_archive_parity_rejects_missing_extra_and_stale_claude_skills(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            chatgpt = package(Path(tmp) / "chatgpt.zip")
+            claude = Path(tmp) / "claude.zip"
+            sources = {f"skills/{p.relative_to(CANONICAL).as_posix()}": p.read_bytes()
+                       for p in CANONICAL.rglob("*") if p.is_file()}
+            key = "skills/test-strategy/SKILL.md"
+
+            def write(entries):
+                with zipfile.ZipFile(claude, mode="w") as archive:
+                    for p, data in entries.items():
+                        archive.writestr(p, data)
+
+            write(sources)
+            verify_skill_parity(claude, chatgpt)
+            for corrupted in (
+                {p: data for p, data in sources.items() if p != key},
+                {**sources, "skills/archive-only/SKILL.md": b"old"},
+                {**sources, key: b"stale"},
+            ):
+                write(corrupted)
+                with self.assertRaises(ValueError):
+                    verify_skill_parity(claude, chatgpt)
 
     def test_existing_reference_links_are_packaged(self) -> None:
         files = build_files()

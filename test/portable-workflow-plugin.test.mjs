@@ -41,12 +41,9 @@ test("all portable skills have unique names and clear routing metadata", () => {
   }
 });
 
-test("local ChatGPT marketplace targets the exact portable plugin", () => {
-  const marketplace = JSON.parse(readFileSync(resolve(root, "../../.agents/plugins/marketplace.json"), "utf8"));
-  const item = marketplace.plugins.find((p) => p.name === "chatgpt-workflow-lite");
-  assert.equal(item.source.path, "./portable/ogfrench-workflow");
-  assert.equal(item.policy.installation, "AVAILABLE");
-  assert.equal(item.source.source, "local");
+test("historical Lite has no active local marketplace registration", () => {
+  const local = JSON.parse(readFileSync(resolve(root, "../../.agents/plugins/marketplace.json"), "utf8"));
+  assert.ok(!local.plugins.some((p) => p.name === "chatgpt-workflow-lite"));
 });
 
 test("the documented Claude install and invocation use the packaged identity", () => {
