@@ -300,10 +300,32 @@ Re-run `bash setup-user.sh` from a current checkout on each machine or in the
 cloud setup environment. The script uninstalls the retired user-scope
 `caveman@ogfrench` and `ponytail@ogfrench` plugins, copies the two local
 skills to `~/.claude/skills/` (or `CLAUDE_CONFIG_DIR/skills/`), and continues
-to install **21st** unchanged. If an old plugin was enabled at project or local
+to install **21st** unchanged. The explicit native profile below reinstalls the pinned Ponytail plugin instead. If an old plugin was enabled at project or local
 scope separately, uninstall it at that scope too. Restart or reload Claude Code
 for the new session configuration to take effect. Nothing in a GitHub merge
 can change a running local Claude session.
+
+### Lean + native Ponytail (explicit opt-in)
+
+For Claude Code, use a separate user configuration or cloud environment. Before running `bash setup-user.sh --ponytail-native` from the reviewed checkout, set these options in that profile's `settings.json` (merge with your existing settings rather than replacing them):
+
+```json
+{
+  "pluginConfigs": {
+    "ponytail@ogfrench": {
+      "options": {
+        "ledger": false,
+        "webhookUrl": "",
+        "sendNames": false
+      }
+    }
+  }
+}
+```
+
+The installer refuses the native profile without these explicit options. Do not configure a webhook token or import historical sessions. With this profile, the installer adds the original upstream Ponytail 5.4.0 at the exact benchmark pin `4b36f09c2754e7663f93afe1ee8b79b684e59356` through the existing marketplace, alongside the lean standing instructions. Use any supported Claude model (Haiku, Sonnet, or Opus) and verify native full mode in a fresh session. The strongest measured benefit so far is on Haiku; model choice is independent of this profile. The standalone Markdown skill is not the native plugin. Do not preload the three workflow skills; invoke them when needed. The installer does not select the model or modify model settings. User scope affects all sessions in that environment. Start with a separate, clean Claude configuration or environment: this profile skips the usual optional plugin list and the local Ponytail Markdown skill. It does not remove other plugins or skills that you installed yourself. If uninstalling an older Ponytail clears the private options, restore them and run the profile again. Normal setup without the flag removes the user-scope native plugin; project sync never activates it.
+
+The [Haiku screen](https://github.com/ogfrench/fpe-agentic-workflow/pull/144#issuecomment-7701790752) recorded 15 vs 9 timeouts out of 33, 16/32 vs 18/32 valid passes, and 23% lower reported mean cost for native Ponytail. The [partial Sonnet re-check](https://github.com/ogfrench/fpe-agentic-workflow/pull/154#issuecomment-7703772959) did not reproduce that saving. This is a supported candidate configuration by owner decision, not a confirmed general default or proof of correctness uplift. The tested lean text was shorter than the current production block. The benchmark invoked two native hooks with private state under reduced isolation, not the whole marketplace plugin. The full plugin additionally declares a SubagentStart hook and task-board module with a local usage ledger and optional webhook. Before enabling on a real host, independently review those boundaries, keep the ledger disabled and webhook URL/token unset, and verify the pin, mode, native activation and deactivation on a disposable account. No new paid API use, project sync, automatic model switch or ChatGPT equivalent is implied.
 
 ## Plugins
 

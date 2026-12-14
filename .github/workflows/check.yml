@@ -163,6 +163,67 @@ jobs:
           npx -y @anthropic-ai/claude-code@2.1.323 plugin list | grep -F 'agentic-workflow@ogfrench'
           npx -y @anthropic-ai/claude-code@2.1.323 plugin uninstall agentic-workflow@ogfrench --scope user
           ! npx -y @anthropic-ai/claude-code@2.1.323 plugin list | grep -F 'agentic-workflow@ogfrench'
+      - name: Clean-config native Ponytail install, isolated hooks and rollback (no model)
+        shell: bash
+        run: |
+          set -euo pipefail
+          export CLAUDE_CONFIG_DIR="$(mktemp -d)"
+          trap 'rm -rf "$CLAUDE_CONFIG_DIR"' EXIT
+          printf '%s\n' '{"pluginConfigs":{"ponytail@ogfrench":{"options":{"ledger":false,"webhookUrl":"","sendNames":false}}}}' > "$CLAUDE_CONFIG_DIR/settings.json"
+          npx -y @anthropic-ai/claude-code@2.1.323 plugin marketplace add ./
+          npx -y @anthropic-ai/claude-code@2.1.323 plugin install ponytail@ogfrench --scope user
+          npx -y @anthropic-ai/claude-code@2.1.323 plugin list | grep -F 'ponytail@ogfrench'
+          node --input-type=module - "$CLAUDE_CONFIG_DIR" <<'NODE'
+          import assert from 'node:assert/strict';
+          import { readFileSync } from 'node:fs';
+          import { join } from 'node:path';
+          const root = process.argv[2];
+          const installed = JSON.parse(readFileSync(join(root, 'plugins/installed_plugins.json'), 'utf8'));
+          const entries = installed.plugins['ponytail@ogfrench'];
+          assert.equal(entries.length, 1);
+          assert.equal(entries[0].gitCommitSha, '4b36f09c2754e7663f93afe1ee8b79b684e59356');
+          assert.equal(JSON.parse(readFileSync(join(entries[0].installPath, '.claude-plugin/plugin.json'), 'utf8')).version, '5.4.0');
+          const options = JSON.parse(readFileSync(join(root, 'settings.json'), 'utf8')).pluginConfigs['ponytail@ogfrench'].options;
+          assert.equal(options.ledger, false);
+          assert.equal(options.webhookUrl, '');
+          assert.equal(options.sendNames, false);
+          NODE
+          plugin_root="$(node --input-type=module -e 'import { readFileSync } from "node:fs"; console.log(JSON.parse(readFileSync(process.env.CLAUDE_CONFIG_DIR + "/plugins/installed_plugins.json", "utf8")).plugins["ponytail@ogfrench"][0].installPath)')"
+          image=node:22.16.0-bookworm-slim
+          docker pull "$image"
+          image_id="$(docker image inspect "$image" --format '{{.Id}}')"
+          docker image inspect "$image" --format '{{json .RepoDigests}}'
+          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
+            --user 1000:1000 --pids-limit 64 --memory 256m --tmpfs /tmp:rw,noexec,nosuid,nodev,size=16m \
+            --mount "type=bind,source=$plugin_root,target=/plugin,readonly" \
+            --env HOME=/tmp/home --env XDG_CONFIG_HOME=/tmp/home/.config \
+            --env CLAUDE_CONFIG_DIR=/tmp/claude --env CLAUDE_PROJECT_DIR=/tmp/project \
+            --env CLAUDE_PLUGIN_ROOT=/plugin --env PONYTAIL_DEFAULT_MODE=full --env PONYTAIL_MAP=1 \
+            --env PONYTAIL_HIDE_STATUS=1 --entrypoint /bin/sh "$image_id" -eu -c '
+              test "$(node --version)" = v22.16.0
+              mkdir -p "$HOME" "$CLAUDE_CONFIG_DIR" "$CLAUDE_PROJECT_DIR"
+              touch "$CLAUDE_CONFIG_DIR/.ponytail-statusline-nudged"
+              cd "$CLAUDE_PROJECT_DIR"
+              printf "%s\n" "export function reusable() {}" > sample.js
+              printf "%s\n" "{\"source\":\"startup\"}" | node /plugin/hooks/ponytail-activate.js > /tmp/start
+              grep -Fq "PONYTAIL MODE ACTIVE" /tmp/start
+              grep -Fq "level: full" /tmp/start
+              grep -Fq "reusable" /tmp/start
+              test "$(cat "$CLAUDE_CONFIG_DIR/.ponytail-active")" = full
+              printf "%s\n" "{\"agent_type\":\"general-purpose\"}" | node /plugin/hooks/ponytail-subagent.js > /tmp/subagent
+              grep -Fq "SubagentStart" /tmp/subagent
+              grep -Fq "PONYTAIL MODE ACTIVE" /tmp/subagent
+              printf "%s\n" "{\"prompt\":\"ordinary coding task\"}" | node /plugin/hooks/ponytail-mode-tracker.js
+              test "$(cat "$CLAUDE_CONFIG_DIR/.ponytail-active")" = full
+              printf "%s\n" "{\"prompt\":\"stop ponytail\"}" | node /plugin/hooks/ponytail-mode-tracker.js > /tmp/stop
+              grep -Fq "PONYTAIL MODE OFF" /tmp/stop
+              test ! -e "$CLAUDE_CONFIG_DIR/.ponytail-active"
+              printf "%s\n" "{\"source\":\"compact\"}" | node /plugin/hooks/ponytail-activate.js > /tmp/compact
+              test ! -s /tmp/compact
+              printf "%s\n" "Native full-mode activation, reuse map, subagent, prompt tracking and deactivation passed."
+            '
+          npx -y @anthropic-ai/claude-code@2.1.323 plugin uninstall ponytail@ogfrench --scope user
+          ! npx -y @anthropic-ai/claude-code@2.1.323 plugin list | grep -F 'ponytail@ogfrench'
       - name: Real existing-repository sync acceptance (public consumer; no push)
         if: github.event_name == 'pull_request'
         shell: bash
