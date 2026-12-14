@@ -97,14 +97,16 @@ test("preserving an existing sync PR fast-forwards and refuses conflict or local
     fs.writeFileSync(path.join(work, "AGENTS.md"), "# Local instructions\n");
     git("-C", work, "add", "AGENTS.md");
     git("-C", work, "commit", "-qm", "Start fixture");
-    git("-C", work, "push", "-q", "origin", "main");
-    git("-C", work, "switch", "-qc", branch);
     const seed = spawnSync(process.execPath, [path.join(ROOT, "lib/apply.mjs"), work], { env, encoding: "utf8" });
     assert.equal(seed.status, 0, seed.stderr);
     const manifest = path.join(work, ".claude/claude-code-setup.json");
     const previous = JSON.parse(fs.readFileSync(manifest, "utf8"));
     previous.source_revision = "0".repeat(40);
     fs.writeFileSync(manifest, JSON.stringify(previous, null, 2) + "\n");
+    git("-C", work, "add", ".");
+    git("-C", work, "commit", "-qm", "Seed managed fixture");
+    git("-C", work, "push", "-q", "origin", "main");
+    git("-C", work, "switch", "-qc", branch);
     fs.writeFileSync(path.join(work, "local.txt"), "Keep this branch-only edit.\n");
     git("-C", work, "add", ".");
     git("-C", work, "commit", "-qm", "Preserve an existing branch edit");
@@ -115,7 +117,7 @@ test("preserving an existing sync PR fast-forwards and refuses conflict or local
       'case "$1 $2" in',
       '  "repo view") echo main ;;',
       '  "repo clone") git clone -q --depth 1 --branch main "file://$ORIGIN" "$4" ;;',
-      '  "pr list") if [[ "$FIXTURE_PR_OK" != 0 ]]; then git --git-dir="$ORIGIN" rev-parse chore/fpe-agentic-workflow-sync; fi ;;',
+      '  "pr list") if [[ "$FIXTURE_PR_OK" != 0 ]]; then printf "%s %s\\n" "$(git --git-dir="$ORIGIN" rev-parse chore/fpe-agentic-workflow-sync)" "$(git --git-dir="$ORIGIN" rev-parse main)"; fi ;;',
       '  *) exit 91 ;;',
       "esac",
       "",
@@ -139,7 +141,7 @@ test("preserving an existing sync PR fast-forwards and refuses conflict or local
     assert.match(scheduled.stderr, /not overwriting/);
     assert.equal(tip(), updated);
     git("-C", work, "pull", "-q", "--ff-only", "origin", branch);
-    fs.appendFileSync(path.join(work, ".claude/skills/delivery-loop/SKILL.md"), "\nA downstream edit.\n");
+    fs.appendFileSync(manifest, " ");
     git("-C", work, "commit", "-qam", "Edit a managed copy");
     git("-C", work, "push", "-q", "origin", branch);
     const edited = tip();
