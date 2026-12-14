@@ -29,9 +29,7 @@ or start a billed run solely because this guide is installed.
 ## Convergence
 
 1. Establish scope, tests, baseline head, review findings and explicit risk floor.
-2. Full review once, by a reviewer that starts without the implementation chat
-   history (a fresh session or the `cheap-reviewer` agent); require a concrete
-   scenario and counterevidence for findings.
+2. Full review once; require a concrete scenario and counterevidence for findings.
 3. Repair root causes in scope, group duplicate findings, and add regressions.
 4. Targeted re-review of changed paths and impacted callers; repeat full review
    on material scope or risk expansion. Reconcile all required final-head gates.
@@ -55,14 +53,6 @@ mandatory multi-agent review loop.
 
 Use the existing risk-gated review, session continuity and release readiness
 skills for their respective contracts. No new daemon or custom command is needed.
-
-## Parallel tasks
-
-Independent tasks may run at once: one task, one worktree, one branch, one PR,
-one writer. Never share a branch or worktree between two writers. Cap concurrent
-runs at the machine's core count; in this project's eval harness four shards on
-four cores raised timeouts and the contended cells had to be discarded. Verify
-each task's report at its own exact head before ticking acceptance.
 
 ## Managed rollout (owner decision only)
 
