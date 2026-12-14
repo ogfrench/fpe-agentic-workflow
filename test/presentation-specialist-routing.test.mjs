@@ -24,7 +24,6 @@ test("no duplicate presentation plugin and no lost visual review", () => {
   assert.match(skill("presentation-story/SKILL.md"), /evidence/);
   assert.match(skill("visual-loop/SKILL.md"), /## Visual restraint and editorial quality/);
   assert.match(skill("visual-loop/references/visual-restraint.md"), /Twenty common visual cues/);
-  const code = read("scripts/package_agentic_workflow_chatgpt.py");
   for (const name of ["presentation-story", "presentation-design", "design-system-adapter"])
-    assert.ok(code.includes('"' + name + '"'));
+    assert.match(skill(name + "/SKILL.md"), new RegExp("^---\\nname: " + name + "\\n"));
 });

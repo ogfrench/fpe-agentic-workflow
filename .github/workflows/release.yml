@@ -125,10 +125,11 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          from scripts.package_agentic_workflow_chatgpt import verify_archive
+          from scripts.package_agentic_workflow_chatgpt import verify_skill_parity
           path = Path("dist") / f"agentic-workflow-chatgpt-v{__import__('json').loads(Path('portable/agentic-workflow/plugin.json').read_text())['version']}.zip"
           assert path.is_file(), f"Missing ChatGPT archive: {path}"
-          verify_archive(path)
+          claude = next(Path("dist").glob("agentic-workflow-claude-v*.zip"))
+          verify_skill_parity(claude, path)
           PY
           unzip -t dist/agentic-workflow-chatgpt-v*.zip
           (cd dist && sha256sum agentic-workflow-chatgpt-v*.zip >> SHA256SUMS.txt)

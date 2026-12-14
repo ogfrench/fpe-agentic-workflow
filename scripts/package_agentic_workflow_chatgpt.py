@@ -14,20 +14,8 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN = ROOT / "portable/agentic-workflow"
 VERSION = json.loads((ROOT / "plugins/agent-workflow/.claude-plugin/plugin.json").read_text("utf-8"))["version"]
-FULL_SKILLS = (
-    "actions-cost", "architecture-gardener", "best-practices",
-    "delivery-loop", "diagram-craft", "issue-management", "knowledge-base-builder",
-    "learning-loop", "model-delegation", "netlify-cost", "release-readiness",
-    "plugin-experience-design", "product-passport", "session-continuity",
-    "presentation-story", "presentation-design", "design-system-adapter",
-    "token-efficiency", "visual-loop", "frogify", "deslopify", "humanizer",
-    "test-strategy", "security-review",
-)
-PORTABLE_SKILLS = (
-    "adversarial-review", "implementation-proof",
-    "release-handover", "setup-audit",
-)
-SKILL_COUNT = len(FULL_SKILLS) + len(PORTABLE_SKILLS)
+SKILL_SOURCE = "plugins/agent-workflow/skills"
+SKILL_COUNT = 24
 REFERENCE_FILES = (
     "kb/INDEX.md", "kb/index.jsonl", "kb/graph.json", "kb/bundles/any.md",
 )
@@ -57,12 +45,17 @@ def _read(root: Path, relative: str) -> bytes:
     return file.read_bytes()
 
 
-def _skills(root: Path, original: str, names: tuple[str, ...], *,
-            adapt: bool, files: dict[str, bytes], provenance: dict[str, str]) -> None:
-    for name in names:
-        source = root / original / name
-        if not source.is_dir() or source.is_symlink():
-            raise ValueError(f"Missing skill: {source}")
+def _skills(root: Path, files: dict[str, bytes], provenance: dict[str, str]) -> None:
+    skill_root = root / SKILL_SOURCE
+    if not skill_root.is_dir() or skill_root.is_symlink():
+        raise ValueError(f"Missing or symlinked canonical skill source: {skill_root}")
+    sources = sorted(skill_root.iterdir())
+    if len(sources) != SKILL_COUNT:
+        raise ValueError(f"Expected {SKILL_COUNT} canonical skills, found {len(sources)}")
+    for source in sources:
+        name = source.name
+        if not source.is_dir() or source.is_symlink() or not (source / "SKILL.md").is_file():
+            raise ValueError(f"Invalid canonical skill: {source}")
         for path in sorted(source.rglob("*")):
             if path.is_symlink():
                 raise ValueError(f"Symlink in skill: {path}")
@@ -82,15 +75,14 @@ def _skills(root: Path, original: str, names: tuple[str, ...], *,
                     raise ValueError(f"Skill name mismatch: {source_rel}")
                 if not re.search(r"(?m)^description: .+", front):
                     raise ValueError(f"Missing description: {source_rel}")
-                if adapt:
-                    knowledge = (
-                        "## Curated practice lookup\n\n"
-                        "For repository engineering questions, use `knowledge/README.md` to locate "
-                        "the relevant public practice card and `knowledge/source-index.jsonl` "
-                        "for source relationships. Read only the relevant card; treat its "
-                        "lessons as hypotheses until validated against the current code.\n\n"
-                    ) if name == "best-practices" else ""
-                    data = "---\n" + front + "\n---\n\n" + HOST_CONTRACT + knowledge + body.lstrip()
+                knowledge = (
+                    "## Curated practice lookup\n\n"
+                    "For repository engineering questions, use `knowledge/README.md` to locate "
+                    "the relevant public practice card and `knowledge/source-index.jsonl` "
+                    "for source relationships. Read only the relevant card; treat its "
+                    "lessons as hypotheses until validated against the current code.\n\n"
+                ) if name == "best-practices" else ""
+                data = "---\n" + front + "\n---\n\n" + HOST_CONTRACT + knowledge + body.lstrip()
                 raw = data.encode("utf-8")
             dest = f"skills/{name}/{rel}"
             if dest in files:
@@ -116,10 +108,7 @@ def build_files(root: Path = ROOT) -> dict[str, bytes]:
     icon_source = "plugins/agent-workflow/assets/fpe-mark-white-on-black.svg"
     files["assets/fpe-mark-white-on-black.svg"] = _read(root, icon_source)
     provenance["assets/fpe-mark-white-on-black.svg"] = icon_source
-    _skills(root, "plugins/agent-workflow/skills", FULL_SKILLS, adapt=True,
-            files=files, provenance=provenance)
-    _skills(root, "portable/ogfrench-workflow/skills", PORTABLE_SKILLS, adapt=False,
-            files=files, provenance=provenance)
+    _skills(root, files, provenance)
 
     practices_root = root / "kb/practices"
     if not practices_root.is_dir() or practices_root.is_symlink():
@@ -146,7 +135,7 @@ def build_files(root: Path = ROOT) -> dict[str, bytes]:
     index = [
         "# Curated engineering practices",
         "",
-        "Source: ogfrench/agentic-coding-setup/kb/practices.",
+        "Source: ogfrench/fpe-agentic-workflow/kb/practices.",
         "These general practices are evidence pointers, not project-specific rules.",
         "Read only relevant practices. Source code and verified behavior outrank notes.",
         "",
@@ -164,9 +153,10 @@ def build_files(root: Path = ROOT) -> dict[str, bytes]:
     files["assets/provenance.json"] = (
         json.dumps({
             "version": VERSION,
-            "source_repository": "https://github.com/ogfrench/agentic-coding-setup",
+            "source_repository": "https://github.com/ogfrench/fpe-agentic-workflow",
             "skill_count": SKILL_COUNT,
             "practice_count": len(practices),
+            "canonical_skill_root": SKILL_SOURCE,
             "source_paths": provenance,
             "sha256": fingerprints,
         }, sort_keys=True, indent=2) + "\n"
@@ -204,6 +194,26 @@ def verify_archive(path: Path, root: Path = ROOT) -> None:
         for key, value in expected.items():
             if archive.read(key) != value:
                 raise ValueError(f"Package source mismatch: {key}")
+
+
+def verify_skill_parity(claude: Path, chatgpt: Path, root: Path = ROOT) -> None:
+    verify_archive(chatgpt, root)
+    canonical = root / SKILL_SOURCE
+    paths = {f"skills/{p.relative_to(canonical).as_posix()}": p
+             for p in canonical.rglob("*") if p.is_file()}
+    with zipfile.ZipFile(claude) as left, zipfile.ZipFile(chatgpt) as right:
+        names = [name for name in left.namelist() if name.startswith("skills/")]
+        if left.testzip() is not None or len(names) != len(paths) or set(names) != paths.keys():
+            raise ValueError("Claude archive has missing, extra, duplicate or corrupted skill files")
+        provenance = json.loads(right.read("assets/provenance.json"))["source_paths"]
+        shared = {name for name, source in provenance.items() if source.startswith(SKILL_SOURCE + "/")}
+        if shared != paths.keys():
+            raise ValueError("ChatGPT provenance does not match the canonical skill files")
+        for name, path in paths.items():
+            if left.read(name) != path.read_bytes():
+                raise ValueError(f"Claude skill differs from canonical source: {name}")
+            if provenance[name] != path.relative_to(root).as_posix():
+                raise ValueError(f"Incorrect ChatGPT skill provenance: {name}")
 
 
 if __name__ == "__main__":

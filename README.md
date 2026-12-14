@@ -27,13 +27,13 @@ Skills are invoked selectively. Installing the package does **not** grant reposi
 
 | | **Claude Workflow** | **ChatGPT Agentic Workflow** |
 | --- | --- | --- |
-| Source version | `2026.12.12` | `2026.12.12` (account installation stays private) |
-| Skills | 24 canonical engineering, story, design, writing, testing and security skills | 28 portable skills (24 shared + 4 review and verification skills) |
+| Source version | `2026.12.14` | `2026.12.14` (account installation stays private) |
+| Skills | 24 canonical engineering, story, design, writing, testing and security skills | The same 24 canonical skills, adapted for ChatGPT |
 | Environment | Claude Code | ChatGPT |
 | Integration | Claude-specific setup, agents, hooks, and optional project sync | Skills and curated knowledge using the tools available in ChatGPT |
 | Package | [Claude source](plugins/agent-workflow/) | [ChatGPT package](portable/agentic-workflow/) |
 
-The editions share canonical engineering guidance and a coordinated release version, but **not identical runtime capabilities**. The historical four-skill [ChatGPT Workflow Lite](portable/ogfrench-workflow/) is deprecated for new ChatGPT installations and retained for compatibility.
+The editions share canonical engineering guidance and a coordinated release version, but **not identical runtime capabilities**. Workflow Lite is historical and not part of the maintained distribution.
 
 ## Plugin ecosystem
 
@@ -60,7 +60,7 @@ The full **ChatGPT `agentic-workflow`** edition is packaged separately and does 
 | Design and experience | [Visual Loop](plugins/agent-workflow/skills/visual-loop/SKILL.md), [Plugin Experience Design](plugins/agent-workflow/skills/plugin-experience-design/SKILL.md) |
 | Orchestration and efficiency | [Model Delegation](plugins/agent-workflow/skills/model-delegation/SKILL.md), [Token Efficiency](plugins/agent-workflow/skills/token-efficiency/SKILL.md), [Actions Cost](plugins/agent-workflow/skills/actions-cost/SKILL.md), [Netlify Cost](plugins/agent-workflow/skills/netlify-cost/SKILL.md) |
 
-Three shared skills, **Presentation Story**, **Presentation Design** and **Design System Adapter**, support narrative work and independent authoring when appropriate. **Visual Loop** incorporates visual-restraint review. A named specialist such as frogViz owns its real template/build/export pipeline. The ChatGPT edition additionally includes **Adversarial Review, Implementation Proof, Release Handover, and Setup Audit**. Read the [plugin product map](plugins/agent-workflow/skills/product-passport/references/plugin-product-map.md) for ownership, boundaries, and routing.
+Three shared skills, **Presentation Story**, **Presentation Design** and **Design System Adapter**, support narrative work and independent authoring when appropriate. **Visual Loop** incorporates visual-restraint review. A named specialist such as frogViz owns its real template/build/export pipeline. Independent critique, implementation proof, release handover and setup checks now route to the relevant canonical skills on both hosts. Read the [plugin product map](plugins/agent-workflow/skills/product-passport/references/plugin-product-map.md) for ownership, boundaries, and routing.
 
 **Optional testing reference:** [mobile-agent-testers](https://github.com/pierridotite/mobile-agent-testers) illustrates parallel mobile persona testing. Its exploratory findings complement, rather than replace, repeatable regression tests. It is not part of this plugin or required CI; see [DUNE testing guidance](docs/dune.md#5-testing-and-independent-proof).
 
@@ -86,7 +86,7 @@ For the optional model-independent Lean + native Ponytail configuration, see the
 
 ### ChatGPT
 
-Use the full [Agentic Workflow ChatGPT edition](portable/agentic-workflow/). It contains 28 portable skills, their references, and curated public engineering knowledge.
+Use the full [Agentic Workflow ChatGPT edition](portable/agentic-workflow/). It contains 24 canonical skills, their references, and curated public engineering knowledge.
 
 The ChatGPT plugin remains a private account installation, even when its ZIP is published as a GitHub release download. Since `v2026.11.10`, the release workflow attaches validated Claude and ChatGPT archives with a shared SHA-256 file. The older `v2026.11.9` release is immutable and contains only the Claude ZIP. See the [installation and update flow](docs/agentic-workflow-chatgpt.md).
 

@@ -80,11 +80,11 @@
     },
     {
       "id": "repository-inventory",
-      "summary": "Inventory all plugin editions, canonical and portable skills, configured integrations, knowledge and automation boundaries",
+      "summary": "Inventory the full editions, shared canonical skills, integrations, knowledge and automation boundaries",
       "map": "docs/product-passport/inventory.md",
       "source": [
         "plugins/agent-workflow/skills",
-        "portable/ogfrench-workflow/skills",
+        "scripts/package_agentic_workflow_chatgpt.py",
         "user/plugins.txt",
         ".claude-plugin/marketplace.json",
         ".github/workflows/sync.yml"
