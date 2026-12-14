@@ -292,6 +292,11 @@ class RunnerTests(unittest.TestCase):
             self.assertEqual(T.qualifying(rows,exclude=('t-mid',)),[])
             self.assertEqual(T.summary(rows,lambda r:r['arm'])['A-off']['budget_exhausted'],5)
             s=T.summary(rows,lambda r:r['arm'])['A-off']
-            self.assertEqual((s['mean_uncached'],s['mean_cache_read'],s['mean_output']),(0,0,0))
+            self.assertEqual((s['mean_uncached'],s['mean_cache_read'],s['mean_output'],s['mean_cost'],s['no_usage']),(None,None,None,None,11))
+            cell=Path(d)/'9-t-mid-A-off';cell.mkdir()
+            (cell/'result.json').write_text(json.dumps({'task':'t-mid','arm':'A-off','round':9,'status':'valid','ok':True,'reported_cost_usd':0.04,'wall_seconds':1,'usage':{'input_tokens':10,'cache_creation_input_tokens':20,'cache_read_input_tokens':300,'output_tokens':40}}))
+            s=T.summary(T.load([d]),lambda r:r['arm'])['A-off']
+            self.assertEqual((s['n'],s['no_usage'],s['mean_cost'],s['mean_uncached'],s['mean_cache_read'],s['mean_output']),(12,11,0.04,30,300,40))
+            self.assertAlmostEqual(s['cost_per_pass'],0.04/7)
 
 if __name__=='__main__': unittest.main()

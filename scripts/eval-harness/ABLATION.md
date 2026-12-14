@@ -48,3 +48,12 @@ This addendum widens the pool and changes nothing else:
 - **Qualifying tasks.** The 4 from the first screen plus new tasks passing 1 or 2 of 3. The minimum of 6 total and the decision rule above are unchanged.
 - **If still fewer than 6.** The ablation does not run and the shortfall is reported.
 - **Arms, rounds, seed discipline.** Unchanged.
+
+## Addendum 2: how the ablation was executed (recorded after the series, nothing here changes the rule)
+
+Screen 2 produced 11 qualifying tasks in total (the 4 from the first screen plus 7 from the widened pool: 17139, 18057, 18698, 19007, 19487, 21379, 22005), so the ablation ran as registered: 7 arms, 11 tasks, 3 rounds, seed 71, 231 runs.
+
+- **Task-partitioned shards.** The tasks were split across three shards that ran at once, each with its own output directory: shard 1 = 15346, 15678, 17139, 18057 (84 runs); shard 2 = 18698, 19007, 19487, 20154 (84); shard 3 = 21055, 21379, 22005 (63). Every shard used the same seed and arm order. This deviates from the serial execution of the Design section; it changes wall time, not the design.
+- **Halts.** The runner halts on any non-valid cell other than `agent_budget_exhausted`. All halts were `infrastructure_error` cells caused by the one-completion rule (a session that starts a background test run emits an extra result event). Each halted shard was resumed with the original command, unchanged, and no cell was re-run or re-seeded.
+- **Not pooled.** A serial partial run, a four-shard run that contended on four cores, and a two-shard aside exist as separate directories and are excluded from every table.
+- **Reporting.** Timed-out runs report no usage. Token and cost means are taken over runs with usage, and a "no usage" column is reported. Invalid cells are listed per arm. The selection bias from the one-completion rule (arms or tasks where the agent runs tests in the background lose cells) is flagged in the report.
