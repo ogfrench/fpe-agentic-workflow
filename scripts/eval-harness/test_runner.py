@@ -291,5 +291,7 @@ class RunnerTests(unittest.TestCase):
             self.assertEqual(T.qualifying(rows,exclude=()),['t-mid'])
             self.assertEqual(T.qualifying(rows,exclude=('t-mid',)),[])
             self.assertEqual(T.summary(rows,lambda r:r['arm'])['A-off']['budget_exhausted'],5)
+            s=T.summary(rows,lambda r:r['arm'])['A-off']
+            self.assertEqual((s['mean_uncached'],s['mean_cache_read'],s['mean_output']),(0,0,0))
 
 if __name__=='__main__': unittest.main()
