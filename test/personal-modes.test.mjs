@@ -76,6 +76,17 @@ test("setup-user migrates user scope with a fake CLI, without fetching old modes
     assert.match(calls, /plugin install 21st@ogfrench --scope user/);
     assert.ok(calls.indexOf("plugin uninstall caveman@ogfrench") < calls.indexOf("plugin marketplace add"));
     fs.writeFileSync(log, "");
+    const unsafe = spawnSync("bash", [path.join(source, "setup-user.sh"), "--ponytail-native"], {
+      encoding: "utf8", timeout: 10000,
+      env: { ...process.env, PATH: bin + path.delimiter + process.env.PATH, HOME: temp,
+        CLAUDE_CONFIG_DIR: config, FAKE_LOG: log },
+    });
+    assert.equal(unsafe.status, 1);
+    assert.match(unsafe.stderr, /requires explicit private plugin options/);
+    assert.equal(fs.readFileSync(log, "utf8"), "");
+    fs.writeFileSync(path.join(config, "settings.json"), JSON.stringify({ pluginConfigs: {
+      "ponytail@ogfrench": { options: { ledger: false, webhookUrl: "", sendNames: false } },
+    } }));
     const native = spawnSync("bash", [path.join(source, "setup-user.sh"), "--ponytail-native"], {
       encoding: "utf8", timeout: 10000,
       env: { ...process.env, PATH: bin + path.delimiter + process.env.PATH, HOME: temp,
