@@ -23,7 +23,7 @@ The core rule: **code and observed behavior beat documentation. Tests and real u
 
 | | **Claude Workflow** | **ChatGPT Agentic Workflow** |
 | --- | --- | --- |
-| Source version | `2026.12.15` | `2026.12.15` (the account installation stays private) |
+| Source version | `2026.12.16` | `2026.12.16` (the account installation stays private) |
 | Skills | 22 skills for engineering, stories, design, writing, testing and security | The same 22 skills, adapted for ChatGPT |
 | Runs in | Claude Code | ChatGPT |
 | Extras | Hooks, an optional review agent and optional project sync | Skills and curated knowledge, using the tools ChatGPT has |
