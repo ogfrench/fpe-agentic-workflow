@@ -44,7 +44,7 @@ final-head proof. Release only if authorized; stop.
 2. **Plan proportionately.** Keep substantive work's outcome and evidence in the
    owning PR or a durable plan before it exists. For complex new products, use
    [greenfield delivery](references/greenfield-delivery.md). Routine fixes need
-   no extra plan. Use `session-continuity` for handovers.
+   no extra plan unless required; update affected PRs. Use `session-continuity` for handovers.
 3. **Implement deliberately.** Read owning code, dependencies and tests; fix root
    causes, add a focused regression and use the existing stack. Avoid unrelated
    refactors or framework changes. Look first for an existing repo solution,
