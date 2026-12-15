@@ -161,3 +161,28 @@ Synthetic parser tests do not establish native CLI event coverage.
 redaction, receipt correlation, unknown handling, read-only locking and a
 synthetic checksum-protected ledger round trip through the real report path.
 Native trace acceptance on a verified host remains open.
+
+### Greenfield Playbook: browser calibration and comparison
+
+With Playwright and Chromium already available to Node, run
+`AW_GREENFIELD_BROWSER=1 python3 -m unittest -v test_greenfield` from this
+directory. Set `AW_CHROMIUM_BINARY` only if using an external Chromium binary.
+The opt-in smoke runs **trusted fixture controls only**: the reference must create
+a real ticket over HTTP, show it after a browser reload, and persist exactly one row.
+The page with no form and the page that only fakes a successful submission must
+both fail the browser check despite passing the existing HTTP checks. This is
+grader calibration, not evidence that the Playbook improves agent performance.
+Never point this local smoke at agent-written code outside the isolated grader.
+
+For a first matched screen, compare the pinned current workflow with that same
+workflow plus the [Greenfield Playbook](../../docs/research/greenfield-playbook.md).
+Freeze new task briefs and graders before launch. Use the same model, host, tool
+access, effort and limits in both arms. Use clean per-run workspaces, balance
+run order, and blind the grader to the treatment. Include a genuinely ambiguous
+new product, a new product with an approved spec, and a routine change where
+extra discovery would be wasteful. Judge implementation correctness and
+regressions first, browser behavior where relevant, then unnecessary steps,
+wall time and uncached tokens. The ticket portal is a calibration fixture, not
+a fresh holdout. Promote only after a new holdout confirms the gain without
+regressions or extra ceremony on routine work. If the isolation preflight fails,
+report a host blocker; do not run the live comparison without isolation.
