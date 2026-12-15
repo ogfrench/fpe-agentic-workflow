@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PLUGIN = ROOT / "portable/agentic-workflow"
 VERSION = json.loads((ROOT / "plugins/agent-workflow/.claude-plugin/plugin.json").read_text("utf-8"))["version"]
 SKILL_SOURCE = "plugins/agent-workflow/skills"
-SKILL_COUNT = 24
+SKILL_COUNT = 22
 REFERENCE_FILES = (
     "kb/INDEX.md", "kb/index.jsonl", "kb/graph.json", "kb/bundles/any.md",
 )

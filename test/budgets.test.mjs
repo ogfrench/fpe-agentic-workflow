@@ -7,7 +7,7 @@ import { BUDGET, ROOT, loadKb, tokens } from "../lib/kb.mjs";
 import { parseFrontmatter } from "../lib/frontmatter.mjs";
 
 // T3: long reference skills, read only when invoked.
-const T3 = new Set(["deslopify", "frogify", "humanizer"]);
+const T3 = new Set(["humanizer"]);
 
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), "utf8");
 function items() {
