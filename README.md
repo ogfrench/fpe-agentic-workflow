@@ -2,41 +2,11 @@
 
 **An open-source toolkit for building and maintaining software with AI agents.** Agentic Workflow combines code-first engineering, lean standing instructions, specialist skills, automated checks and evidence-driven improvement for Claude Code and ChatGPT.
 
-## How it fits together
-
-```mermaid
-flowchart TD
-    FPE["FPE: reasoning"] --> Toolkit["Agentic Workflow"]
-    DUNE["DUNE: engineering"] --> Toolkit
-    Lean["Lean: minimal guidance and code"] --> Toolkit
-    Toolkit --> Source["Standing instructions, skills, practices and checks"]
-    Source --> Claude["Claude Code: skills, optional agent, hooks and sync"]
-    Source --> ChatGPT["ChatGPT: skills and knowledge"]
-    Source -. "evaluate components" .-> Research["Research and learning"]
-    Research -. "retain, revise or retire" .-> Toolkit
-```
-
-This is a conceptual view of the methodology and its implementation, not a runtime dependency graph. See the [technical architecture](docs/product-passport/README.md#architecture-and-responsibility-boundaries) for the actual source, packaging and installation relationships.
-
-## What this repo is
-
-The source contains [standing instructions](project/standing-instructions.md), 24 on-demand specialist skills, [dated learnings](learnings/) and [curated practices](kb/), plus checks and distribution tools. Claude-specific hooks can flag or block mistakes when enabled; the ChatGPT package supplies guidance and relies on its host for execution.
-
 ## What problem it solves
 
 AI assistants lose context, skip tests and say "done" when the work is not. Agentic Workflow gives them a working method: read the code first, make the smallest sound change, prove it works, leave a record.
 
 The core rule: **code and observed behavior beat documentation. Tests and real user journeys decide what is correct.**
-
-## How a task goes
-
-1. **Frame.** Read the code, the tests and the instructions. State the outcome and how to prove it.
-2. **Propose.** Pick the smallest sound change.
-3. **Evaluate.** Check the real behavior. If the evidence disproves the plan, start again from step 1.
-
-This is the software-engineering adaptation of the Frame, Propose, Evaluate (FPE) design model introduced in *AI Alchemy* (TU Delft, 2025). It lives in the [Delivery Loop](plugins/agent-workflow/skills/delivery-loop/SKILL.md) skill. For risky or unclear decisions, independent read-only reviewers can critique the plan first, and an optional judge can reconcile them ([Model Delegation](plugins/agent-workflow/skills/model-delegation/SKILL.md)). One agent stays responsible. Reviewers agreeing never replaces a passing test.
-
-These are instructions, not a service that runs in the background. Installing them does **not** grant repository access, credentials, browser access, MCP connections or background execution.
 
 ## What it helps you do
 
@@ -48,26 +18,6 @@ These are instructions, not a service that runs in the background. Installing th
 | **Knowledge and research** | Build knowledge bases that cite their sources, look up proven practices and capture new lessons. |
 | **Coordinate agents** | Pick the right skill or tool, delegate only when it pays off, keep progress across sessions and save tokens. |
 | **Cost and operations** | Review GitHub Actions and Netlify costs, audit plugin installs and keep releases disciplined. |
-
-## What it looks like in practice
-
-These illustrative tasks describe intended behavior, not independently verified case studies.
-
-| Task | Workflow response | Evidence to expect |
-| --- | --- | --- |
-| Resume an interrupted PR | Check repository, branch, revision and writer; recover the owning PR's remaining work. | Exact head, live checks, blockers and next action. |
-| Fix a recurring defect | Find the owning code and structural cause; repair the smallest canonical path rather than add another workaround. | Regression that catches the original defect and a legitimate contrasting case. |
-| Deliver a feature | Frame the outcome, navigate the Product Passport, implement and exercise the real user journey, reconcile the map. | Tests and observed behavior tied to the revision; map updated or explicitly unchanged. |
-
-## What has been measured
-
-In one oracle-graded recovery comparison, the tested standing instructions passed **24/30** fixtures against **13/30** without them. An early Sonnet lean-workflow candidate did not improve pass counts over the existing workflow (5/15 versus 6/15). The Haiku SymPy ablation carried lean + native Ponytail forward for cost-focused follow-up, not universal adoption.
-
-These are scoped historical results; they do not establish that the full toolkit, FPE alone or every skill improves performance. See the [research index](docs/research/README.md) for methods, evidence, negative results and limitations.
-
-### Use only what the task needs
-
-A typo, simple question or narrow low-risk edit usually needs no specialist skill or delegation. Additional instructions, agents and verification cost time and context. Keep required safety checks, but choose the smallest sufficient intervention; measure a component against its absence before promoting it.
 
 ## Choose an edition
 
@@ -119,11 +69,45 @@ Use the [ChatGPT edition](portable/agentic-workflow/). It has the 24 skills, the
 
 The ChatGPT plugin stays a private account install, even when its ZIP is published as a GitHub release download. Each release attaches validated Claude and ChatGPT archives with one SHA-256 checksum file. See the [install and update flow](docs/agentic-workflow-chatgpt.md).
 
-## The 24 skills
+## What it looks like in practice
 
-Skills load on demand. The [canonical skill inventory and responsibility boundaries](docs/product-passport/inventory.md#canonical-skills-24) list each skill with its owning source; the [plugin product map](plugins/agent-workflow/skills/product-passport/references/plugin-product-map.md) describes task routing and complements.
+These illustrative tasks describe intended behavior, not independently verified case studies.
 
-Choose Product Passport for feature navigation, Architecture Gardener for structural defects, Delivery Loop for authorized implementation, and Test Strategy for proof selection. For writing, Humanizer rewrites prose, Deslopify audits short copy, and Frogify applies the requested brand voice; Visual Loop owns rendered visual review. Some instructions overlap. The inventory records these seams without claiming consolidation or behavior changes.
+| Task | Workflow response | Evidence to expect |
+| --- | --- | --- |
+| Resume an interrupted PR | Check repository, branch, revision and writer; recover the owning PR's remaining work. | Exact head, live checks, blockers and next action. |
+| Fix a recurring defect | Find the owning code and structural cause; repair the smallest canonical path rather than add another workaround. | Regression that catches the original defect and a legitimate contrasting case. |
+| Deliver a feature | Frame the outcome, navigate the Product Passport, implement and exercise the real user journey, reconcile the map. | Tests and observed behavior tied to the revision; map updated or explicitly unchanged. |
+
+## How it fits together
+
+```mermaid
+flowchart TD
+    FPE["FPE: reasoning"] --> Toolkit["Agentic Workflow"]
+    DUNE["DUNE: engineering"] --> Toolkit
+    Lean["Lean: minimal guidance and code"] --> Toolkit
+    Toolkit --> Source["Standing instructions, skills, practices and checks"]
+    Source --> Claude["Claude Code: skills, optional agent, hooks and sync"]
+    Source --> ChatGPT["ChatGPT: skills and knowledge"]
+    Source -. "evaluate components" .-> Research["Research and learning"]
+    Research -. "retain, revise or retire" .-> Toolkit
+```
+
+This is a conceptual view of the methodology and its implementation, not a runtime dependency graph. See the [technical architecture](docs/product-passport/README.md#architecture-and-responsibility-boundaries) for the actual source, packaging and installation relationships.
+
+## What this repo is
+
+The source contains [standing instructions](project/standing-instructions.md), 24 on-demand specialist skills, [dated learnings](learnings/) and [curated practices](kb/), plus checks and distribution tools. Claude-specific hooks can flag or block mistakes when enabled; the ChatGPT package supplies guidance and relies on its host for execution.
+
+## How a task goes
+
+1. **Frame.** Read the code, the tests and the instructions. State the outcome and how to prove it.
+2. **Propose.** Pick the smallest sound change.
+3. **Evaluate.** Check the real behavior. If the evidence disproves the plan, start again from step 1.
+
+This is the software-engineering adaptation of the Frame, Propose, Evaluate (FPE) design model introduced in *AI Alchemy* (TU Delft, 2025). It lives in the [Delivery Loop](plugins/agent-workflow/skills/delivery-loop/SKILL.md) skill. For risky or unclear decisions, independent read-only reviewers can critique the plan first, and an optional judge can reconcile them ([Model Delegation](plugins/agent-workflow/skills/model-delegation/SKILL.md)). One agent stays responsible. Reviewers agreeing never replaces a passing test.
+
+These are instructions, not a service that runs in the background. Installing them does **not** grant repository access, credentials, browser access, MCP connections or background execution.
 
 ## What is DUNE?
 
@@ -143,6 +127,12 @@ DUNE is deliberately **not** a skill, a plugin or an agent, and nothing "invokes
 
 The standing instructions that sync copies into other projects do not mention DUNE. The [pruning note](docs/agentic-workflow-pruning-2026-11-13.md) records the decision not to add a separate DUNE skill or agent.
 
+## The 24 skills
+
+Skills load on demand. The [canonical skill inventory and responsibility boundaries](docs/product-passport/inventory.md#canonical-skills-24) list each skill with its owning source; the [plugin product map](plugins/agent-workflow/skills/product-passport/references/plugin-product-map.md) describes task routing and complements.
+
+Choose Product Passport for feature navigation, Architecture Gardener for structural defects, Delivery Loop for authorized implementation, and Test Strategy for proof selection. For writing, Humanizer rewrites prose, Deslopify audits short copy, and Frogify applies the requested brand voice; Visual Loop owns rendered visual review. Some instructions overlap. The inventory records these seams without claiming consolidation or behavior changes.
+
 ## How the Claude Code setup works
 
 The source, packaging, installation and task verification are distinct stages. See the [maintainer guide](docs/maintainers-guide.md) for hooks, router, marketplace pins, privacy, project sync and operational checks. The DUNE comment workflow can be advisory in downstream repositories; enabling it as a blocking check is a product-level decision.
@@ -158,6 +148,16 @@ Delivery Loop uses native shipping when the host supports it and the user has au
 | `ponytail` | An optional upstream plugin, pinned to 5.4.0, for the Lean + Ponytail setup. |
 
 The repository is `ogfrench/fpe-agentic-workflow`. The plugin ID stays `agentic-workflow`, with the existing FPE logo. Renaming the repo does not rename or republish installed plugins.
+
+## What has been measured
+
+In one oracle-graded recovery comparison, the tested standing instructions passed **24/30** fixtures against **13/30** without them. An early Sonnet lean-workflow candidate did not improve pass counts over the existing workflow (5/15 versus 6/15). The Haiku SymPy ablation carried lean + native Ponytail forward for cost-focused follow-up, not universal adoption.
+
+These are scoped historical results; they do not establish that the full toolkit, FPE alone or every skill improves performance. See the [research index](docs/research/README.md) for methods, evidence, negative results and limitations.
+
+### Use only what the task needs
+
+A typo, simple question or narrow low-risk edit usually needs no specialist skill or delegation. Additional instructions, agents and verification cost time and context. Keep required safety checks, but choose the smallest sufficient intervention; measure a component against its absence before promoting it.
 
 ## Intellectual foundations
 
