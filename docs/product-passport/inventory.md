@@ -47,19 +47,19 @@ These exact skill directories are distributed as canonical Claude Code skills an
 
 ### Responsibility boundaries and overlap
 
-The table above is the current shipped skill inventory, not a claim that the skills are mutually exclusive. Choose the primary owner for the task; load complements only for distinct outcomes. The [plugin product map](../../plugins/agent-workflow/skills/product-passport/references/plugin-product-map.md) describes existing routing.
+The table above describes the current source inventory. It does not imply that skill responsibilities are mutually exclusive. The [plugin product map](../../plugins/agent-workflow/skills/product-passport/references/plugin-product-map.md) describes existing task routing and complementary skills.
 
-| Boundary | Current responsibility | Overlap to evaluate |
+| Skills | Current primary responsibilities | Shared subject matter |
 | --- | --- | --- |
-| Humanizer / Deslopify / Frogify / Visual Loop | Humanizer rewrites prose; Deslopify audits short-form copy and delegates visual review; Frogify applies explicit frog voice; Visual Loop inspects rendered visuals. | Humanizer and Deslopify duplicate many anti-patterns; preserve rewrite and audit procedures while evaluating one owner. |
-| Product Passport / Architecture Gardener | Passport maps features, source and verification; Gardener diagnoses structural defects and enforces justified boundaries. | Repeated code-first and proof instructions may be factored, but the outcomes differ. |
-| Delivery Loop / Release Readiness / Session Continuity | Delivery owns execution; Release Readiness assesses final gates; Session Continuity handles checkpoints and recovery. | Avoid multiple PR trackers and repeated exact-head evidence procedures. |
-| Visual Loop / Test Strategy | Visual Loop owns observed rendered behavior; Test Strategy selects proof proportionate to risk. | Visual proof should have one owner; complement with test selection, not another visual loop. |
-| Learning Loop / Best Practices / Knowledge Base Builder | Learning Loop captures and promotes lessons; Best Practices retrieves them; Knowledge Base Builder designs retrieval systems. | Share canonical knowledge without duplicating practice catalogs. |
-| Presentation Story / Presentation Design / Design System Adapter / Diagram Craft | Narrative, composition, brand adaptation and source-grounded diagrams are distinct outcomes. | Avoid loading all four when the task needs only one. |
-| Token Efficiency / Model Delegation / Actions Cost / Netlify Cost | Context and task efficiency, proportionate delegation, CI and hosting cost have distinct primary owners. | Check for repeated cost heuristics and needless delegation. |
+| Humanizer / Deslopify / Frogify / Visual Loop | Humanizer rewrites prose; Deslopify audits short-form copy and delegates visual review; Frogify applies the explicitly requested frog voice; Visual Loop inspects rendered visuals. | Humanizer and Deslopify both address AI-writing patterns; Frogify includes a Deslopify pass. |
+| Product Passport / Architecture Gardener | Passport maps features, source and verification; Gardener diagnoses structural defects and ownership boundaries. | Source-first inspection and regression evidence. |
+| Delivery Loop / Release Readiness / Session Continuity | Delivery owns execution; Release Readiness assesses final gates; Session Continuity handles checkpoints and recovery. | PR state, exact-head evidence and handover. |
+| Visual Loop / Test Strategy | Visual Loop owns observed rendered behavior; Test Strategy selects proof proportionate to risk. | User-journey and UI verification. |
+| Learning Loop / Best Practices / Knowledge Base Builder | Learning Loop captures and promotes lessons; Best Practices retrieves them; Knowledge Base Builder designs retrieval systems. | Source-grounded knowledge and evidence. |
+| Presentation Story / Presentation Design / Design System Adapter / Diagram Craft | Narrative, composition, brand adaptation and source-grounded diagrams, respectively. | Presentation and visual communication tasks. |
+| Token Efficiency / Model Delegation / Actions Cost / Netlify Cost | Context and task efficiency, proportionate delegation, CI cost and hosting cost, respectively. | Cost and resource trade-offs. |
 
-These are documented seams and audit hypotheses, not routing changes. An exhaustive MECE assessment should inspect canonical skill text, references, fixtures and packaging; test positive, negative and ambiguous requests; compare existing and proposed configurations on matched tasks before changing the inventory. Preserve upstream licenses and do not infer distinct behavior from a skill's name. See [research and evaluation](../research/README.md).
+These boundaries describe the existing skills, not proposed changes to their ownership, content or routing. The canonical skill files define their procedures.
 
 ## Configured Claude Code plugins (12)
 
