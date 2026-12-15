@@ -1,6 +1,14 @@
 # DUNE Engineering: Code-First Product Development
 
-> **Status:** Working operating contract, revision 1. DUNE here describes our Dune-inspired engineering method, not an official implementation of another company's internal system. Adopt incrementally; repository code and observed behavior take priority over this handbook.
+> **Status:** Working operating contract. This method adapts Lauren Tan (@poteto) and the Grok Bot team's ideas about organic architecture and deterministic constraints. Dune is their internal client framework; our DUNE contract is not that framework. Adopt incrementally; repository code and observed behavior take priority over this handbook.
+
+## Origins and engineering principles
+
+Tan's [All Code Is Slop (Except Mine)](https://poteto.fyi/en/interviews/all-code-is-slop-except-mine-lauren-tan-spacexsi/) describes a hierarchy of investment: make the codebase and APIs safe to imitate, enforce boundaries with static checks and tests, verify runtime behavior, and use prose and human review for the remainder. Her garden analogy explains how agents propagate workarounds and architectural debt. Her [Feature Map and verification skill](https://poteto.fyi/en/prompts/the-verification-skill-and-the-feature-map/) teach agents to navigate a real application and verify it from a user's perspective.
+
+Our adaptation separates product navigation (Product Passport), architectural maintenance (Architecture Gardener), and delivery (Delivery Loop). FPE is the reasoning model from [*AI Alchemy* (TU Delft, 2025)](https://resolver.tudelft.nl/uuid:16bcc363-a914-49a4-9fb2-6ba30dd76166), not another name for DUNE.
+
+**No explanatory code comments by default.** Do not preserve a workaround by explaining it in a comment; fix the owning code or add a focused regression. Remove stale and redundant comments in touched code. Preserve required license notices, tool directives and rare explanations of non-obvious external constraints. Enforce these rules proportionately using existing checks; do not copy product-specific prohibitions into unrelated repositories. See [Acknowledgments](../ACKNOWLEDGMENTS.md).
 
 **Start at the Product Passport → verify the owning code → change one paved path → prove actual behavior → reconcile the Product Passport.**
 
