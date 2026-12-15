@@ -1,4 +1,6 @@
-# Greenfield delivery and reframing
+# Greenfield Playbook
+
+Research candidate. Not shipped with the active skills or approved for rollout.
 
 Use when the user requests a complex new product or a material product direction is uncertain. This is an optional expansion of the existing Frame–Propose–Evaluate loop, not a second framework or a fixed sequence of gates. A small bugfix or known local change does not need discovery, a prototype or a separate specification.
 

@@ -197,17 +197,14 @@ class FullChatGPTWorkflowTest(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     verify_skill_parity(claude, chatgpt)
 
-    def test_greenfield_reference_is_packaged_for_both_owning_skills(self) -> None:
+    def test_greenfield_playbook_remains_outside_the_skill_package(self) -> None:
         files = build_files()
-        reference = "skills/delivery-loop/references/greenfield-delivery.md"
-        self.assertIn(reference, files)
-        self.assertEqual(files[reference], (CANONICAL / "delivery-loop/references/greenfield-delivery.md").read_bytes())
-        for name, link in (
-            ("delivery-loop", "references/greenfield-delivery.md"),
-            ("visual-loop", "../delivery-loop/references/greenfield-delivery.md"),
-        ):
-            skill = files[f"skills/{name}/SKILL.md"].decode("utf-8")
-            self.assertIn(f"]({link})", skill)
+        self.assertNotIn("skills/delivery-loop/references/greenfield-delivery.md", files)
+        self.assertFalse(any("greenfield-playbook.md" in path for path in files))
+        for name in ("delivery-loop", "visual-loop", "test-strategy", "product-passport"):
+            skill = files[f"skills/{name}/SKILL.md"]
+            self.assertNotIn(b"greenfield-delivery.md", skill)
+            self.assertNotIn(b"greenfield-playbook.md", skill)
 
     def test_existing_reference_links_are_packaged(self) -> None:
         files = build_files()

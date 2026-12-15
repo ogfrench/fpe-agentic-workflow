@@ -128,7 +128,10 @@ hosts work. Record actual runs and costs separately.
 
 The `canonical-*` cases probe the consolidated review, UI, release and setup routes. The existing security, release readiness, ambiguous and unrelated cases retain separate coverage. Fixture validation is not a recorded model run.
 
-### Greenfield and vertical delivery candidate
+### Greenfield Playbook
+
+The [Greenfield Playbook](../../../docs/research/greenfield-playbook.md) is a
+research candidate, not an active skill or a package dependency.
 
 The five additional cases `greenfield-discovery`, `greenfield-known-spec`,
 `vertical-delivery-contracts`, `greenfield-reframe` and
@@ -150,4 +153,3 @@ is not registered in the historical runner; a future approved campaign must
 freeze it and run agent-written code in the existing isolated grader, never
 directly in the privileged controller. The previous portfolio's billing and
 delivery cases can serve as regression controls, not unseen confirmation tasks.
-
