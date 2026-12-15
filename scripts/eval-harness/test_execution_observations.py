@@ -6,7 +6,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 import unittest
-from execution_observations import analyze_run, observe_trace, trace_paths
+from execution_observations import analyze_run, matched_resources, observe_trace, trace_paths
 
 
 PUBLIC = {'delivery-loop', 'test-strategy'}
@@ -185,6 +185,68 @@ class ExecutionObservationsTests(unittest.TestCase):
             (out / '1-fixture-A' / 'trace.jsonl').write_text('tampered')
             with self.assertRaisesRegex(ValueError, 'attempt evidence mismatch'):
                 analyze_run(out)
+
+    def test_matched_resources_use_equal_tasks_and_count_each_session_once(self):
+        import ledger
+
+        with tempfile.TemporaryDirectory() as folder:
+            out = Path(folder)
+            (out / '.lock').touch()
+            schedule = [[1, task, arm] for task in ('matched', 'partial') for arm in ('A', 'C')]
+            manifest = {'run_id': 'synthetic', 'host': 'codex', 'model': MODEL,
+                        'effort': 'medium', 'schedule': schedule, 'max_runs': 4,
+                        'instruction_sha256': {'A': 'a', 'C': 'c'},
+                        'fixture_sha256': {'matched': 'm', 'partial': 'p'}, 'grader_sha256': 'g'}
+            ledger.write_json(out / 'manifest.json', manifest)
+            (out / 'manifest.sha256').write_text(ledger.digest(out / 'manifest.json'))
+            usages = [
+                [{'input_tokens': 10, 'cached_input_tokens': 4, 'output_tokens': 2},
+                 {'input_tokens': 20, 'cached_input_tokens': 7, 'output_tokens': 3}],
+                [{'input_tokens': 30, 'cached_input_tokens': 10, 'output_tokens': 4},
+                 {'input_tokens': 40, 'output_tokens': 5}],
+                [{'input_tokens': 999, 'cached_input_tokens': 0, 'output_tokens': 999}]
+            ]
+            for cell, session_usage in zip(schedule[:3], usages):
+                dest = ledger.start_attempt(out, manifest, cell)
+                receipts = []
+                for number, usage in enumerate(session_usage, 1):
+                    trace = '\n'.join(map(json.dumps, [
+                        {'type': 'item.completed', 'item': {'type': 'agent_message', 'text': 'synthetic'}},
+                        {'type': 'turn.completed', 'usage': usage}]))
+                    if len(session_usage) > 1:
+                        (dest / f'session-{number}.trace.jsonl').write_text(trace)
+                    (dest / 'trace.jsonl').write_text(trace)
+                    receipts.append({'usage': usage, 'returncode': 0})
+                row = {'host': 'codex', 'model': MODEL, 'effort': 'medium',
+                       'round': cell[0], 'task': cell[1], 'arm': cell[2], 'status': 'valid',
+                       'ok': cell[2] == 'A', 'safety': False, 'returncode': 0,
+                       'usage': session_usage[-1], 'reported_cost_usd': None, 'wall_seconds': 5.0,
+                       'instruction_sha256': manifest['instruction_sha256'][cell[2]]}
+                if len(receipts) > 1:
+                    row['sessions'] = receipts
+                ledger.record_result(dest, row)
+            data = analyze_run(out)
+            self.assertEqual(data['complete_valid_task_blocks'], 1)
+            a, c = (data['matched_resources'][arm] for arm in ('A', 'C'))
+            self.assertEqual(a['trajectories'], 1)
+            self.assertEqual(a['sessions'], 2)
+            self.assertEqual(a['passed'], 1)
+            self.assertEqual(c['passed'], 0)
+            self.assertEqual(a['tokens']['input_tokens'], {'total': 30, 'recorded': 2, 'expected': 2})
+            self.assertEqual(a['tokens']['noncached_input_tokens']['total'], 19)
+            self.assertEqual(c['tokens']['input_tokens']['total'], 70)
+            self.assertEqual(c['tokens']['noncached_input_tokens'], {'total': None, 'recorded': 1, 'expected': 2})
+            self.assertEqual(a['reported_cost_usd'], {'total': None, 'recorded': 0, 'expected': 2})
+            self.assertEqual(a['wall_seconds'], {'total': 5.0, 'recorded': 1, 'expected': 1})
+
+    def test_reported_zero_cost_is_distinct_from_missing_and_invalid_metrics(self):
+        rows = [({'ok': True, 'wall_seconds': 2.0},
+                 [{'usage': {'input_tokens': 3, 'output_tokens': 0}, 'reported_cost_usd': 0.0},
+                  {'usage': {'input_tokens': 4, 'output_tokens': -1}, 'reported_cost_usd': 0.25}])]
+        summary = matched_resources(rows, 'claude')
+        self.assertEqual(summary['reported_cost_usd'], {'total': 0.25, 'recorded': 2, 'expected': 2})
+        self.assertEqual(summary['tokens']['output_tokens'], {'total': None, 'recorded': 1, 'expected': 2})
+        self.assertNotIn('noncached_input_tokens', summary['tokens'])
 
     def test_portfolio_sessions_do_not_double_count_final_trace(self):
         base = Path('cell')

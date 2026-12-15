@@ -104,6 +104,15 @@ incomplete blocks and infrastructure losses can bias a comparison. Invalid cells
 are excluded from skill observations, not silently graded as failures or successes.
 Multi-session traces are counted separately without also counting the final trace alias.
 
+Matched resource totals use only complete valid task blocks with every planned arm.
+They include trajectory pass counts and wall time, all verified session token
+receipts, and reported dollar amounts where every session provides one. The total
+is null if any required measurement is missing or invalid; recorded and expected
+counts are always explicit. Codex noncached input is derived only when both
+input and cached input counts are present and consistent. Claude cache fields
+remain separate. These totals describe the matched sample, not the cost of the
+whole campaign or a causal billing advantage. No host results are pooled.
+
 The parser follows the structured tool call and receipt shapes already used in
 the historical runner; see the [tool call protocol](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls).
 Synthetic parser tests do not establish native CLI event coverage.

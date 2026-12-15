@@ -3,12 +3,13 @@ import contextlib
 import fcntl
 import io
 import json
+import math
 from pathlib import Path
 import subprocess
 import sys
 
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 
 def skill_label(value, public_skills):
@@ -119,6 +120,43 @@ def trace_paths(cell, row):
     return [cell / 'trace.jsonl']
 
 
+def valid_quantity(value, integer=False):
+    if type(value) is int:
+        return value >= 0
+    return not integer and type(value) is float and math.isfinite(value) and value >= 0
+
+
+def metric_total(values, integer=False):
+    recorded = [value for value in values if valid_quantity(value, integer)]
+    total = sum(recorded) if values and len(recorded) == len(values) else None
+    return {'total': total if valid_quantity(total, integer) else None,
+            'recorded': len(recorded), 'expected': len(values)}
+
+
+def noncached_input(usage):
+    total = usage.get('input_tokens')
+    cached = usage.get('cached_input_tokens')
+    if valid_quantity(total, True) and valid_quantity(cached, True) and cached <= total:
+        return total - cached
+    return None
+
+
+def matched_resources(entries, host):
+    rows = [row for row, _ in entries]
+    sessions = [session for _, trace_results in entries for session in trace_results]
+    usages = [session['usage'] for session in sessions]
+    tokens = ('input_tokens', 'cached_input_tokens', 'cache_creation_input_tokens',
+              'cache_read_input_tokens', 'output_tokens')
+    metrics = {key: metric_total([usage.get(key) for usage in usages], True)
+               for key in tokens}
+    if host == 'codex':
+        metrics['noncached_input_tokens'] = metric_total([noncached_input(usage) for usage in usages], True)
+    return {'trajectories': len(rows), 'passed': sum(row['ok'] for row in rows),
+            'sessions': len(sessions), 'tokens': metrics,
+            'wall_seconds': metric_total([row.get('wall_seconds') for row in rows]),
+            'reported_cost_usd': metric_total([session.get('reported_cost_usd') for session in sessions])}
+
+
 def analyze_run(out, public_models=()):
     import codex_eval as runner
 
@@ -164,10 +202,11 @@ def analyze_locked_run(out, runner, public_models):
     blocks = {}
     for rnd, task, arm in eligible:
         blocks.setdefault((rnd, task), set()).add(arm)
-    complete = sum(all((rnd, task, arm) in recorded
-                       and recorded[(rnd, task, arm)]['status'] == 'valid'
-                       for arm in arm_names)
-                   for (rnd, task), block_arms in blocks.items() if block_arms == arm_names)
+    complete = {(rnd, task) for (rnd, task), block_arms in blocks.items()
+                if block_arms == arm_names and all(
+                    (rnd, task, arm) in recorded and recorded[(rnd, task, arm)]['status'] == 'valid'
+                    for arm in arm_names)}
+    matched = {arm: [] for arm in sorted(arm_names)}
     cells = []
     for ordinal, row in enumerate(rows, 1):
         if row['status'] != 'valid':
@@ -175,13 +214,23 @@ def analyze_locked_run(out, runner, public_models):
         if row['arm'] not in runner.CLAUDE_ARMS:
             raise ValueError('unrecognized arm')
         cell = out / '-'.join(map(str, (row['round'], row['task'], row['arm'])))
-        sessions = [observe_trace(path.read_text(), row['host'], row['model'], names, public_models)
-                    for path in trace_paths(cell, row)]
+        traces = [path.read_text() for path in trace_paths(cell, row)]
+        sessions = [observe_trace(trace, row['host'], row['model'], names, public_models)
+                    for trace in traces]
+        if (row['round'], row['task']) in complete:
+            receipts = row.get('sessions') or [row]
+            parsed = [runner.parse_trace(trace, receipt['returncode'], row['host'])
+                      for trace, receipt in zip(traces, receipts, strict=True)]
+            if any(result['errors'] for result in parsed):
+                raise ValueError('invalid matched trace')
+            matched[row['arm']].append((row, parsed))
         cells.append({'ordinal': ordinal, 'arm': row['arm'], 'ok': row['ok'], 'sessions': sessions})
     return {'schema_version': SCHEMA_VERSION, 'host': manifest['host'],
             'scheduled_cells': len(planned), 'eligible_cells': len(eligible),
             'recorded_cells': len(rows), 'excluded_invalid_cells': len(rows) - len(cells),
-            'eligible_task_blocks': len(blocks), 'complete_valid_task_blocks': complete,
+            'eligible_task_blocks': len(blocks), 'complete_valid_task_blocks': len(complete),
+            'matched_resources': {arm: matched_resources(entries, manifest['host'])
+                                  for arm, entries in matched.items()},
             'arms': arms, 'cells': cells}
 
 
