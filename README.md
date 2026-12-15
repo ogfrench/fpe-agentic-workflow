@@ -2,14 +2,6 @@
 
 **An open-source toolkit for building and maintaining software with AI agents.** Agentic Workflow combines code-first engineering, lean standing instructions, specialist skills, automated checks and evidence-driven improvement for Claude Code and ChatGPT.
 
-## Intellectual foundations
-
-- **FPE (Frame, Propose, Evaluate):** adapted from F. P. E. Prévot's 2025 TU Delft master's thesis, [*AI Alchemy: Exploring opportunities for generative AI in new product development*](https://repository.tudelft.nl/record/uuid%3A16bcc363-a914-49a4-9fb2-6ba30dd76166). The design model organizes iteration around information, representation and reflection. Here it guides software-engineering decisions.
-- **DUNE-inspired engineering:** draws on Lauren Tan (@poteto) and the Grok Bot team's work on organic architecture, deterministic constraints, radically fewer comments, architectural gardening and runtime verification. [Product Passport](docs/product-passport/README.md) adapts her Feature Map concept to source ownership, user journeys and evidence; Architecture Gardener addresses structural decay. This is not the Grok Bot Dune framework.
-- **Lean workflows:** Microsoft's [FreeHand](https://github.com/microsoft/FreeHand) motivates testing minimal agent guidance; Dietrich Gebert's [Ponytail](https://github.com/DietrichGebert/ponytail) motivates minimal implementation and is available as an optional upstream plugin in Claude Code.
-
-These foundations inform the toolkit; their benefits depend on the task, model and host. Our experiments evaluate specific configurations, not the entire philosophy at once. See [Acknowledgments and provenance](ACKNOWLEDGMENTS.md).
-
 ## How it fits together
 
 ```mermaid
@@ -166,6 +158,14 @@ Delivery Loop uses native shipping when the host supports it and the user has au
 | `ponytail` | An optional upstream plugin, pinned to 5.4.0, for the Lean + Ponytail setup. |
 
 The repository is `ogfrench/fpe-agentic-workflow`. The plugin ID stays `agentic-workflow`, with the existing FPE logo. Renaming the repo does not rename or republish installed plugins.
+
+## Intellectual foundations
+
+- **FPE (Frame, Propose, Evaluate):** adapted from F. P. E. Prévot's 2025 TU Delft master's thesis, [*AI Alchemy: Exploring opportunities for generative AI in new product development*](https://repository.tudelft.nl/record/uuid%3A16bcc363-a914-49a4-9fb2-6ba30dd76166). The design model organizes iteration around information, representation and reflection. Here it guides software-engineering decisions.
+- **DUNE-inspired engineering:** draws on Lauren Tan (@poteto) and the Grok Bot team's work on organic architecture, deterministic constraints, radically fewer comments, architectural gardening and runtime verification. [Product Passport](docs/product-passport/README.md) adapts her Feature Map concept to source ownership, user journeys and evidence; Architecture Gardener addresses structural decay. This is not the Grok Bot Dune framework.
+- **Lean workflows:** Microsoft's [FreeHand](https://github.com/microsoft/FreeHand) motivates testing minimal agent guidance; Dietrich Gebert's [Ponytail](https://github.com/DietrichGebert/ponytail) motivates minimal implementation and is available as an optional upstream plugin in Claude Code.
+
+These foundations inform the toolkit; their benefits depend on the task, model and host. Our experiments evaluate specific configurations, not the entire philosophy at once. See [Acknowledgments and provenance](ACKNOWLEDGMENTS.md).
 
 ## Documentation
 
