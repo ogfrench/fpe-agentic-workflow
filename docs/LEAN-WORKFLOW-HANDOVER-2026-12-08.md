@@ -1,6 +1,8 @@
 # Lean workflow evaluation handover
 
-## Resume here
+> Historical experiment handover dated December 8, 2026. Preserve the measurements and original decisions below; check the linked PR for live status and the [research index](research/README.md) for current evidence navigation. Do not treat instructions in this snapshot as current installation policy.
+
+## Resume here (at the time of the handover)
 
 [PR #129](https://github.com/ogfrench/fpe-agentic-workflow/pull/129) owns the live work on `experiment/lean-workflow`. Keep it in draft while comparing outcomes and cost. The PR checklist is the live record. This handover records the experiments, decisions and remaining proof needed to pick up the work from another host.
 
