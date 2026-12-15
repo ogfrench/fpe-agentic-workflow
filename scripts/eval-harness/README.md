@@ -57,6 +57,47 @@ Run `python3 codex_eval.py --portfolio-preflight` on the intended host before au
 
 An independent custodian can prepare the unseen confirmation fixture sources, task manifest and graders as a private archive. Keep the archive and all source paths outside the runner workspace. Record only its SHA-256 on the PR before screening, and pass that value as `--confirmation-sha256`. The runner keeps the commitment in its immutable run manifest. At confirmation, verify the supplied archive against that pre-recorded value with `sha256sum` before unpacking it. Use the same archive bytes. A checksum records a commitment; the custodian controls who can see its contents.
 
+## Narrow component comparisons (offline design)
+
+The completed native portfolio in #141 found no directional correctness wins
+from adding the tested combined maintainer rules or FPE. Do not resume its
+spent allowances. To inspect the next proposed screening design, run
+`python3 component_plan.py`. This command prints hashes and schedules only.
+It cannot launch a model, authorize spending, or be passed to the historical
+portfolio executor. Its two studies remain separate.
+
+- Rule ablation: native, standing instructions alone, PR-progress alone, and
+  both exact canonical texts. All arms receive the same task-specific safety
+  and authorization constraints. The six known PR, resume, writer and release
+  controls are diagnostic, not fresh confirmation. Explicit requirements in
+  some existing prompts can create ceiling effects. Before a live campaign,
+  add unseen less-prescriptive tasks with independent behavioral checks for
+  evidence validity, actual outcome, permission and handover. Do not remove
+  mandatory rules from real projects.
+- Review: four known candidate changes in two paired families (billing and
+  competing-writer recovery). Two pass the existing independent functional
+  checks; two fail. Passing the oracle does not establish absence of other
+  defects. Compare a second self-review pass, a fresh same-model review, and
+  a fresh cross-model review. Retain the first-pass findings as a single-pass
+  reference. Give each two-call trajectory the same total budget and primary
+  model/effort; record per-pass resources. The fresh reviewer receives the
+  original requirement and diff, not primary findings or the controller's
+  expected outcomes. Keep review read-only; independently adjudicate supported
+  findings, duplicates, false positives, missed defects and severity. Do not
+  grade by exact wording or a hidden expected defect list alone.
+
+The initial design counts 24 rule invocations and 24 review invocations
+(separate proposed campaigns, no allowance). Fresh confirmation and any
+repeat/probe overhead are additional and require separate authorization.
+The review controls are public and previously studied; never use them as
+unseen evidence. Materialize reviewer packets outside the research tree,
+exclude controller code and oracle labels, use verified read-only isolation,
+and disclose any contamination. Keep native host results separate. The
+existing runner does not implement these new arm IDs or review handoffs;
+a separately reviewed adapter and native preflight are required before
+execution. Confirm model availability, equal grants, budget, outcome
+thresholds and independent holdout commitment before approving a run.
+
 ## Research sequence
 
 1. Validate deterministic oracles and native isolation. Freeze prompts, graders and runner version before screening.
@@ -78,3 +119,45 @@ Reduced-isolation Claude series only; never pool them with Codex or full-isolati
 - **SymPy tasks.** `sympy_lite.py` registers `lite-sympy-<n>` tasks from `AW_SYMPY_INSTANCE` and `AW_SYMPY_SOURCE` (one task) or from `AW_SYMPY_DIR` with ids in `AW_SYMPY_IDS`. With none of these set it registers nothing. Register by id, not by scanning at import: the grader worker cannot see the task directories.
 - **Halting.** A series stops on any non-valid cell except `agent_budget_exhausted`, which is recorded as a failed attempt.
 - **Frozen copies.** Run a series from a frozen copy of this directory. The grader worker re-imports these files, so editing them mid-series invalidates cells.
+
+## Offline execution observations
+
+For a completed or paused checksum-protected local execution ledger on Linux,
+run `python3 execution_observations.py --out PATH` from this directory.
+The analyzer holds a shared lock, reuses the existing manifest, attempt and trace
+verification, and reads only already retained local evidence. It does not invoke
+a model, modify the ledger, resume a run, or install telemetry hooks.
+
+For valid graded cells it reports per-session explicit Claude Skill tool
+requests, deduplicated IDs, matching terminal receipts, and model metadata
+reported in assistant records. A successful receipt is not proof the skill was
+followed. Zero means no explicit requests in the observed records, not that no
+instructions were loaded. Absent or unsupported host evidence is unknown.
+Literal model comparisons do not resolve aliases or prove backend identity.
+Only model identifiers explicitly supplied via repeated `--public-model`
+options can appear by name. Skill names are restricted to the committed canonical
+skill inventory at the report revision; unknown names are grouped. The output
+contains no prompt text, arguments, raw result content, task names, tool IDs or
+run paths. Do not publish private run artifacts. The report includes the full eligible denominator, unreserved and reserved-but-unrecorded
+cells, invalid results, valid passes and failures per arm, and complete matched task
+blocks. Do not compare observed-only success rates without these denominators:
+incomplete blocks and infrastructure losses can bias a comparison. Invalid cells
+are excluded from skill observations, not silently graded as failures or successes.
+Multi-session traces are counted separately without also counting the final trace alias.
+
+Matched resource totals use only complete valid task blocks with every planned arm.
+They include trajectory pass counts and wall time, all verified session token
+receipts, and reported dollar amounts where every session provides one. The total
+is null if any required measurement is missing or invalid; recorded and expected
+counts are always explicit. Codex noncached input is derived only when both
+input and cached input counts are present and consistent. Claude cache fields
+remain separate. These totals describe the matched sample, not the cost of the
+whole campaign or a causal billing advantage. No host results are pooled.
+
+The parser follows the structured tool call and receipt shapes already used in
+the historical runner; see the [tool call protocol](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls).
+Synthetic parser tests do not establish native CLI event coverage.
+`python3 -B -m unittest -v test_execution_observations` exercises the parser,
+redaction, receipt correlation, unknown handling, read-only locking and a
+synthetic checksum-protected ledger round trip through the real report path.
+Native trace acceptance on a verified host remains open.
