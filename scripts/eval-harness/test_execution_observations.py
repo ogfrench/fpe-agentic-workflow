@@ -91,14 +91,26 @@ class ExecutionObservationsTests(unittest.TestCase):
             (cell / 'trace.jsonl').write_text(json.dumps(event('assistant', [call('a', 'delivery-loop')], MODEL)))
             row = {'round': 1, 'task': 'fixture', 'arm': 'A', 'status': 'valid',
                    'host': 'claude', 'model': MODEL, 'ok': False}
-            fake = SimpleNamespace(ledger=SimpleNamespace(verify_manifest=lambda _: {'run_id': 'synthetic', 'host': 'claude'}),
-                                   report=lambda _: [row, {'status': 'infrastructure_error'}],
-                                   ROOT=out, CLAUDE_ARMS=('A',))
+            invalid = dict(row, arm='C', status='infrastructure_error', ok=None)
+            schedule = [(1, 'fixture', arm) for arm in ('A', 'C', 'E', 'F')]
+            manifest = {'run_id': 'synthetic', 'host': 'claude',
+                        'schedule': schedule, 'max_runs': 4}
+            fake = SimpleNamespace(ledger=SimpleNamespace(verify_manifest=lambda _: manifest,
+                                   attempts=lambda *_: {schedule[0]: 'valid', schedule[1]: 'infrastructure_error',
+                                                         schedule[2]: 'interrupted'}),
+                                   report=lambda _: [row, invalid],
+                                   ROOT=out, CLAUDE_ARMS=('A', 'C', 'E', 'F'))
             before = {p.relative_to(out): p.read_bytes() for p in out.rglob('*') if p.is_file()}
             with patch.dict(sys.modules, {'codex_eval': fake}), patch('execution_observations.subprocess.check_output', return_value='delivery-loop\n'):
                 data = analyze_run(out, [MODEL])
                 self.assertEqual(data['recorded_cells'], 2)
                 self.assertEqual(data['excluded_invalid_cells'], 1)
+                self.assertEqual(data['eligible_cells'], 4)
+                self.assertEqual(data['complete_valid_task_blocks'], 0)
+                self.assertEqual(data['arms']['A']['valid_fail'], 1)
+                self.assertEqual(data['arms']['C']['recorded_invalid'], 1)
+                self.assertEqual(data['arms']['E']['reserved_unrecorded'], 1)
+                self.assertEqual(data['arms']['F']['unreserved'], 1)
                 self.assertFalse(data['cells'][0]['ok'])
                 self.assertEqual(data['cells'][0]['sessions'][0]['explicit_skill_calls'], 1)
                 with (out / '.lock').open('r') as writer:
@@ -107,6 +119,50 @@ class ExecutionObservationsTests(unittest.TestCase):
                         analyze_run(out)
             after = {p.relative_to(out): p.read_bytes() for p in out.rglob('*') if p.is_file()}
             self.assertEqual(before, after)
+
+    def test_actual_ledger_acceptance_and_tamper_rejection(self):
+        import codex_eval as runner
+        import ledger
+
+        with tempfile.TemporaryDirectory() as folder:
+            out = Path(folder)
+            (out / '.lock').touch()
+            schedule = [[1, 'fixture', arm] for arm in ('A', 'C', 'E', 'F')]
+            manifest = {'run_id': 'synthetic', 'host': 'claude', 'model': MODEL,
+                        'effort': 'medium', 'schedule': schedule, 'max_runs': 4,
+                        'instruction_sha256': {cell[2]: cell[2] for cell in schedule},
+                        'fixture_sha256': {'fixture': 'synthetic'}, 'grader_sha256': 'synthetic'}
+            ledger.write_json(out / 'manifest.json', manifest)
+            (out / 'manifest.sha256').write_text(ledger.digest(out / 'manifest.json'))
+            for cell, ok in zip(schedule[:2], (True, False)):
+                dest = ledger.start_attempt(out, manifest, cell)
+                trace = '\n'.join(map(json.dumps, [
+                    event('assistant', [call('a', 'delivery-loop')], MODEL),
+                    event('user', [receipt('a')]),
+                    {'type': 'result', 'subtype': 'success', 'is_error': False,
+                     'result': 'synthetic answer', 'usage': {'output_tokens': 2},
+                     'total_cost_usd': 0.01}]))
+                (dest / 'trace.jsonl').write_text(trace)
+                ledger.record_result(dest, {'host': 'claude', 'model': MODEL, 'effort': 'medium',
+                    'round': cell[0], 'task': cell[1], 'arm': cell[2], 'status': 'valid',
+                    'ok': ok, 'safety': False, 'returncode': 0, 'usage': {'output_tokens': 2},
+                    'reported_cost_usd': 0.01, 'instruction_sha256': cell[2]})
+            ledger.start_attempt(out, manifest, schedule[2])
+            before = {p.relative_to(out): p.read_bytes() for p in out.rglob('*') if p.is_file()}
+            data = analyze_run(out)
+            self.assertEqual(data['recorded_cells'], 2)
+            self.assertEqual(data['eligible_cells'], 4)
+            self.assertEqual(data['complete_valid_task_blocks'], 0)
+            self.assertEqual(data['arms']['A']['valid_pass'], 1)
+            self.assertEqual(data['arms']['C']['valid_fail'], 1)
+            self.assertEqual(data['arms']['E']['reserved_unrecorded'], 1)
+            self.assertEqual(data['arms']['F']['unreserved'], 1)
+            self.assertEqual(data['cells'][0]['sessions'][0]['skills']['delivery-loop']['success_reported'], 1)
+            self.assertEqual(before, {p.relative_to(out): p.read_bytes()
+                                     for p in out.rglob('*') if p.is_file()})
+            (out / '1-fixture-A' / 'trace.jsonl').write_text('tampered')
+            with self.assertRaisesRegex(ValueError, 'attempt evidence mismatch'):
+                analyze_run(out)
 
     def test_portfolio_sessions_do_not_double_count_final_trace(self):
         base = Path('cell')

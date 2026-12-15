@@ -97,13 +97,17 @@ Only model identifiers explicitly supplied via repeated `--public-model`
 options can appear by name. Skill names are restricted to the committed canonical
 skill inventory at the report revision; unknown names are grouped. The output
 contains no prompt text, arguments, raw result content, task names, tool IDs or
-run paths. Do not publish private run artifacts. Invalid recorded cells are
-counted and excluded, not silently graded as failures or successes. Multi-session
-traces are counted separately without also counting the final trace alias.
+run paths. Do not publish private run artifacts. The report includes the full eligible denominator, unreserved and reserved-but-unrecorded
+cells, invalid results, valid passes and failures per arm, and complete matched task
+blocks. Do not compare observed-only success rates without these denominators:
+incomplete blocks and infrastructure losses can bias a comparison. Invalid cells
+are excluded from skill observations, not silently graded as failures or successes.
+Multi-session traces are counted separately without also counting the final trace alias.
 
 The parser follows the structured tool call and receipt shapes already used in
 the historical runner; see the [tool call protocol](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls).
 Synthetic parser tests do not establish native CLI event coverage.
 `python3 -B -m unittest -v test_execution_observations` exercises the parser,
-redaction, receipt correlation, unknown handling and read-only locking with
-synthetic inputs. Native trace acceptance on a verified host remains open.
+redaction, receipt correlation, unknown handling, read-only locking and a
+synthetic checksum-protected ledger round trip through the real report path.
+Native trace acceptance on a verified host remains open.

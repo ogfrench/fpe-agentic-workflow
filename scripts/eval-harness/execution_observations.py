@@ -8,7 +8,7 @@ import subprocess
 import sys
 
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 
 def skill_label(value, public_skills):
@@ -141,6 +141,33 @@ def analyze_locked_run(out, runner, public_models):
     names = subprocess.check_output(['git', 'ls-tree', '--name-only',
                                      'HEAD:plugins/agent-workflow/skills'],
                                     cwd=runner.ROOT, text=True).splitlines()
+    planned = [tuple(cell) for cell in manifest['schedule']]
+    eligible = planned[:manifest['max_runs']]
+    states = runner.ledger.attempts(out, manifest, eligible)
+    recorded = {(row['round'], row['task'], row['arm']): row for row in rows}
+    arm_names = {arm for _, _, arm in eligible}
+    if not arm_names.issubset(runner.CLAUDE_ARMS):
+        raise ValueError('unrecognized arm')
+    arms = {arm: {'eligible': 0, 'unreserved': 0, 'reserved_unrecorded': 0,
+                  'recorded_invalid': 0, 'valid_pass': 0, 'valid_fail': 0}
+            for arm in sorted(arm_names)}
+    for cell in eligible:
+        counts = arms[cell[2]]
+        counts['eligible'] += 1
+        row = recorded.get(cell)
+        if row is None:
+            counts['reserved_unrecorded' if cell in states else 'unreserved'] += 1
+        elif row['status'] != 'valid':
+            counts['recorded_invalid'] += 1
+        else:
+            counts['valid_pass' if row['ok'] else 'valid_fail'] += 1
+    blocks = {}
+    for rnd, task, arm in eligible:
+        blocks.setdefault((rnd, task), set()).add(arm)
+    complete = sum(all((rnd, task, arm) in recorded
+                       and recorded[(rnd, task, arm)]['status'] == 'valid'
+                       for arm in arm_names)
+                   for (rnd, task), block_arms in blocks.items() if block_arms == arm_names)
     cells = []
     for ordinal, row in enumerate(rows, 1):
         if row['status'] != 'valid':
@@ -152,8 +179,10 @@ def analyze_locked_run(out, runner, public_models):
                     for path in trace_paths(cell, row)]
         cells.append({'ordinal': ordinal, 'arm': row['arm'], 'ok': row['ok'], 'sessions': sessions})
     return {'schema_version': SCHEMA_VERSION, 'host': manifest['host'],
+            'scheduled_cells': len(planned), 'eligible_cells': len(eligible),
             'recorded_cells': len(rows), 'excluded_invalid_cells': len(rows) - len(cells),
-            'cells': cells}
+            'eligible_task_blocks': len(blocks), 'complete_valid_task_blocks': complete,
+            'arms': arms, 'cells': cells}
 
 
 def main():
