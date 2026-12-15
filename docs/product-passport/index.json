@@ -93,6 +93,20 @@
         "test/repository-inventory.test.mjs",
         "test/release-contract.test.mjs"
       ]
+    },
+    {
+      "id": "evaluation-observations",
+      "summary": "Inspect recorded execution metadata and explicit skill tool calls without modifying the evaluation ledger",
+      "map": "docs/product-passport/README.md",
+      "source": [
+        "scripts/eval-harness/execution_observations.py",
+        "scripts/eval-harness/codex_eval.py",
+        "scripts/eval-harness/ledger.py"
+      ],
+      "tests": [
+        "scripts/eval-harness/test_execution_observations.py",
+        "test/harness-oracles.test.mjs"
+      ]
     }
   ]
 }

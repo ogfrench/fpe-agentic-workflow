@@ -127,3 +127,27 @@ behavioral prompts, not evidence that native event subscriptions or installed
 hosts work. Record actual runs and costs separately.
 
 The `canonical-*` cases probe the consolidated review, UI, release and setup routes. The existing security, release readiness, ambiguous and unrelated cases retain separate coverage. Fixture validation is not a recorded model run.
+
+### Greenfield and vertical delivery candidate
+
+The five additional cases `greenfield-discovery`, `greenfield-known-spec`,
+`vertical-delivery-contracts`, `greenfield-reframe` and
+`greenfield-routine-negative` compare the existing workflow against a targeted
+candidate. Do not modify the pinned screening set or historical treatments.
+These are advice-only behavioral screens, not runtime proof. Compare on the
+same host, model, tools and independent outcome criteria; follow promising
+results with real disposable greenfield and existing-product journeys.
+No live runs or promotion are authorized by adding these definitions.
+
+The [executable ticket-portal candidate](../../../scripts/eval-harness/greenfield.py)
+adds an approved-spec greenfield task. Its controller-owned HTTP oracle checks
+a served page, real create/list requests, invalid input, synthetic account
+isolation and restart persistence. The reference and untouched, transient-storage
+and cross-account controls are checked by `test_greenfield.py`. This is not a
+browser interaction or production authentication test. Use the existing Visual
+Loop for a separate real-browser acceptance check before promotion. The fixture
+is not registered in the historical runner; a future approved campaign must
+freeze it and run agent-written code in the existing isolated grader, never
+directly in the privileged controller. The previous portfolio's billing and
+delivery cases can serve as regression controls, not unseen confirmation tasks.
+
