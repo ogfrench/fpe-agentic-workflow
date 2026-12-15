@@ -138,3 +138,16 @@ These are advice-only behavioral screens, not runtime proof. Compare on the
 same host, model, tools and independent outcome criteria; follow promising
 results with real disposable greenfield and existing-product journeys.
 No live runs or promotion are authorized by adding these definitions.
+
+The [executable ticket-portal candidate](../../../scripts/eval-harness/greenfield.py)
+adds an approved-spec greenfield task. Its controller-owned HTTP oracle checks
+a served page, real create/list requests, invalid input, synthetic account
+isolation and restart persistence. The reference and untouched, transient-storage
+and cross-account controls are checked by `test_greenfield.py`. This is not a
+browser interaction or production authentication test. Use the existing Visual
+Loop for a separate real-browser acceptance check before promotion. The fixture
+is not registered in the historical runner; a future approved campaign must
+freeze it and run agent-written code in the existing isolated grader, never
+directly in the privileged controller. The previous portfolio's billing and
+delivery cases can serve as regression controls, not unseen confirmation tasks.
+
