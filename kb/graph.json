@@ -11,7 +11,7 @@
       "severity": "should",
       "status": "active",
       "seen": 2,
-      "tokens": 133,
+      "tokens": 134,
       "last_verified": "2026-10-28",
       "derived_from": [
         "2026-10-11-cheap-reviews-catch-real-bugs",
@@ -21,7 +21,7 @@
         "plugins/agent-workflow/skills/model-delegation"
       ],
       "related": [
-        "review-every-commit",
+        "review-commits-by-risk",
         "measure-single-loop-before-delegation"
       ],
       "supersedes": []
@@ -61,14 +61,14 @@
       "severity": "should",
       "status": "active",
       "seen": 1,
-      "tokens": 113,
+      "tokens": 114,
       "last_verified": "2026-10-18",
       "derived_from": [
         "2026-10-18-reviewers-must-not-build-in-your-worktree"
       ],
       "implemented_by": [],
       "related": [
-        "review-every-commit",
+        "review-commits-by-risk",
         "one-suite-at-a-time"
       ],
       "supersedes": []
@@ -98,9 +98,9 @@
       "supersedes": []
     },
     {
-      "id": "review-every-commit",
+      "id": "review-commits-by-risk",
       "type": "practice",
-      "summary": "Review every commit before pushing it.",
+      "summary": "Have a read-only reviewer check each non-trivial commit before it is pushed.",
       "concern": "agents",
       "stack": [
         "any"
@@ -108,7 +108,7 @@
       "severity": "should",
       "status": "active",
       "seen": 1,
-      "tokens": 132,
+      "tokens": 148,
       "last_verified": "2026-10-11",
       "derived_from": [
         "2026-10-11-cheap-reviews-catch-real-bugs"
@@ -1286,17 +1286,6 @@
       "last_reviewed": "2026-11-13"
     },
     {
-      "id": "deslopify",
-      "type": "tool",
-      "kind": "skill",
-      "summary": "Audit copy for AI-writing tells and fix them line by line.",
-      "use_when": "When reviewing marketing, deck or UI copy for AI vibe, or as the pass after frogify.",
-      "where": "plugins/agent-workflow/skills/deslopify",
-      "state": "installed",
-      "tokens": 75,
-      "last_reviewed": "2026-10-11"
-    },
-    {
       "id": "diagram-craft",
       "type": "tool",
       "kind": "skill",
@@ -1306,17 +1295,6 @@
       "state": "installed",
       "tokens": 89,
       "last_reviewed": "2026-11-12"
-    },
-    {
-      "id": "frogify",
-      "type": "tool",
-      "kind": "skill",
-      "summary": "Rewrite copy in frog's voice, marketing or editorial register.",
-      "use_when": "When copy needs frog's tone. Follow it with deslopify.",
-      "where": "plugins/agent-workflow/skills/frogify",
-      "state": "installed",
-      "tokens": 67,
-      "last_reviewed": "2026-10-11"
     },
     {
       "id": "frontend-design",
@@ -1344,12 +1322,12 @@
       "id": "humanizer",
       "type": "tool",
       "kind": "skill",
-      "summary": "Rewrite prose at length to remove signs of AI writing. Vendored, MIT.",
-      "use_when": "When a long text reads as machine-written and needs a full rewrite rather than an audit.",
+      "summary": "Rewrite or review prose to remove signs of AI writing, adding no facts. Also the deslopify entry point. Vendored, MIT.",
+      "use_when": "When text reads as machine-written and needs a rewrite or a review, including deslopify requests.",
       "where": "plugins/agent-workflow/skills/humanizer",
       "state": "installed",
-      "tokens": 79,
-      "last_reviewed": "2026-10-11"
+      "tokens": 93,
+      "last_reviewed": "2026-12-15"
     },
     {
       "id": "issue-management",
@@ -2952,7 +2930,7 @@
     },
     {
       "from": "cheapest-model-with-catch",
-      "to": "review-every-commit",
+      "to": "review-commits-by-risk",
       "type": "related"
     },
     {
@@ -3002,7 +2980,7 @@
     },
     {
       "from": "limit-what-a-reviewer-runs",
-      "to": "review-every-commit",
+      "to": "review-commits-by-risk",
       "type": "related"
     },
     {
@@ -3036,22 +3014,22 @@
       "type": "related"
     },
     {
-      "from": "review-every-commit",
+      "from": "review-commits-by-risk",
       "to": "agents",
       "type": "concern"
     },
     {
-      "from": "review-every-commit",
+      "from": "review-commits-by-risk",
       "to": "any",
       "type": "stack"
     },
     {
-      "from": "review-every-commit",
+      "from": "review-commits-by-risk",
       "to": "2026-10-11-cheap-reviews-catch-real-bugs",
       "type": "derived_from"
     },
     {
-      "from": "review-every-commit",
+      "from": "review-commits-by-risk",
       "to": "plugins/agent-workflow/agents/cheap-reviewer.md",
       "type": "implemented_by"
     },
