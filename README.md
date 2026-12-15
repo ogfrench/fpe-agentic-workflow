@@ -4,7 +4,7 @@
 
 ## Intellectual foundations
 
-- **FPE (Frame, Propose, Evaluate):** adapted from F. P. E. Prévot's 2025 TU Delft master's thesis, [*AI Alchemy: Exploring opportunities for generative AI in new product development*](https://resolver.tudelft.nl/uuid:16bcc363-a914-49a4-9fb2-6ba30dd76166). The design model organizes iteration around information, representation and reflection. Here it guides software-engineering decisions.
+- **FPE (Frame, Propose, Evaluate):** adapted from F. P. E. Prévot's 2025 TU Delft master's thesis, [*AI Alchemy: Exploring opportunities for generative AI in new product development*](https://repository.tudelft.nl/record/uuid%3A16bcc363-a914-49a4-9fb2-6ba30dd76166). The design model organizes iteration around information, representation and reflection. Here it guides software-engineering decisions.
 - **DUNE-inspired engineering:** draws on Lauren Tan (@poteto) and the Grok Bot team's work on organic architecture, deterministic constraints, radically fewer comments, architectural gardening and runtime verification. [Product Passport](docs/product-passport/README.md) adapts her Feature Map concept to source ownership, user journeys and evidence; Architecture Gardener addresses structural decay. This is not the Grok Bot Dune framework.
 - **Lean workflows:** Microsoft's [FreeHand](https://github.com/microsoft/FreeHand) motivates testing minimal agent guidance; Dietrich Gebert's [Ponytail](https://github.com/DietrichGebert/ponytail) motivates minimal implementation and is available as an optional upstream plugin in Claude Code.
 
@@ -135,7 +135,7 @@ Choose Product Passport for feature navigation, Architecture Gardener for struct
 
 ## What is DUNE?
 
-DUNE is the code-first engineering method this repo adapts from [Lauren Tan's work on Grok Bot](https://poteto.fyi/en/interviews/all-code-is-slop-except-mine-lauren-tan-spacexsi/). Prefer good APIs and architecture, enforceable types, lint rules and tests, then runtime verification; add prose only where these cannot express a necessary constraint. No explanatory code comments by default: preserve licenses, tool directives and rare non-obvious external constraints. Remove stale or redundant comments in touched code; repair the underlying implementation rather than explaining a workaround.
+DUNE is the code-first engineering method this repo adapts from [Lauren Tan's work on Grok Bot](https://ai.engineer/code/2026/talks/lauren-tan). Prefer good APIs and architecture, enforceable types, lint rules and tests, then runtime verification; add prose only where these cannot express a necessary constraint. No explanatory code comments by default: preserve licenses, tool directives and rare non-obvious external constraints. Remove stale or redundant comments in touched code; repair the underlying implementation rather than explaining a workaround.
 
 For substantive changes:
 
