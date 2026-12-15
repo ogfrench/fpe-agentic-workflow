@@ -264,8 +264,12 @@ applies as by hand: only a `main` that passed `check` is synced.
 
 If a sync PR has branch commits the bot cannot replace, use the manual workflow
 with **preserve_existing** on and **merge** off. It fast-forwards a conflict-free same-repository PR, or opens a replacement on a new branch if neither sync branch has an open PR. Old branches are not overwritten.
-It stops on a moved branch, a conflict or modified managed files. Review each
-resulting PR and its required checks before merging.
+It stops on a moved branch, a conflict or modified managed files. To preview
+without pushing, run `SYNC_PRESERVE_EXISTING=1 DRY_RUN=1 bash sync-to-repos.sh`.
+Preserve mode checks the generated change before looking for a sync branch. If it
+reports `migration required` (for example, a retired skill must be deleted),
+use a reviewed migration PR instead of deleting branches and retrying. Review
+each resulting PR and its required checks before merging.
 
 Logs here are public and the repo list is not, so the bot runs with `SYNC_QUIET=1`. It prints
 `repo 3 of 9` and a count, never a name, a PR link or an error's text. A failed repo is named
