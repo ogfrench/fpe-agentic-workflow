@@ -120,6 +120,28 @@ class ExecutionObservationsTests(unittest.TestCase):
             after = {p.relative_to(out): p.read_bytes() for p in out.rglob('*') if p.is_file()}
             self.assertEqual(before, after)
 
+    def test_run_cap_cannot_turn_partial_arm_set_into_complete_block(self):
+        with tempfile.TemporaryDirectory() as folder:
+            out = Path(folder)
+            (out / '.lock').touch()
+            cell = out / '1-fixture-A'
+            cell.mkdir()
+            (cell / 'trace.jsonl').write_text(json.dumps(event('assistant', [], MODEL)))
+            schedule = [(1, 'fixture', arm) for arm in ('A', 'C', 'E', 'F')]
+            manifest = {'run_id': 'synthetic', 'host': 'claude',
+                        'schedule': schedule, 'max_runs': 1}
+            row = {'round': 1, 'task': 'fixture', 'arm': 'A', 'status': 'valid',
+                   'host': 'claude', 'model': MODEL, 'ok': True}
+            fake = SimpleNamespace(ledger=SimpleNamespace(verify_manifest=lambda _: manifest,
+                                   attempts=lambda *_: {schedule[0]: 'valid'}),
+                                   report=lambda _: [row], ROOT=out,
+                                   CLAUDE_ARMS=('A', 'C', 'E', 'F'))
+            with patch.dict(sys.modules, {'codex_eval': fake}), patch('execution_observations.subprocess.check_output', return_value='delivery-loop\n'):
+                data = analyze_run(out)
+            self.assertEqual(data['eligible_cells'], 1)
+            self.assertEqual(data['complete_valid_task_blocks'], 0)
+            self.assertEqual(data['arms']['C']['eligible'], 0)
+
     def test_actual_ledger_acceptance_and_tamper_rejection(self):
         import codex_eval as runner
         import ledger

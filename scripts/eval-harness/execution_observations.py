@@ -145,7 +145,7 @@ def analyze_locked_run(out, runner, public_models):
     eligible = planned[:manifest['max_runs']]
     states = runner.ledger.attempts(out, manifest, eligible)
     recorded = {(row['round'], row['task'], row['arm']): row for row in rows}
-    arm_names = {arm for _, _, arm in eligible}
+    arm_names = {arm for _, _, arm in planned}
     if not arm_names.issubset(runner.CLAUDE_ARMS):
         raise ValueError('unrecognized arm')
     arms = {arm: {'eligible': 0, 'unreserved': 0, 'reserved_unrecorded': 0,
