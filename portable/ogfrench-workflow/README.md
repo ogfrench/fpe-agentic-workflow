@@ -1,6 +1,6 @@
 # ChatGPT Workflow Lite
 
-Historical source only. The maintained [Agentic Workflow editions](../../README.md#choose-an-edition) share 24 canonical skills; this package is not offered for new installations. Instructions below document the old distribution.
+Historical source only. The maintained [Agentic Workflow editions](../../README.md#choose-an-edition) share 22 canonical skills; this package is not offered for new installations. Instructions below document the old distribution.
 
 **DEPRECATED for new ChatGPT installations.** Use [Agentic Workflow](../agentic-workflow/README.md) v1.13.0 for the full set of engineering workflows and curated knowledge. This source is retained for compatibility with existing Lite installations and Claude Code marketplace references; it is not the recommended ChatGPT package.
 

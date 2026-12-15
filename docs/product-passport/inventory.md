@@ -8,13 +8,13 @@ This is the source-backed inventory for [`ogfrench/fpe-agentic-workflow`](https:
 
 | Surface | Source | Actual identity and contents | Installation boundary |
 | --- | --- | --- | --- |
-| Claude Code edition | [`plugins/agent-workflow/`](../../plugins/agent-workflow/) | `agentic-workflow` **v2026.12.14**, 24 canonical skills, one optional `cheap-reviewer` agent and the [FPE mark](../../plugins/agent-workflow/assets/fpe-mark-white-on-black.svg) | `ogfrench` Claude marketplace or reviewed ZIP; explicitly installed |
-| ChatGPT edition | [`portable/agentic-workflow/`](../../portable/agentic-workflow/), [builder](../../scripts/package_agentic_workflow_chatgpt.py) | `agentic-workflow` **v2026.12.14**, 24 canonical skills | Generated, deterministic skills-only ZIP; separately installed private ChatGPT plugin |
+| Claude Code edition | [`plugins/agent-workflow/`](../../plugins/agent-workflow/) | `agentic-workflow` **v2026.12.15**, 22 canonical skills, one optional `cheap-reviewer` agent and the [FPE mark](../../plugins/agent-workflow/assets/fpe-mark-white-on-black.svg) | `ogfrench` Claude marketplace or reviewed ZIP; explicitly installed |
+| ChatGPT edition | [`portable/agentic-workflow/`](../../portable/agentic-workflow/), [builder](../../scripts/package_agentic_workflow_chatgpt.py) | `agentic-workflow` **v2026.12.15**, 22 canonical skills | Generated, deterministic skills-only ZIP; separately installed private ChatGPT plugin |
 | Claude marketplace | [`.claude-plugin/marketplace.json`](../../.claude-plugin/marketplace.json) | `agentic-workflow` (local canonical plugin source); `21st` (pinned third-party Git subdirectory); `ponytail` (optional pinned upstream 5.4.0) | Marketplace declaration, not proof an account installed either plugin |
 
 The two full editions share a source version but **do not have identical host capabilities**. The ChatGPT ZIP contains Markdown guidance, linked references, curated public practices, an icon and provenance metadata. It does **not** ship Claude-specific hooks, subagents, installer scripts, an MCP service, credentials or autonomous execution. The Claude installation and per-project sync are separate actions.
 
-## Canonical skills (24)
+## Canonical skills (22)
 
 These exact skill directories are distributed as canonical Claude Code skills and adapted into the full ChatGPT ZIP. Their actual `SKILL.md` and referenced files define behavior.
 
@@ -25,10 +25,8 @@ These exact skill directories are distributed as canonical Claude Code skills an
 | [`best-practices`](../../plugins/agent-workflow/skills/best-practices/SKILL.md) | Retrieve verified engineering practices selectively |
 | [`delivery-loop`](../../plugins/agent-workflow/skills/delivery-loop/SKILL.md) | Frame, propose, evaluate, implement, test and hand over authorized changes |
 | [`design-system-adapter`](../../plugins/agent-workflow/skills/design-system-adapter/SKILL.md) | Apply an existing visual system to deliverables |
-| [`deslopify`](../../plugins/agent-workflow/skills/deslopify/SKILL.md) | Audit and revise repetitive or unsupported AI-sounding copy |
 | [`diagram-craft`](../../plugins/agent-workflow/skills/diagram-craft/SKILL.md) | Create editable, source-grounded Mermaid and other diagrams |
-| [`frogify`](../../plugins/agent-workflow/skills/frogify/SKILL.md) | Rewrite copy in the explicitly requested frog editorial voice |
-| [`humanizer`](../../plugins/agent-workflow/skills/humanizer/SKILL.md) | Edit text to avoid mechanical AI-writing patterns |
+| [`humanizer`](../../plugins/agent-workflow/skills/humanizer/SKILL.md) | Rewrite or review prose for AI-writing patterns without adding facts |
 | [`issue-management`](../../plugins/agent-workflow/skills/issue-management/SKILL.md) | Triage and scope issues with clear ownership and acceptance |
 | [`knowledge-base-builder`](../../plugins/agent-workflow/skills/knowledge-base-builder/SKILL.md) | Design or audit source-grounded retrieval and agent knowledge bases |
 | [`learning-loop`](../../plugins/agent-workflow/skills/learning-loop/SKILL.md) | Capture lessons, curate practices and selectively promote guidance |
@@ -51,7 +49,7 @@ The table above describes the current source inventory. It does not imply that s
 
 | Skills | Current primary responsibilities | Shared subject matter |
 | --- | --- | --- |
-| Humanizer / Deslopify / Frogify / Visual Loop | Humanizer rewrites prose; Deslopify audits short-form copy and delegates visual review; Frogify applies the explicitly requested frog voice; Visual Loop inspects rendered visuals. | Humanizer and Deslopify both address AI-writing patterns; Frogify includes a Deslopify pass. |
+| Humanizer / Visual Loop | Humanizer rewrites and reviews prose; Visual Loop inspects rendered visuals. | Both touch AI-look review; Humanizer takes text, Visual Loop takes rendered layout. |
 | Product Passport / Architecture Gardener | Passport maps features, source and verification; Gardener diagnoses structural defects and ownership boundaries. | Source-first inspection and regression evidence. |
 | Delivery Loop / Release Readiness / Session Continuity | Delivery owns execution; Release Readiness assesses final gates; Session Continuity handles checkpoints and recovery. | PR state, exact-head evidence and handover. |
 | Visual Loop / Test Strategy | Visual Loop owns observed rendered behavior; Test Strategy selects proof proportionate to risk. | User-journey and UI verification. |
@@ -100,11 +98,11 @@ Optional native Ponytail is installed at user scope only with `setup-user.sh --p
 
 ## Knowledge, evaluations and tests
 
-The repository contains **55 curated practice cards** in [`kb/practices/`](../../kb/practices/), **40 tool-reference cards** in [`kb/tools/`](../../kb/tools/), **90 dated learning records** in [`learnings/`](../../learnings/), **82 behavioral evaluation prompts** under [`plugins/agent-workflow/evals/`](../../plugins/agent-workflow/evals/) and **31 test source files** under [`test/`](../../test/). Counts describe tracked sources, not runtime evaluation scores.
+The repository contains **55 curated practice cards** in [`kb/practices/`](../../kb/practices/), **38 tool-reference cards** in [`kb/tools/`](../../kb/tools/), **90 dated learning records** in [`learnings/`](../../learnings/), **86 behavioral evaluation prompts** under [`plugins/agent-workflow/evals/`](../../plugins/agent-workflow/evals/) and **32 test source files** under [`test/`](../../test/). Counts describe tracked sources, not runtime evaluation scores.
 
 The knowledge flow is **dated learning → reviewed practice → generated KB index/bundles → on-demand skill or project context**. `kb/tools/` is an index of *documented tools, plugins and skills*, **not an installed-tools manifest**. Its 40 entries are:
 
-`21st`, `actions-cost`, `architecture-gardener`, `best-practices`, `cheap-reviewer`, `chrome-devtools-mcp`, `claude-md-management`, `code-review`, `code-simplifier`, `commit-commands`, `context7`, `delivery-loop`, `design-system-adapter`, `deslopify`, `diagram-craft`, `frogify`, `frontend-design`, `github`, `humanizer`, `issue-management`, `knowledge-base-builder`, `learning-loop`, `model-delegation`, `netlify-cost`, `playwright`, `plugin-experience-design`, `presentation-craft`, `presentation-design`, `presentation-story`, `product-passport`, `release-readiness`, `security-review`, `serena`, `session-continuity`, `superpowers`, `test-strategy`, `token-efficiency`, `typescript-lsp`, `visual-loop`, `visual-restraint`.
+`21st`, `actions-cost`, `architecture-gardener`, `best-practices`, `cheap-reviewer`, `chrome-devtools-mcp`, `claude-md-management`, `code-review`, `code-simplifier`, `commit-commands`, `context7`, `delivery-loop`, `design-system-adapter`, `diagram-craft`, `frontend-design`, `github`, `humanizer`, `issue-management`, `knowledge-base-builder`, `learning-loop`, `model-delegation`, `netlify-cost`, `playwright`, `plugin-experience-design`, `presentation-craft`, `presentation-design`, `presentation-story`, `product-passport`, `release-readiness`, `security-review`, `serena`, `session-continuity`, `superpowers`, `test-strategy`, `token-efficiency`, `typescript-lsp`, `visual-loop`, `visual-restraint`.
 
 Generated KB outputs are [`kb/INDEX.md`](../../kb/INDEX.md), [`kb/index.jsonl`](../../kb/index.jsonl), [`kb/graph.json`](../../kb/graph.json) and [`kb/bundles/`](../../kb/bundles/). `scripts/build-kb.mjs` owns regeneration. The ChatGPT builder packages public curated practices; downstream sync filters knowledge by each repository's declared stack. This repository does not contain or distribute private project corpora.
 

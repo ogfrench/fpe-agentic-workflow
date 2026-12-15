@@ -23,8 +23,8 @@ The core rule: **code and observed behavior beat documentation. Tests and real u
 
 | | **Claude Workflow** | **ChatGPT Agentic Workflow** |
 | --- | --- | --- |
-| Source version | `2026.12.14` | `2026.12.14` (the account installation stays private) |
-| Skills | 24 skills for engineering, stories, design, writing, testing and security | The same 24 skills, adapted for ChatGPT |
+| Source version | `2026.12.15` | `2026.12.15` (the account installation stays private) |
+| Skills | 22 skills for engineering, stories, design, writing, testing and security | The same 22 skills, adapted for ChatGPT |
 | Runs in | Claude Code | ChatGPT |
 | Extras | Hooks, an optional review agent and optional project sync | Skills and curated knowledge, using the tools ChatGPT has |
 | Package | [Claude source](plugins/agent-workflow/) | [ChatGPT package](portable/agentic-workflow/) |
@@ -65,7 +65,7 @@ More detail, including cloud sessions, local overrides and rollback, is in the [
 
 ### ChatGPT
 
-Use the [ChatGPT edition](portable/agentic-workflow/). It has the 24 skills, their references and curated public engineering knowledge.
+Use the [ChatGPT edition](portable/agentic-workflow/). It has the 22 skills, their references and curated public engineering knowledge.
 
 The ChatGPT plugin stays a private account install, even when its ZIP is published as a GitHub release download. Each release attaches validated Claude and ChatGPT archives with one SHA-256 checksum file. See the [install and update flow](docs/agentic-workflow-chatgpt.md).
 
@@ -97,7 +97,7 @@ This is a conceptual view of the methodology and its implementation, not a runti
 
 ## What this repo is
 
-The source contains [standing instructions](project/standing-instructions.md), 24 on-demand specialist skills, [dated learnings](learnings/) and [curated practices](kb/), plus checks and distribution tools. Claude-specific hooks can flag or block mistakes when enabled; the ChatGPT package supplies guidance and relies on its host for execution.
+The source contains [standing instructions](project/standing-instructions.md), 22 on-demand specialist skills, [dated learnings](learnings/) and [curated practices](kb/), plus checks and distribution tools. Claude-specific hooks can flag or block mistakes when enabled; the ChatGPT package supplies guidance and relies on its host for execution.
 
 ## How a task goes
 
@@ -127,11 +127,11 @@ DUNE is deliberately **not** a skill, a plugin or an agent, and nothing "invokes
 
 The standing instructions that sync copies into other projects do not mention DUNE. The [pruning note](docs/agentic-workflow-pruning-2026-11-13.md) records the decision not to add a separate DUNE skill or agent.
 
-## The 24 skills
+## The 22 skills
 
-Skills load on demand. The [canonical skill inventory and responsibility boundaries](docs/product-passport/inventory.md#canonical-skills-24) list each skill with its owning source; the [plugin product map](plugins/agent-workflow/skills/product-passport/references/plugin-product-map.md) describes task routing and complements.
+Skills load on demand. The [canonical skill inventory and responsibility boundaries](docs/product-passport/inventory.md#canonical-skills-22) list each skill with its owning source; the [plugin product map](plugins/agent-workflow/skills/product-passport/references/plugin-product-map.md) describes task routing and complements.
 
-Choose Product Passport for feature navigation, Architecture Gardener for structural defects, Delivery Loop for authorized implementation, and Test Strategy for proof selection. For writing, Humanizer rewrites prose, Deslopify audits short copy, and Frogify applies the requested brand voice; Visual Loop owns rendered visual review. Some instructions overlap. The inventory records these seams without claiming consolidation or behavior changes.
+Choose Product Passport for feature navigation, Architecture Gardener for structural defects, Delivery Loop for authorized implementation, and Test Strategy for proof selection. For writing, Humanizer rewrites and reviews prose, including deslopify requests; Visual Loop owns rendered visual review.
 
 ## How the Claude Code setup works
 
@@ -143,7 +143,7 @@ Delivery Loop uses native shipping when the host supports it and the user has au
 
 | Plugin | Purpose |
 | --- | --- |
-| `agentic-workflow` | The full Claude Code edition (24 skills). Published as `claude-workflow` through 2026.11.3. |
+| `agentic-workflow` | The full Claude Code edition (22 skills). Published as `claude-workflow` through 2026.11.3. |
 | `21st` | Pinned UI tooling maintained by someone else. |
 | `ponytail` | An optional upstream plugin, pinned to 5.4.0, for the Lean + Ponytail setup. |
 

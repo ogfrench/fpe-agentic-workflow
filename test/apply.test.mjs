@@ -59,7 +59,7 @@ test("apply on the real repo: copies skills, merges settings, is idempotent", ()
   assert.equal(settings.enabledPlugins?.["superpowers@claude-plugins-official"], undefined, "sync never activates unrequested plugins");
   assert.equal(settings.extraKnownMarketplaces.ogfrench.source.repo, "ogfrench/fpe-agentic-workflow");
 
-  for (const s of ["frogify", "deslopify", "humanizer"]) {
+  for (const s of ["humanizer"]) {
     assert.ok(fs.existsSync(path.join(t, ".claude/skills", s, "SKILL.md")), `${s} copied`);
     assert.ok(managed.includes(`.claude/skills/${s}`));
   }
@@ -792,12 +792,12 @@ test("sync script adds one changelog entry and does not create repeat commits", 
       const legacy = first.replace("<!-- agentic-workflow:sync-changelog -->\n\n", "")
         .replace("ogfrench/fpe-agentic-workflow", "ogfrench/" + slug);
       write(path.join(target, "CHANGELOG.md"), legacy);
-      fs.rmSync(path.join(target, ".claude/skills/frogify"), { recursive: true });
+      fs.rmSync(path.join(target, ".claude/skills/humanizer"), { recursive: true });
       git("add", "-A");
       git("commit", "-qm", "Simulate older changelog and managed-file drift");
       sync();
       assert.equal(fs.readFileSync(path.join(prepared, "CHANGELOG.md"), "utf8"), legacy);
-      assert.ok(fs.existsSync(path.join(prepared, ".claude/skills/frogify/SKILL.md")));
+      assert.ok(fs.existsSync(path.join(prepared, ".claude/skills/humanizer/SKILL.md")));
       mergePrepared();
     }
   } finally {

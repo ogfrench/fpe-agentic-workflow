@@ -34,7 +34,7 @@ class FullChatGPTWorkflowTest(unittest.TestCase):
             self.assertIn(f"skills/{name}/SKILL.md", files)
             self.assertTrue(any(p.startswith(f"skills/{name}/references/") for p in files))
 
-        self.assertEqual(len(skill_names), 24)
+        self.assertEqual(len(skill_names), 22)
         for name in sorted(source_skills):
             content = files[f"skills/{name}/SKILL.md"].decode("utf-8")
             self.assertIn("## ChatGPT host capability contract", content)
@@ -59,7 +59,7 @@ class FullChatGPTWorkflowTest(unittest.TestCase):
 
     def test_writing_skills_and_license_are_packaged(self) -> None:
         files = build_files()
-        for name in ("frogify", "deslopify", "humanizer"):
+        for name in ("humanizer",):
             source = ROOT / "plugins/agent-workflow/skills" / name / "SKILL.md"
             self.assertTrue(source.is_file(), name)
             self.assertIn(f"skills/{name}/SKILL.md", files)
@@ -83,7 +83,7 @@ class FullChatGPTWorkflowTest(unittest.TestCase):
         self.assertIn("knowledge/README.md", best)
         self.assertIn("knowledge/source-index.jsonl", best)
         manifest = json.loads(files["assets/provenance.json"])
-        self.assertEqual(manifest["skill_count"], 24)
+        self.assertEqual(manifest["skill_count"], 22)
         self.assertEqual(manifest["practice_count"], len(practices))
         for name, checksum in manifest["sha256"].items():
             self.assertEqual(checksum, hashlib.sha256(files[name]).hexdigest())
@@ -104,7 +104,7 @@ class FullChatGPTWorkflowTest(unittest.TestCase):
                         "Defaulting to Inter", "Excessive cards", "A blurb under every title",
                         "Blinking status dots"):
             self.assertIn(pattern, restraint)
-        self.assertIn("visual-restraint.md", files["skills/deslopify/SKILL.md"].decode())
+        self.assertIn("visual-restraint.md", files["skills/visual-loop/SKILL.md"].decode())
         self.assertIn("Never use a generated mockup", files["skills/visual-loop/SKILL.md"].decode())
 
     def test_product_passport_experience_review_is_packaged(self) -> None:
@@ -123,7 +123,7 @@ class FullChatGPTWorkflowTest(unittest.TestCase):
         doc = "skills/product-passport/references/plugin-product-map.md"
         self.assertIn(doc, files)
         product_map = files[doc].decode("utf-8")
-        for term in ("diagram-craft", "agentic-workflow", "24 canonical skills"):
+        for term in ("diagram-craft", "agentic-workflow", "22 canonical skills"):
             self.assertIn(term, product_map)
 
     def test_manifest_is_standalone_and_lite_identity_distinct(self) -> None:

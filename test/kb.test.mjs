@@ -70,8 +70,10 @@ test("a marketplace plugin of ours is listed in the README table", () => {
 test("distributed best-practices pointers and synced must rules name their canonical owner", () => {
   const skill = fs.readFileSync(path.join(ROOT, "plugins/agent-workflow/skills/best-practices/SKILL.md"), "utf8");
   const must = knowledgeFor(kb).get("must.md");
-  assert.match(skill, /ogfrench\/agentic-coding-setup\/learnings\//);
+  assert.match(skill, /ogfrench\/fpe-agentic-workflow\/learnings\//);
+  assert.doesNotMatch(skill, /ogfrench\/agentic-coding-setup\/learnings\//);
   assert.doesNotMatch(skill, /ogfrench\/claude-code-setup\/learnings\//);
-  assert.match(must, /Must rules from agentic-coding-setup/);
+  assert.match(must, /Must rules from fpe-agentic-workflow/);
+  assert.doesNotMatch(must, /Must rules from agentic-coding-setup/);
   assert.doesNotMatch(must, /Must rules from claude-code-setup/);
 });

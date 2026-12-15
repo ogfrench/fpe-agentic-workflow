@@ -2,7 +2,7 @@
 
 This guide preserves the detailed setup, knowledge-base, synchronization, and maintenance documentation from the original root README. Start with the [Agentic Workflow product overview](../README.md). Source-level and host-level acceptance remain distinct.
 
-Both full editions of **`agentic-workflow`** use the same 24 canonical skills. Claude Code has its own setup, hooks and optional project sync; ChatGPT packages those skills with curated public practices and uses only the tools available in its host. The former four-skill Lite edition is historical, not a maintained installation or migration path. Verify installation and behavior separately on each host.
+Both full editions of **`agentic-workflow`** use the same 22 canonical skills. Claude Code has its own setup, hooks and optional project sync; ChatGPT packages those skills with curated public practices and uses only the tools available in its host. The former four-skill Lite edition is historical, not a maintained installation or migration path. Verify installation and behavior separately on each host.
 
 This is also a living record of lessons from building software with coding agents. Learnings become reviewed practices, then skills, subagents, hooks, commands or plugins where that improves real work. The knowledge base and [Product Passport](#current-architecture-review) provide reusable methods, while each repository's code, tests and observed behavior remain the source of truth. See [Learnings and practices](#learnings-and-practices). Public content never includes client information or private-repository material; see [Public by design](#public-by-design).
 
@@ -11,7 +11,7 @@ This is also a living record of lessons from building software with coding agent
 | Environment | What this repository provides | Current boundary |
 | --- | --- | --- |
 | **Claude Code (local and cloud)** | Primary user-level setup (`setup-user.sh`), project sync (`sync-to-repos.sh`), skills, agents, hooks, MCP configuration and reviewed marketplace plugins | Claude-specific `.claude/` files and CLI commands; actual installation is explicit and host-dependent |
-| **ChatGPT** | Full 24-skill [`Agentic Workflow`](../portable/agentic-workflow/) plugin with source-linked practice knowledge; Lite deprecated | No Claude hooks, automatic project sync, or implied access to local files, GitHub or MCP tools |
+| **ChatGPT** | Full 22-skill [`Agentic Workflow`](../portable/agentic-workflow/) plugin with source-linked practice knowledge; Lite deprecated | No Claude hooks, automatic project sync, or implied access to local files, GitHub or MCP tools |
 | **Codex / compatible ChatGPT desktop environments** | No maintained local marketplace entry in this repository | ChatGPT distribution does not establish Codex install or skill support |
 | **Other coding assistants, including GitHub Copilot** | Public, reusable principles and reference material that can inform future adapters | No tested installer, native integration or feature parity is claimed |
 
@@ -25,11 +25,11 @@ The standalone `presentation-craft` marketplace plugin is retired for new instal
 
 ## Optional cross-platform companion
 
-The [full Agentic Workflow for ChatGPT](../portable/agentic-workflow/) packages the same 24 canonical skills as Claude Code, with curated public practices and explicit ChatGPT capability boundaries. The full editions are installed separately. See the [ChatGPT edition contract](agentic-workflow-chatgpt.md).
+The [full Agentic Workflow for ChatGPT](../portable/agentic-workflow/) packages the same 22 canonical skills as Claude Code, with curated public practices and explicit ChatGPT capability boundaries. The full editions are installed separately. See the [ChatGPT edition contract](agentic-workflow-chatgpt.md).
 
 ## Current source editions
 
-The [Claude Code manifest](../plugins/agent-workflow/.claude-plugin/plugin.json) and [ChatGPT manifest](../portable/agentic-workflow/plugin.json) both identify **`agentic-workflow` v2026.12.14**. Both full editions derive their 24 skills from the same directory. Lite is historical and not offered for new installs. See the [current Product Passport inventory](product-passport/inventory.md) for an exhaustive, source-checked list, and [dated release records](releases/) for historical snapshots.
+The [Claude Code manifest](../plugins/agent-workflow/.claude-plugin/plugin.json) and [ChatGPT manifest](../portable/agentic-workflow/plugin.json) both identify **`agentic-workflow` v2026.12.15**. Both full editions derive their 22 skills from the same directory. Lite is historical and not offered for new installs. See the [current Product Passport inventory](product-passport/inventory.md) for an exhaustive, source-checked list, and [dated release records](releases/) for historical snapshots.
 
 A source commit is not a published version, an installed-host update, a downstream project sync or verified behavior. Changing repository links and documentation does not trigger a new package release.
 
@@ -161,7 +161,7 @@ Four tiers, each with a budget in `lib/kb.mjs`, enforced by `test/budgets.test.m
 | T0 always on | name and description of every skill and agent; in a project, `must.md`, printed by a SessionStart hook | 1,100; 600 |
 | T1 per task | `kb/bundles/<stack>.md` (one line per practice), `kb/INDEX.md`, a SKILL.md body | 2,000, 1,500, 1,500 |
 | T2 per lookup | one `kb/practices/<id>.md` card | 150 |
-| T3 on invocation | the long reference skills (`frogify`, `deslopify`, `humanizer`) | none |
+| T3 on invocation | the long reference skills (`humanizer`) | none |
 
 Find things with `grep -i <term> kb/index.jsonl` (one JSON line per node, edges included), then open the card. A skill's own `README.md` is not copied to other repos; its `LICENSE` is.
 
@@ -346,9 +346,9 @@ The [Haiku screen](https://github.com/ogfrench/fpe-agentic-workflow/pull/144#iss
 
 | Plugin | Source |
 | --- | --- |
-| `agentic-workflow` | Includes `frogify` and `deslopify`; `humanizer` is vendored from [blader/humanizer](https://github.com/blader/humanizer) at `9600f2b`, MIT, with its license retained in the integrated skill. |
-| `agentic-workflow` (Claude Code edition) | This repo. Full 24-skill engineering, presentation, testing and security workflow, including `model-delegation` (which model does which work), `best-practices` (the curated practices), `learning-loop` (capture, curate, promote), `visual-loop` (show design options on the real thing, read every shot, loop until one is picked), `diagram-craft` (editable Mermaid and architecture diagrams), `token-efficiency` (fewer turns and tokens for the same work: batching, lean context, background waits, environment facts saved once), `session-continuity` (keep long work alive across compactions: state in durable places, check-ins that stand alone, the work checked against the plan, open points raised), `actions-cost` (estimate GitHub Actions runner-minutes before merging what triggers a workflow), `netlify-cost` (estimate a Netlify site's builds, credits and edge runs before changing its config, and a build-skip script that builds when unsure), `issue-management` (MECE backlog ownership, decision stages, issue writing and consolidation), `knowledge-base-builder` (provenance, retrieval, MCP and evaluation) and the `cheap-reviewer` subagent. |
-| `agentic-workflow` | Full 24-skill ChatGPT edition, built from the canonical shared skills. See [ChatGPT edition](../docs/agentic-workflow-chatgpt.md). |
+| `agentic-workflow` | Includes `humanizer`, vendored from [blader/humanizer](https://github.com/blader/humanizer) v5.0.0 (`a7d8ee0`), MIT, with local changes and hashes recorded in the skill's README. |
+| `agentic-workflow` (Claude Code edition) | This repo. Full 22-skill engineering, presentation, testing and security workflow, including `model-delegation` (which model does which work), `best-practices` (the curated practices), `learning-loop` (capture, curate, promote), `visual-loop` (show design options on the real thing, read every shot, loop until one is picked), `diagram-craft` (editable Mermaid and architecture diagrams), `token-efficiency` (fewer turns and tokens for the same work: batching, lean context, background waits, environment facts saved once), `session-continuity` (keep long work alive across compactions: state in durable places, check-ins that stand alone, the work checked against the plan, open points raised), `actions-cost` (estimate GitHub Actions runner-minutes before merging what triggers a workflow), `netlify-cost` (estimate a Netlify site's builds, credits and edge runs before changing its config, and a build-skip script that builds when unsure), `issue-management` (MECE backlog ownership, decision stages, issue writing and consolidation), `knowledge-base-builder` (provenance, retrieval, MCP and evaluation) and the `cheap-reviewer` subagent. |
+| `agentic-workflow` | Full 22-skill ChatGPT edition, built from the canonical shared skills. See [ChatGPT edition](../docs/agentic-workflow-chatgpt.md). |
 | `21st` | [21st-dev/claude-code-plugin](https://github.com/21st-dev/claude-code-plugin), pinned by SHA |
 
 The official plugins (superpowers, context7, playwright and the rest) come from `claude-plugins-official`, which Claude Code already knows. `project/settings.json` enables them directly.
