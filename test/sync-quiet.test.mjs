@@ -59,6 +59,22 @@ test("quiet mode reads the list from SYNC_REPOS and prints no repo name", () => 
   assert.match(r.stdout, /^2 repos: /m);
 });
 
+test("a failed repo prints the script line it stopped at and no name", () => {
+  const bin = fs.mkdtempSync(path.join(os.tmpdir(), "ccs-gh-fail-"));
+  fs.writeFileSync(path.join(bin, "gh"), `#!/usr/bin/env bash
+echo "boom for ${NAMES[0]}" >&2
+exit 1
+`, { mode: 0o755 });
+  const r = spawnSync("bash", [path.join(ROOT, "sync-to-repos.sh")], {
+    encoding: "utf8",
+    env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, DRY_RUN: "1", SYNC_QUIET: "1", SYNC_REPOS: `${NAMES[0]}\n` },
+  });
+  assert.notEqual(r.status, 0);
+  const all = r.stdout + r.stderr;
+  assert.match(r.stdout, /^   failed-at line \d+$/m);
+  for (const name of NAMES) assert.ok(!all.includes(name.split("/")[1]), "a repo name reached the output");
+});
+
 test("without quiet mode the names do print, so the test above can fail", () => {
   const r = run({});
   assert.equal(r.status, 0, r.stderr);

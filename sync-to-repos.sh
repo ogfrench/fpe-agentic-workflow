@@ -19,7 +19,7 @@
 # The sync workflow (.github/workflows/sync.yml) runs it with the list in SYNC_REPOS
 # (a secret, same format as the file) and SYNC_QUIET=1. This repo is public and so are
 # its Actions logs: quiet mode prints list positions and counts, never a repo's name,
-# a PR link or a command's error text.
+# a PR link or a command's error text. A failure also prints the script line it stopped at.
 #
 # repos.local.txt: one repo per line, optionally followed by the stacks it uses, which
 # decide the practices it gets (see kb/_vocab.json). No stacks means the general ones only:
@@ -381,6 +381,8 @@ if [[ "${SYNC_PRESERVE_EXISTING:-0}" == 1 && "${MERGE:-0}" == 1 ]]; then
 fi
 
 if [[ "${1:-}" == "--one" ]]; then
+  set -o errtrace
+  trap 'echo "   failed-at line ${LINENO}" >&2' ERR
   sync_one "$2" "${3:-}"
   exit
 fi
@@ -426,6 +428,7 @@ if ((! ${#repos[@]})); then
 fi
 quiet="${SYNC_QUIET:-0}"
 failed=() n=0 changed=0 merged=0
+errf="$(mktemp)"; trap 'rm -f "$errf"' EXIT
 for line in "${repos[@]}"; do
   line="${line%$'\r'}"
   read -r repo stacks _ <<<"$line"
@@ -433,13 +436,14 @@ for line in "${repos[@]}"; do
   if [[ "$quiet" == 1 ]]; then
     # Position in the list only. A command's error text can name the repo, so it is dropped.
     echo "== repo $n of ${#repos[@]}"
-    if out="$(bash "$HERE/sync-to-repos.sh" --one "$repo" "${stacks:-}" 2>/dev/null)"; then
+    if out="$(bash "$HERE/sync-to-repos.sh" --one "$repo" "${stacks:-}" 2>"$errf")"; then
       grep -E '^   (already in sync|in sync within the buffer|the open sync PR already has this|opened a PR|updated the open PR|merged|set to merge when|ready, not merged|a managed copy)' <<<"$out" || true
       grep -qE '^   (opened|updated)' <<<"$out" && changed=$((changed + 1))
       grep -qx '   merged' <<<"$out" && merged=$((merged + 1))
     else
       if ! grep -xE '   stopped: (no single conflict-free same-repository sync PR|more than one sync PR candidate|replacement branch already exists without an open PR|no existing protected branch to replace|a protected replacement PR is open|replacement PR creation refused; branch retained|replacement PR head or base was not verified|sync branch or base moved|sync PR conflicts with its base|update touches files outside the verified copy set|managed files cannot be verified or have local edits|fast-forward push refused)' <<<"$out"; then
         echo "   failed (run it from a laptop to see why)"
+        grep -m1 -E '^   failed-at line [0-9]+$' "$errf" || true
       fi
       failed+=("$n")
     fi
