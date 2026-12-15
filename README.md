@@ -157,6 +157,16 @@ The source, packaging, installation and task verification are distinct stages. S
 
 Delivery Loop uses native shipping when the host supports it and the user has authorized it. See the [shipping contract](plugins/agent-workflow/skills/delivery-loop/references/native-shipping.md). No managed service or billing is enabled merely by installing the toolkit.
 
+## Plugins in the marketplace
+
+| Plugin | Purpose |
+| --- | --- |
+| `agentic-workflow` | The full Claude Code edition (24 skills). Published as `claude-workflow` through 2026.11.3. |
+| `21st` | Pinned UI tooling maintained by someone else. |
+| `ponytail` | An optional upstream plugin, pinned to 5.4.0, for the Lean + Ponytail setup. |
+
+The repository is `ogfrench/fpe-agentic-workflow`. The plugin ID stays `agentic-workflow`, with the existing FPE logo. Renaming the repo does not rename or republish installed plugins.
+
 ## Documentation
 
 - [Research and evaluation](docs/research/README.md): findings, hypotheses, protocols and limitations.
