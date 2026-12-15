@@ -41,10 +41,10 @@ final-head proof. Release only if authorized; stop.
 1. **Orient.** Read objectives, permissions, source, tests, instructions and active
    work. Identify acceptance, scope, dependencies and gates. Code and behavior
    outrank docs but do not establish correctness.
-2. **Plan proportionately.** For substantive or multi-step work, use a short
-   outcome and evidence checklist in the owning PR, or a durable plan before it
-   exists. Routine changes need no separate planning artifact unless required;
-   update an existing PR when affected. See `session-continuity` for handovers.
+2. **Plan proportionately.** Keep substantive work's outcome and evidence in the
+   owning PR or a durable plan before it exists. For complex new products, use
+   [greenfield delivery](references/greenfield-delivery.md). Routine fixes need
+   no extra plan unless required; update affected PRs. Use `session-continuity` for handovers.
 3. **Implement deliberately.** Read owning code, dependencies and tests; fix root
    causes, add a focused regression and use the existing stack. Avoid unrelated
    refactors or framework changes. Look first for an existing repo solution,

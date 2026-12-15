@@ -36,6 +36,7 @@ For the coordinated workflow editions only, the release identifier is `YYYY.MM.N
 | System map, architecture diagram, Mermaid or clean technical figure | `diagram-craft` | `visual-loop` for rendered QA | Image generation as an exact graph exporter |
 | UI comparison or actual visual correctness | `visual-loop` | `diagram-craft` for relationship figures | Adding a second visual-QA process |
 | PR delivery and verification | `delivery-loop` | `session-continuity`, `release-readiness` | Independent invented agents/trackers |
+| Complex new products and incremental delivery | `delivery-loop` (greenfield reference) | `visual-loop`, `test-strategy` | Mandatory prototypes for routine fixes; prototype approval as production proof |
 | Unit, integration, E2E and test selection | `test-strategy` | `actions-cost` for CI cost, `product-passport` for journeys | Running every suite or skipping critical journeys |
 | Shared-state, live collaboration, offline editing and multi-user correctness | `test-strategy` with `multi-user-correctness` reference | `security-review` for trust boundaries, `product-passport` for invariants | Choosing CRDTs or last-writer-wins before modeling operations |
 | Parallel coding agents and semantic integration conflicts | `model-delegation` with conflict-aware protocol | `delivery-loop` for final-head integration | Treating different files or successful branches as independent behavior |
