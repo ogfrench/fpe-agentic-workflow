@@ -41,3 +41,5 @@ These are open research questions unless an explicitly scoped result is linked. 
 Start with the [native evaluation harness](../../scripts/eval-harness/README.md) and its offline validation commands. For skill-specific evaluations use the [plugin evaluation suite](../../plugins/agent-workflow/evals/README.md). Live model calls require explicit cost authorization and verified host isolation. Do not reuse private repositories or credentials in the public evidence set.
 
 Keep protocols and raw measurements at their owning source paths. Link new accepted experiment reports here with date, exact revisions, treatment definitions, result counts, limitations and the decision they support. Do not turn this index into a duplicate results ledger.
+
+External catalogs mapped against this repository: [claude-code-best-practice, 2026-12](claude-code-best-practice-map-2026-12.md). It is a map and a to-do list, not a measured result.
