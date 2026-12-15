@@ -1,3 +1,6 @@
+import os
+from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 
@@ -29,6 +32,33 @@ class GreenfieldOracleTests(unittest.TestCase):
                                    'tickets.map(view)')
         self.assertNotEqual(source, REFERENCE)
         self.verify(source, False)
+
+
+    @unittest.skipUnless(os.environ.get('AW_GREENFIELD_BROWSER') == '1',
+                         'optional browser smoke needs Playwright and Chromium')
+    def test_browser_oracle_rejects_missing_and_simulated_ui(self):
+        with tempfile.TemporaryDirectory() as root:
+            case = GreenfieldTicketPortal()
+            for variant in ('reference', 'static', 'fake'):
+                target = Path(root) / variant
+                target.mkdir()
+                case.reference(target)
+                if variant == 'static':
+                    (target / 'index.html').write_text('<!doctype html><h1>Support tickets</h1>')
+                if variant == 'fake':
+                    (target / 'app.js').write_text("""
+document.querySelector('form').addEventListener('submit', event => {
+  event.preventDefault();
+  const item = document.createElement('li');
+  item.textContent = event.currentTarget.elements.title.value + ' (open)';
+  document.querySelector('ul').append(item);
+});
+""")
+                self.assertTrue(case.check(target)[0], variant)
+            result = subprocess.run(
+                ['node', str(Path(__file__).with_name('greenfield_browser.cjs')), root],
+                capture_output=True, text=True, timeout=30)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
 
 if __name__ == '__main__':

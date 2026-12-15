@@ -29,7 +29,7 @@ The [full Agentic Workflow for ChatGPT](../portable/agentic-workflow/) packages 
 
 ## Current source editions
 
-The [Claude Code manifest](../plugins/agent-workflow/.claude-plugin/plugin.json) and [ChatGPT manifest](../portable/agentic-workflow/plugin.json) both identify **`agentic-workflow` v2026.12.15**. Both full editions derive their 22 skills from the same directory. Lite is historical and not offered for new installs. See the [current Product Passport inventory](product-passport/inventory.md) for an exhaustive, source-checked list, and [dated release records](releases/) for historical snapshots.
+The [Claude Code manifest](../plugins/agent-workflow/.claude-plugin/plugin.json) and [ChatGPT manifest](../portable/agentic-workflow/plugin.json) both identify **`agentic-workflow` v2026.12.16**. Both full editions derive their 22 skills from the same directory. Lite is historical and not offered for new installs. See the [current Product Passport inventory](product-passport/inventory.md) for an exhaustive, source-checked list, and [dated release records](releases/) for historical snapshots.
 
 A source commit is not a published version, an installed-host update, a downstream project sync or verified behavior. Changing repository links and documentation does not trigger a new package release.
 
