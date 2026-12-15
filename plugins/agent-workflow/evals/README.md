@@ -127,3 +127,14 @@ behavioral prompts, not evidence that native event subscriptions or installed
 hosts work. Record actual runs and costs separately.
 
 The `canonical-*` cases probe the consolidated review, UI, release and setup routes. The existing security, release readiness, ambiguous and unrelated cases retain separate coverage. Fixture validation is not a recorded model run.
+
+### Greenfield and vertical delivery candidate
+
+The five additional cases `greenfield-discovery`, `greenfield-known-spec`,
+`vertical-delivery-contracts`, `greenfield-reframe` and
+`greenfield-routine-negative` compare the existing workflow against a targeted
+candidate. Do not modify the pinned screening set or historical treatments.
+These are advice-only behavioral screens, not runtime proof. Compare on the
+same host, model, tools and independent outcome criteria; follow promising
+results with real disposable greenfield and existing-product journeys.
+No live runs or promotion are authorized by adding these definitions.

@@ -7,10 +7,11 @@ description: >-
 
 # Visual loop
 
-For broad reviews, use `references/inspection-rubric.md`, apply brand rules first,
-and ground findings in renders or identify the limitation. For comparisons,
-render distinct options on the real page; for an authorized fix, implement it
-without another approval step. Inspect the actual build either way.
+Apply brand rules and `references/inspection-rubric.md`; inspect actual renders
+or state the limitation. For new products, validate interactive core-flow
+prototypes using [greenfield delivery](../delivery-loop/references/greenfield-delivery.md).
+For existing products, compare options on the real page and implement authorized
+fixes without another approval step. Prototype approval is not production proof.
 
 ## Visual restraint and editorial quality
 
@@ -20,7 +21,7 @@ Check the most consequential defects first: misleading charts, unsourced claims,
 
 ## 1. When options are needed, show them on the real thing
 
-- Inject each option into the real built page or artifact: a stylesheet and, where
+- For an existing product, inject each option into the real page or artifact: a stylesheet and, where
   needed, a few lines of script scoped by an attribute (`html[data-opt="b"] ...`). The
   user judges the actual content, fonts, data and neighbors, not a drawing of them.
   Never use a generated mockup as evidence that the implementation changed.
