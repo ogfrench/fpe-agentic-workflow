@@ -98,7 +98,7 @@ Optional native Ponytail is installed at user scope only with `setup-user.sh --p
 
 ## Knowledge, evaluations and tests
 
-The repository contains **55 curated practice cards** in [`kb/practices/`](../../kb/practices/), **38 tool-reference cards** in [`kb/tools/`](../../kb/tools/), **90 dated learning records** in [`learnings/`](../../learnings/), **86 behavioral evaluation prompts** under [`plugins/agent-workflow/evals/`](../../plugins/agent-workflow/evals/) and **32 test source files** under [`test/`](../../test/). Counts describe tracked sources, not runtime evaluation scores.
+The repository contains **55 curated practice cards** in [`kb/practices/`](../../kb/practices/), **38 tool-reference cards** in [`kb/tools/`](../../kb/tools/), **90 dated learning records** in [`learnings/`](../../learnings/), **91 behavioral evaluation prompts** under [`plugins/agent-workflow/evals/`](../../plugins/agent-workflow/evals/) and **32 test source files** under [`test/`](../../test/). Counts describe tracked sources, not runtime evaluation scores.
 
 The knowledge flow is **dated learning → reviewed practice → generated KB index/bundles → on-demand skill or project context**. `kb/tools/` is an index of *documented tools, plugins and skills*, **not an installed-tools manifest**. Its 40 entries are:
 
