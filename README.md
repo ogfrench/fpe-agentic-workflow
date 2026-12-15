@@ -1,6 +1,14 @@
 # Agentic Workflow
 
-**A set of rules, skills and checks that make AI coding assistants work from evidence instead of guesses.** It runs in Claude Code and ChatGPT.
+**An open-source toolkit for building and maintaining software with AI agents.** Agentic Workflow combines code-first engineering, lean standing instructions, specialist skills, automated checks and evidence-driven improvement for Claude Code and ChatGPT.
+
+## Intellectual foundations
+
+- **FPE (Frame, Propose, Evaluate):** adapted from F. P. E. Prévot's 2025 TU Delft master's thesis, [*AI Alchemy: Exploring opportunities for generative AI in new product development*](https://resolver.tudelft.nl/uuid:16bcc363-a914-49a4-9fb2-6ba30dd76166). The design model organizes iteration around information, representation and reflection. Here it guides software-engineering decisions.
+- **DUNE-inspired engineering:** draws on Lauren Tan (@poteto) and the Grok Bot team's work on organic architecture, deterministic constraints, radically fewer comments, architectural gardening and runtime verification. [Product Passport](docs/product-passport/README.md) adapts her Feature Map concept to source ownership, user journeys and evidence; Architecture Gardener addresses structural decay. This is not the Grok Bot Dune framework.
+- **Lean workflows:** Microsoft's [FreeHand](https://github.com/microsoft/FreeHand) motivates testing minimal agent guidance; Dietrich Gebert's [Ponytail](https://github.com/DietrichGebert/ponytail) motivates minimal implementation and is available as an optional upstream plugin in Claude Code.
+
+These foundations inform the toolkit; their benefits depend on the task, model and host. Our experiments evaluate specific configurations, not the entire philosophy at once. See [Acknowledgments and provenance](ACKNOWLEDGMENTS.md).
 
 ## What this repo is
 
@@ -24,7 +32,7 @@ The core rule: **code and observed behavior beat documentation. Tests and real u
 2. **Propose.** Pick the smallest sound change.
 3. **Evaluate.** Check the real behavior. If the evidence disproves the plan, start again from step 1.
 
-This loop is called Frame, Propose, Evaluate (FPE). It lives in the [Delivery Loop](plugins/agent-workflow/skills/delivery-loop/SKILL.md) skill. For risky or unclear decisions, independent read-only reviewers can critique the plan first, and an optional judge can reconcile them ([Model Delegation](plugins/agent-workflow/skills/model-delegation/SKILL.md)). One agent stays responsible. Reviewers agreeing never replaces a passing test.
+This is the software-engineering adaptation of the Frame, Propose, Evaluate (FPE) design model introduced in *AI Alchemy* (TU Delft, 2025). It lives in the [Delivery Loop](plugins/agent-workflow/skills/delivery-loop/SKILL.md) skill. For risky or unclear decisions, independent read-only reviewers can critique the plan first, and an optional judge can reconcile them ([Model Delegation](plugins/agent-workflow/skills/model-delegation/SKILL.md)). One agent stays responsible. Reviewers agreeing never replaces a passing test.
 
 These are instructions, not a service that runs in the background. Installing them does **not** grant repository access, credentials, browser access, MCP connections or background execution.
 
@@ -96,11 +104,13 @@ Independent review, implementation proof, release handover and setup checks are 
 
 ## What is DUNE?
 
-DUNE is the method this repo uses to change a product safely:
+DUNE is the code-first engineering method this repo adapts from [Lauren Tan's work on Grok Bot](https://poteto.fyi/en/interviews/all-code-is-slop-except-mine-lauren-tan-spacexsi/). Prefer good APIs and architecture, enforceable types, lint rules and tests, then runtime verification; add prose only where these cannot express a necessary constraint. No explanatory code comments by default: preserve licenses, tool directives and rare non-obvious external constraints. Remove stale or redundant comments in touched code; repair the underlying implementation rather than explaining a workaround.
+
+For substantive changes:
 
 **Start at the Product Passport, check the owning code, change one path, prove real behavior, update the map.**
 
-The [Product Passport](docs/product-passport/README.md) is a map from each feature to the code that owns it and the test that proves it. DUNE says to read that code before you edit, add a test for the change, and update the map afterwards.
+The [Product Passport](docs/product-passport/README.md) is a navigation map from features to owning code, user journeys and verification routes; a linked test is not proof until it has actually run. DUNE says to read that code before you edit, add a test for the change, and update the map afterwards.
 
 DUNE is deliberately **not** a skill, a plugin or an agent, and nothing "invokes" it. It is a written contract ([the DUNE handbook](docs/dune.md)) that shows up in three places:
 
