@@ -78,3 +78,32 @@ Reduced-isolation Claude series only; never pool them with Codex or full-isolati
 - **SymPy tasks.** `sympy_lite.py` registers `lite-sympy-<n>` tasks from `AW_SYMPY_INSTANCE` and `AW_SYMPY_SOURCE` (one task) or from `AW_SYMPY_DIR` with ids in `AW_SYMPY_IDS`. With none of these set it registers nothing. Register by id, not by scanning at import: the grader worker cannot see the task directories.
 - **Halting.** A series stops on any non-valid cell except `agent_budget_exhausted`, which is recorded as a failed attempt.
 - **Frozen copies.** Run a series from a frozen copy of this directory. The grader worker re-imports these files, so editing them mid-series invalidates cells.
+
+## Offline execution observations
+
+For a completed or paused checksum-protected local execution ledger on Linux,
+run `python3 execution_observations.py --out PATH` from this directory.
+The analyzer holds a shared lock, reuses the existing manifest, attempt and trace
+verification, and reads only already retained local evidence. It does not invoke
+a model, modify the ledger, resume a run, or install telemetry hooks.
+
+For valid graded cells it reports per-session explicit Claude Skill tool
+requests, deduplicated IDs, matching terminal receipts, and model metadata
+reported in assistant records. A successful receipt is not proof the skill was
+followed. Zero means no explicit requests in the observed records, not that no
+instructions were loaded. Absent or unsupported host evidence is unknown.
+Literal model comparisons do not resolve aliases or prove backend identity.
+Only model identifiers explicitly supplied via repeated `--public-model`
+options can appear by name. Skill names are restricted to the committed canonical
+skill inventory at the report revision; unknown names are grouped. The output
+contains no prompt text, arguments, raw result content, task names, tool IDs or
+run paths. Do not publish private run artifacts. Invalid recorded cells are
+counted and excluded, not silently graded as failures or successes. Multi-session
+traces are counted separately without also counting the final trace alias.
+
+The parser follows the structured tool call and receipt shapes already used in
+the historical runner; see the [tool call protocol](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls).
+Synthetic parser tests do not establish native CLI event coverage.
+`python3 -B -m unittest -v test_execution_observations` exercises the parser,
+redaction, receipt correlation, unknown handling and read-only locking with
+synthetic inputs. Native trace acceptance on a verified host remains open.

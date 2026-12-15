@@ -12,3 +12,8 @@ test("every eval fixture grader passes good, fails bad and fails untouched", { s
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /PHASE0 OK/);
 });
+
+test("execution observations preserve private evidence and distinguish unknowns", { skip: probe.error ? "python3 unavailable" : false }, () => {
+  const r = spawnSync("python3", ["-B", "-m", "unittest", "-v", "test_execution_observations"], { cwd: dir, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr);
+});
