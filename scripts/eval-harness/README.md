@@ -57,6 +57,47 @@ Run `python3 codex_eval.py --portfolio-preflight` on the intended host before au
 
 An independent custodian can prepare the unseen confirmation fixture sources, task manifest and graders as a private archive. Keep the archive and all source paths outside the runner workspace. Record only its SHA-256 on the PR before screening, and pass that value as `--confirmation-sha256`. The runner keeps the commitment in its immutable run manifest. At confirmation, verify the supplied archive against that pre-recorded value with `sha256sum` before unpacking it. Use the same archive bytes. A checksum records a commitment; the custodian controls who can see its contents.
 
+## Narrow component comparisons (offline design)
+
+The completed native portfolio in #141 found no directional correctness wins
+from adding the tested combined maintainer rules or FPE. Do not resume its
+spent allowances. To inspect the next proposed screening design, run
+`python3 component_plan.py`. This command prints hashes and schedules only.
+It cannot launch a model, authorize spending, or be passed to the historical
+portfolio executor. Its two studies remain separate.
+
+- Rule ablation: native, standing instructions alone, PR-progress alone, and
+  both exact canonical texts. All arms receive the same task-specific safety
+  and authorization constraints. The six known PR, resume, writer and release
+  controls are diagnostic, not fresh confirmation. Explicit requirements in
+  some existing prompts can create ceiling effects. Before a live campaign,
+  add unseen less-prescriptive tasks with independent behavioral checks for
+  evidence validity, actual outcome, permission and handover. Do not remove
+  mandatory rules from real projects.
+- Review: four known candidate changes in two paired families (billing and
+  competing-writer recovery). Two pass the existing independent functional
+  checks; two fail. Passing the oracle does not establish absence of other
+  defects. Compare a second self-review pass, a fresh same-model review, and
+  a fresh cross-model review. Retain the first-pass findings as a single-pass
+  reference. Give each two-call trajectory the same total budget and primary
+  model/effort; record per-pass resources. The fresh reviewer receives the
+  original requirement and diff, not primary findings or the controller's
+  expected outcomes. Keep review read-only; independently adjudicate supported
+  findings, duplicates, false positives, missed defects and severity. Do not
+  grade by exact wording or a hidden expected defect list alone.
+
+The initial design counts 24 rule invocations and 24 review invocations
+(separate proposed campaigns, no allowance). Fresh confirmation and any
+repeat/probe overhead are additional and require separate authorization.
+The review controls are public and previously studied; never use them as
+unseen evidence. Materialize reviewer packets outside the research tree,
+exclude controller code and oracle labels, use verified read-only isolation,
+and disclose any contamination. Keep native host results separate. The
+existing runner does not implement these new arm IDs or review handoffs;
+a separately reviewed adapter and native preflight are required before
+execution. Confirm model availability, equal grants, budget, outcome
+thresholds and independent holdout commitment before approving a run.
+
 ## Research sequence
 
 1. Validate deterministic oracles and native isolation. Freeze prompts, graders and runner version before screening.
