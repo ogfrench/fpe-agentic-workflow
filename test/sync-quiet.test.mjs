@@ -10,6 +10,8 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
+import { copyFingerprint } from "../lib/sync-status.mjs";
+
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const NAMES = ["hidden-owner/hidden-client-repo", "other-owner/codename-x"];
 
@@ -105,7 +107,7 @@ test("preserving an existing sync PR fast-forwards and refuses conflict or local
     return r.stdout.trim();
   };
   const tip = () => git("--git-dir=" + origin, "rev-parse", branch);
-  const run = (extra = {}) => spawnSync("bash", [path.join(ROOT, "sync-to-repos.sh"), "--one", "fixture/consumer", ""], { env: { ...env, ...extra }, encoding: "utf8" });
+  const run = (extra = {}, args = ["--one", "fixture/consumer", ""]) => spawnSync("bash", [path.join(ROOT, "sync-to-repos.sh"), ...args], { env: { ...env, ...extra }, encoding: "utf8" });
   try {
     fs.mkdirSync(bin);
     git("init", "--bare", "-q", "--initial-branch=main", origin);
@@ -139,7 +141,8 @@ test("preserving an existing sync PR fast-forwards and refuses conflict or local
       'case "$1 $2" in',
       '  "repo view") echo main ;;',
       '  "repo clone") git clone -q --depth 1 --branch main "file://$ORIGIN" "$4" ;;',
-      '  "pr list") while (($#)); do if [[ "$1" == --head ]]; then ref="$2"; break; fi; shift; done',
+      '  "pr list") if [[ -n "$FIXTURE_PR_LOG" ]]; then printf "%s\\n" "$*" >> "$FIXTURE_PR_LOG"; fi',
+      '    while (($#)); do if [[ "$1" == --head ]]; then ref="$2"; break; fi; shift; done',
       '    if [[ "$ref" == *-preserved && "$FIXTURE_ALT_OPEN" == 1 ]]; then echo blocked',
       '    elif [[ "$ref" == *-preserved || "$FIXTURE_PR_OK" == none ]]; then echo none',
       '    elif [[ "$FIXTURE_PR_OK" == 0 ]]; then echo blocked',
@@ -225,6 +228,32 @@ test("preserving an existing sync PR fast-forwards and refuses conflict or local
     assert.equal(protectedKnowledge.status, 1);
     assert.match(protectedKnowledge.stdout, /outside the verified copy set/);
     assert.equal(tip(), edited);
+    git("-C", work, "rm", knowledge);
+    const retired = ".claude/skills/retired-fixture/SKILL.md";
+    fs.mkdirSync(path.dirname(path.join(work, retired)), { recursive: true });
+    fs.writeFileSync(path.join(work, retired), "# Retired fixture skill\n");
+    const old = JSON.parse(fs.readFileSync(manifest, "utf8"));
+    old.copied.push(path.posix.dirname(retired));
+    old.snapshot_sha256 = copyFingerprint(work, old.copied);
+    fs.writeFileSync(manifest, JSON.stringify(old, null, 2) + "\n");
+    git("-C", work, "add", "-f", retired, manifest);
+    git("-C", work, "commit", "-qm", "Record a formerly managed skill");
+    git("-C", work, "push", "-q", "origin", "main");
+    const refs = () => git("--git-dir=" + origin, "show-ref");
+    const beforeMigration = refs();
+    const prLog = path.join(temp, "pr-lookups");
+    const migration = run({ FIXTURE_PR_OK: "none", FIXTURE_PR_LOG: prLog });
+    assert.equal(migration.status, 1);
+    assert.match(migration.stdout, /migration required/);
+    assert.ok(!fs.existsSync(prLog), "a stale replacement branch must not mask a migration");
+    assert.equal(refs(), beforeMigration);
+    const preview = run({ DRY_RUN: "1", SYNC_QUIET: "1", SYNC_REPOS: NAMES[0], FIXTURE_PR_OK: "none", FIXTURE_PR_LOG: prLog }, []);
+    assert.equal(preview.status, 1);
+    assert.match(preview.stdout, /migration required/);
+    assert.ok(!fs.existsSync(prLog));
+    assert.ok(!((preview.stdout + preview.stderr).includes(NAMES[0])));
+    assert.ok(!((preview.stdout + preview.stderr).includes(retired)));
+    assert.equal(refs(), beforeMigration);
     assert.equal(run({ MERGE: "1" }).status, 1);
   } finally {
     fs.rmSync(temp, { recursive: true, force: true });

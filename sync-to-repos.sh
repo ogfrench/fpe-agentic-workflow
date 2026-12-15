@@ -78,53 +78,6 @@ sync_one() {
   gh repo clone "$repo" "$dir" -- --quiet --depth 1 --branch "$base" 2>/dev/null
   local preserve="${SYNC_PRESERVE_EXISTING:-0}" expected="" expected_base="" base_sha="" pr_state generated common integrated mode
   base_sha="$(git -C "$dir" rev-parse HEAD)"
-  if [[ "$preserve" == 1 ]]; then
-    pr_state="$(sync_open_pr "$repo" "$base")"
-    alternate="${BRANCH}-preserved"
-    alternate_state="$(sync_open_pr "$repo" "$base" "$alternate")"
-    if [[ "$pr_state" != none && "$alternate_state" != none ]]; then
-      echo "   stopped: more than one sync PR candidate"
-      return 1
-    fi
-    if [[ "$pr_state" == none ]]; then
-      BRANCH="$alternate"
-      pr_state="$alternate_state"
-      if [[ "$pr_state" == none ]]; then
-        if [[ "$(sync_status "$dir")" == current ]]; then
-          echo "   already in sync"
-          return 0
-        fi
-        protected_tip="$(git -C "$dir" ls-remote origin "refs/heads/$original_branch" | cut -f1)"
-        if [[ ! "$protected_tip" =~ ^[0-9a-f]{40}$ ]]; then
-          echo "   stopped: no existing protected branch to replace"
-          return 1
-        fi
-        if [[ -n "$(git -C "$dir" ls-remote origin "refs/heads/$BRANCH")" ]]; then
-          echo "   stopped: replacement branch already exists without an open PR"
-          return 1
-        fi
-        fresh=1
-      fi
-    fi
-    read -r expected expected_base <<<"$pr_state"
-    if [[ "$fresh" == 0 && ( ! "$expected" =~ ^[0-9a-f]{40}$ || "$expected_base" != "$base_sha" ) ]]; then
-      echo "   stopped: no single conflict-free same-repository sync PR"
-      return 1
-    fi
-    if [[ "$fresh" == 0 ]]; then
-      local depth=()
-      [[ "$(git -C "$dir" rev-parse --is-shallow-repository)" == true ]] && depth=(--unshallow)
-      git -C "$dir" fetch -q "${depth[@]}" origin \
-        "refs/heads/$base:refs/remotes/origin/$base" \
-        "refs/heads/$BRANCH:refs/remotes/origin/$BRANCH"
-      if [[ "$(git -C "$dir" rev-parse "origin/$BRANCH")" != "$expected" ||
-            "$(git -C "$dir" rev-parse "origin/$base")" != "$base_sha" ]]; then
-        echo "   stopped: sync branch or base moved"
-        return 1
-      fi
-    fi
-  fi
-  git -C "$dir" checkout -q -b "$BRANCH"
   # What the repo held before this sync: a hand-edited copy is about to be overwritten.
   local before
   before="$(sync_status "$dir")"
@@ -161,12 +114,7 @@ sync_one() {
     else git -C "$dir" rm -r -q --cached --ignore-unmatch -- "$rel"; fi
   done <<<"$managed"
 
-  if git -C "$dir" diff --cached --quiet; then
-    if [[ "$preserve" == 1 && "$fresh" == 0 ]] && ! git -C "$dir" diff --quiet "$base_sha" "$expected" -- \
-      .claude/skills .claude/agents .claude/commands .claude/route .claude/claude-code-setup.json; then
-      echo "   stopped: managed files cannot be verified or have local edits"
-      return 1
-    fi
+  if [[ "$preserve" != 1 ]] && git -C "$dir" diff --cached --quiet; then
     echo "   already in sync"
     return 0
   fi
@@ -181,7 +129,7 @@ sync_one() {
     echo "   in sync within the buffer: only the recorded commit would move"
     return 0
   fi
-  if [[ -f "$dir/CHANGELOG.md" ]] && grep -q '^## Unreleased' "$dir/CHANGELOG.md" \
+  if ! git -C "$dir" diff --cached --quiet && [[ -f "$dir/CHANGELOG.md" ]] && grep -q '^## Unreleased' "$dir/CHANGELOG.md" \
      && ! grep -Eq 'ogfrench/(claude-code-setup|agentic-coding-setup|fpe-agentic-workflow)|<!-- agentic-workflow:sync-changelog -->' "$dir/CHANGELOG.md"; then
     node -e '
       const fs = require("fs"), f = process.argv[1];
@@ -194,6 +142,77 @@ sync_one() {
 
   [[ "$before" == modified ]] && echo "   a managed copy had been edited in the repo; this sync overwrites it"
 
+  local candidate paths=()
+  if [[ "$preserve" == 1 ]]; then
+    candidate="$(git -C "$dir" write-tree)"
+    git -C "$dir" diff --no-renames --name-only -z "$base_sha" "$candidate" > "$work/changed-paths"
+    mapfile -d '' -t paths < "$work/changed-paths"
+    for rel in "${paths[@]}"; do
+      mode="$(git -C "$dir" --literal-pathspecs ls-tree "$candidate" -- "$rel" | cut -d' ' -f1)"
+      if [[ "$mode" != 100644 ||
+            ( "$rel" != ".claude/claude-code-setup.json" &&
+              ! "$rel" =~ ^\.claude/(skills|agents|commands|route)/ ) ]]; then
+        echo "   stopped: migration required; update touches files outside the verified copy set"
+        return 1
+      fi
+    done
+
+    pr_state="$(sync_open_pr "$repo" "$base")"
+    alternate="${BRANCH}-preserved"
+    alternate_state="$(sync_open_pr "$repo" "$base" "$alternate")"
+    if [[ "$pr_state" != none && "$alternate_state" != none ]]; then
+      echo "   stopped: more than one sync PR candidate"
+      return 1
+    fi
+    if [[ "$pr_state" == none ]]; then
+      BRANCH="$alternate"
+      pr_state="$alternate_state"
+      if [[ "$pr_state" == none ]]; then
+        if [[ "$before" == current ]]; then
+          echo "   already in sync"
+          return 0
+        fi
+        protected_tip="$(git -C "$dir" ls-remote origin "refs/heads/$original_branch" | cut -f1)"
+        if [[ ! "$protected_tip" =~ ^[0-9a-f]{40}$ ]]; then
+          echo "   stopped: no existing protected branch to replace"
+          return 1
+        fi
+        if [[ -n "$(git -C "$dir" ls-remote origin "refs/heads/$BRANCH")" ]]; then
+          echo "   stopped: replacement branch already exists without an open PR"
+          return 1
+        fi
+        fresh=1
+      fi
+    fi
+    read -r expected expected_base <<<"$pr_state"
+    if [[ "$fresh" == 0 && ( ! "$expected" =~ ^[0-9a-f]{40}$ || "$expected_base" != "$base_sha" ) ]]; then
+      echo "   stopped: no single conflict-free same-repository sync PR"
+      return 1
+    fi
+    if [[ "$fresh" == 0 ]]; then
+      local depth=()
+      [[ "$(git -C "$dir" rev-parse --is-shallow-repository)" == true ]] && depth=(--unshallow)
+      git -C "$dir" fetch -q "${depth[@]}" origin \
+        "refs/heads/$base:refs/remotes/origin/$base" \
+        "refs/heads/$BRANCH:refs/remotes/origin/$BRANCH"
+      if [[ "$(git -C "$dir" rev-parse "origin/$BRANCH")" != "$expected" ||
+            "$(git -C "$dir" rev-parse "origin/$base")" != "$base_sha" ]]; then
+        echo "   stopped: sync branch or base moved"
+        return 1
+      fi
+    fi
+  fi
+  git -C "$dir" checkout -q -b "$BRANCH"
+
+  if [[ "$preserve" == 1 ]] && git -C "$dir" diff --cached --quiet; then
+    if [[ "$fresh" == 0 ]] && ! git -C "$dir" diff --quiet "$base_sha" "$expected" -- \
+      .claude/skills .claude/agents .claude/commands .claude/route .claude/claude-code-setup.json; then
+      echo "   stopped: managed files cannot be verified or have local edits"
+      return 1
+    fi
+    echo "   already in sync"
+    return 0
+  fi
   local commit_subject="$SUBJECT"
   [[ "$preserve" == 1 ]] && commit_subject="Refresh Agentic Workflow while preserving branch history"
   git -C "$dir" commit -q -m "$commit_subject
@@ -205,6 +224,13 @@ project settings.${renamed:+
 $renamed}
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+  if [[ "$preserve" == 1 ]]; then
+    generated="$(git -C "$dir" rev-parse HEAD)"
+    if [[ "$(git -C "$dir" rev-parse "HEAD^{tree}")" != "$candidate" ]]; then
+      echo "   stopped: committed tree differs from the verified copy set"
+      return 1
+    fi
+  fi
   if [[ "${DRY_RUN:-0}" == 1 ]]; then
     [[ "${SYNC_QUIET:-0}" == 1 ]] || git -C "$dir" show --stat --format=%s HEAD | sed 's/^/   /'
     [[ -n "${KEEP:-}" ]] && cp -r "$dir" "$KEEP/"
@@ -212,18 +238,6 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
   fi
 
   if [[ "$preserve" == 1 ]]; then
-    generated="$(git -C "$dir" rev-parse HEAD)"
-    local paths=()
-    mapfile -d '' -t paths < <(git -C "$dir" diff --no-renames --name-only -z "$base_sha" "$generated")
-    for rel in "${paths[@]}"; do
-      mode="$(git -C "$dir" --literal-pathspecs ls-tree "$generated" -- "$rel" | cut -d' ' -f1)"
-      if [[ "$mode" != 100644 ||
-            ( "$rel" != ".claude/claude-code-setup.json" &&
-              ! "$rel" =~ ^\.claude/(skills|agents|commands|route)/ ) ]]; then
-        echo "   stopped: update touches files outside the verified copy set"
-        return 1
-      fi
-    done
     if [[ "$fresh" == 1 ]]; then
       if [[ "$(sync_open_pr "$repo" "$base" "$original_branch")" != none ||
             "$(sync_open_pr "$repo" "$base")" != none ||
@@ -441,7 +455,7 @@ for line in "${repos[@]}"; do
       grep -qE '^   (opened|updated)' <<<"$out" && changed=$((changed + 1))
       grep -qx '   merged' <<<"$out" && merged=$((merged + 1))
     else
-      if ! grep -xE '   stopped: (no single conflict-free same-repository sync PR|more than one sync PR candidate|replacement branch already exists without an open PR|no existing protected branch to replace|a protected replacement PR is open|replacement PR creation refused; branch retained|replacement PR head or base was not verified|sync branch or base moved|sync PR conflicts with its base|update touches files outside the verified copy set|managed files cannot be verified or have local edits|fast-forward push refused)' <<<"$out"; then
+      if ! grep -xE '   stopped: (no single conflict-free same-repository sync PR|more than one sync PR candidate|replacement branch already exists without an open PR|no existing protected branch to replace|a protected replacement PR is open|replacement PR creation refused; branch retained|replacement PR head or base was not verified|sync branch or base moved|sync PR conflicts with its base|migration required; update touches files outside the verified copy set|committed tree differs from the verified copy set|managed files cannot be verified or have local edits|fast-forward push refused)' <<<"$out"; then
         echo "   failed (run it from a laptop to see why)"
         grep -m1 -E '^   failed-at line [0-9]+$' "$errf" || true
       fi
