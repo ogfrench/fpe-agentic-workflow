@@ -1,6 +1,6 @@
 # Working scratchpad | agentic-coding-setup | 2026-11-09
 
-This is the durable handover for the current cross-platform workflow plugin work. Update **done**, **pending**, and **blocked** after each consequential action. Do not infer a passed host test from CI or a package upload. PR #47 has since merged to main as optional source; this scratchpad is not evidence of hosted model acceptance, distribution, or downstream installation.
+**Historical snapshot (November 2026).** This scratchpad records the earlier cross-platform workflow project and is not the active tracker. Consult live PRs and the [current Product Passport](product-passport/README.md) for present state. PR #47 has since merged to main as optional source; this snapshot is not evidence of hosted model acceptance, distribution, or downstream installation.
 
 ## Done and independently checkable
 

@@ -45,6 +45,22 @@ These exact skill directories are distributed as canonical Claude Code skills an
 | [`token-efficiency`](../../plugins/agent-workflow/skills/token-efficiency/SKILL.md) | Reduce successful-task cost and unnecessary context |
 | [`visual-loop`](../../plugins/agent-workflow/skills/visual-loop/SKILL.md) | Inspect actual rendered interfaces and visual behavior |
 
+### Responsibility boundaries and overlap
+
+The table above describes the current source inventory. It does not imply that skill responsibilities are mutually exclusive. The [plugin product map](../../plugins/agent-workflow/skills/product-passport/references/plugin-product-map.md) describes existing task routing and complementary skills.
+
+| Skills | Current primary responsibilities | Shared subject matter |
+| --- | --- | --- |
+| Humanizer / Deslopify / Frogify / Visual Loop | Humanizer rewrites prose; Deslopify audits short-form copy and delegates visual review; Frogify applies the explicitly requested frog voice; Visual Loop inspects rendered visuals. | Humanizer and Deslopify both address AI-writing patterns; Frogify includes a Deslopify pass. |
+| Product Passport / Architecture Gardener | Passport maps features, source and verification; Gardener diagnoses structural defects and ownership boundaries. | Source-first inspection and regression evidence. |
+| Delivery Loop / Release Readiness / Session Continuity | Delivery owns execution; Release Readiness assesses final gates; Session Continuity handles checkpoints and recovery. | PR state, exact-head evidence and handover. |
+| Visual Loop / Test Strategy | Visual Loop owns observed rendered behavior; Test Strategy selects proof proportionate to risk. | User-journey and UI verification. |
+| Learning Loop / Best Practices / Knowledge Base Builder | Learning Loop captures and promotes lessons; Best Practices retrieves them; Knowledge Base Builder designs retrieval systems. | Source-grounded knowledge and evidence. |
+| Presentation Story / Presentation Design / Design System Adapter / Diagram Craft | Narrative, composition, brand adaptation and source-grounded diagrams, respectively. | Presentation and visual communication tasks. |
+| Token Efficiency / Model Delegation / Actions Cost / Netlify Cost | Context and task efficiency, proportionate delegation, CI cost and hosting cost, respectively. | Cost and resource trade-offs. |
+
+These boundaries describe the existing skills, not proposed changes to their ownership, content or routing. The canonical skill files define their procedures.
+
 ## Configured Claude Code plugins (12)
 
 These are the exact entries in [`user/plugins.txt`](../../user/plugins.txt), consumed by [`setup-user.sh`](../../setup-user.sh). **Configured to be installed** is different from **installed and verified on the user's host**. The separately published `agentic-workflow` canonical plugin is **not** an entry in this list; its skills are copied at user scope by the setup script and are available as a marketplace plugin.
@@ -133,6 +149,6 @@ Source changes, passing CI, installed Claude/ChatGPT plugins, merged downstream 
 
 ## Documentation boundaries
 
-The [root README](../../README.md) is the short product overview and installer entry; this Product Passport owns the source inventory, ownership map and user journeys. The [maintainer guide](../maintainers-guide.md) owns detailed installation/synchronization operations. The [ChatGPT host guide](../agentic-workflow-chatgpt.md) owns ChatGPT packaging and installation. The [DUNE handbook](../dune.md) owns engineering methodology. Existing dated [release notes](../releases/) describe their own historical snapshots; they are not today's feature inventory.
+The [root README](../../README.md) is the short product overview and installer entry; this Product Passport owns the source inventory, ownership map and user journeys. The [maintainer guide](../maintainers-guide.md) owns detailed installation/synchronization operations. The [ChatGPT host guide](../agentic-workflow-chatgpt.md) owns ChatGPT packaging and installation. The [DUNE handbook](../dune.md) owns engineering methodology. [Host capability standards](../host-capability-standards.md) own execution and evidence boundaries. [Research and evaluation](../research/README.md) indexes experiments, findings and limits; [Acknowledgments](../../ACKNOWLEDGMENTS.md) owns provenance. Dated [release notes](../releases/) and handovers are historical snapshots, not today's feature inventory. Live PRs are the authoritative progress record. Do not repeat inventories or operational procedures in new documents; link to the owner.
 
 **Source wins:** If a file, count, version or installed capability differs from this inventory, inspect the owning code and host before modifying the documentation. These lists are checked against tracked source where tests exist, but installed-host behavior must still be verified separately.

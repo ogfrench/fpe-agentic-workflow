@@ -6,6 +6,10 @@ This repository is the source and distribution layer for Claude Code and ChatGPT
 
 The source-linked [capability index](index.json) is checked by `node scripts/check-product-passport.mjs`. This verifies path and test references only; it cannot establish actual user behavior. The [DUNE engineering contract](../dune.md) describes paved paths and evidence reconciliation without replacing source or this map.
 
+## Origin and scope
+
+Product Passport is our source-linked adaptation of Lauren Tan's [Feature Map and verification skill](https://poteto.fyi/en/prompts/the-verification-skill-and-the-feature-map/). Her pstack approach maps features from the user's perspective and maintains project-local verification guidance. Our passport also records implementation owners, dependencies, verification routes and release evidence. It is not the upstream pstack skill, a source of independent proof, or a replacement for the code. Architecture Gardener owns structural root causes; FPE owns iterative reasoning. See [Acknowledgments](../../ACKNOWLEDGMENTS.md).
+
 ## Product surfaces and journeys
 
 | User journey | Entry point and owning implementation | Intended outcome | Verification route |

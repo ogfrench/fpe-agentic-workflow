@@ -68,6 +68,16 @@ For centrally managed agent instructions and practices, this repo is the upstrea
 
 **Sync bot.** The GitHub App `fpe-agentic-workflow-sync` runs [the sync workflow](../.github/workflows/sync.yml); it is distinct from the `agentic-workflow` plugin. Configure `vars.SYNC_APP_ID`, `secrets.SYNC_APP_PRIVATE_KEY`, and `secrets.SYNC_REPOS` in the repository's `sync` Actions environment. The App must be installed on the intended target repositories with Contents and Pull requests write access. Limit the `sync` environment to `main`. The workflow resolves commit author identity from the App's actual slug, so a GitHub App rename does not require a hardcoded bot username or a new App ID. The job deliberately runs only on the renamed repository's `main`; review the first post-merge run before enabling any automatic PR merges. A scheduled run creates draft sync PRs and does not merge them.
 
+## Router, hooks and comment checks
+
+The [task router](../plugins/agent-workflow/route/) recommends the context, model tier, skill and verification for a task. It is advisory, not a model switch or mandatory dispatcher. For prompts about logging secrets it suggests Security Review.
+
+The [project hook settings](../project/settings.json) invoke a prompt hook and a Stop hook. The former prints routing suggestions; the latter flags explanatory comments, untracked workarounds and new dependencies without a recorded decision. Neither hook grants privileges or replaces repository gates.
+
+**Local logging:** the [router log implementation](../plugins/agent-workflow/route/log.mjs) defaults to `~/.claude/route-log.jsonl`, recording metadata such as time, a short project-path hash, prompt length, suggested model, context, skill and verification. It does not record prompt text. Set `ROUTE_LOG=off` to disable logging or provide a path to redirect it. Use `node scripts/route-report.mjs` to inspect the local summary. Keep logs local and treat metadata as potentially sensitive.
+
+The [downstream comment-check template](../project/workflows/dune-comments.yml) is copied by sync when a target already has a `.github` directory and no existing `dune-comments.yml`. It reports newly added explanatory comments on PRs in advisory mode. Remove `"--advisory"` to make it blocking after validating legitimate exceptions; a new repo can adopt blocking from the start. Do not copy unrelated framework bans or automatically modify existing CI gates. The source repository uses its own blocking comment check.
+
 ## Layout
 
 | Path | What it is | Lands in each repo as |
