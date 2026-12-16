@@ -2,13 +2,15 @@
 
 **An open-source toolkit for building and maintaining software with AI agents.** Agentic Workflow combines code-first engineering, lean standing instructions, specialist skills, automated checks and evidence-driven improvement for Claude Code and ChatGPT.
 
+[Get started](#get-started) · [Download the latest release](https://github.com/ogfrench/fpe-agentic-workflow/releases/latest) · [What has been measured](#what-has-been-measured)
+
 ## What problem it solves
 
 AI assistants lose context, skip tests and say "done" when the work is not. Agentic Workflow gives them a working method: read the code first, make the smallest sound change, prove it works, leave a record.
 
 The core rule: **code and observed behavior beat documentation. Tests and real user journeys decide what is correct.**
 
-## What it helps you do
+## What you can do
 
 | Capability | What it covers |
 | --- | --- |
@@ -23,7 +25,7 @@ The core rule: **code and observed behavior beat documentation. Tests and real u
 
 | | **Claude Workflow** | **ChatGPT Agentic Workflow** |
 | --- | --- | --- |
-| Source version | `2026.12.16` | `2026.12.16` (the account installation stays private) |
+| Version | Shared release version | Shared release version; account installation stays private |
 | Skills | 22 skills for engineering, stories, design, writing, testing and security | The same 22 skills, adapted for ChatGPT |
 | Runs in | Claude Code | ChatGPT |
 | Extras | Hooks, an optional review agent and optional project sync | Skills and curated knowledge, using the tools ChatGPT has |
@@ -44,7 +46,7 @@ The supported distribution targets are Claude Code and ChatGPT. Codex is a nativ
 
 ### Claude Code
 
-From a checkout you have reviewed:
+Use the [published Claude ZIP and its checksum](https://github.com/ogfrench/fpe-agentic-workflow/releases/latest) for a versioned package, or run the setup script from source after reviewing the checkout:
 
 ```bash
 git clone https://github.com/ogfrench/fpe-agentic-workflow.git
@@ -65,7 +67,7 @@ More detail, including cloud sessions, local overrides and rollback, is in the [
 
 ### ChatGPT
 
-Use the [ChatGPT edition](portable/agentic-workflow/). It has the 22 skills, their references and curated public engineering knowledge.
+Download the ChatGPT ZIP and checksum from the [latest release](https://github.com/ogfrench/fpe-agentic-workflow/releases/latest), then follow the [ChatGPT install guide](docs/agentic-workflow-chatgpt.md). That edition contains the 22 skills, their references and curated public engineering knowledge.
 
 The ChatGPT plugin stays a private account install, even when its ZIP is published as a GitHub release download. Each release attaches validated Claude and ChatGPT archives with one SHA-256 checksum file. See the [install and update flow](docs/agentic-workflow-chatgpt.md).
 
@@ -151,9 +153,11 @@ The repository is `ogfrench/fpe-agentic-workflow`. The plugin ID stays `agentic-
 
 ## What has been measured
 
-In one oracle-graded recovery comparison, the tested standing instructions passed **24/30** fixtures against **13/30** without them. An early Sonnet lean-workflow candidate did not improve pass counts over the existing workflow (5/15 versus 6/15). The Haiku SymPy ablation carried lean + native Ponytail forward for cost-focused follow-up, not universal adoption.
+- **Interrupted-work recovery:** the tested standing instructions passed **24/30** oracle-graded fixtures versus **13/30** without them. That result applies to recovery, not to all coding work.
+- **Native Codex comparison:** on nine complete matched task blocks, all four arms passed **6/9**. The tested maintainer instructions and combined arm used more input than native. That did not justify adding global instructions.
+- **Greenfield:** the browser grader was checked against a working flow and controls that lacked real submission. That shows the grader can detect a false success, not that the playbook makes agents better at starting new products.
 
-These are scoped historical results; they do not establish that the full toolkit, FPE alone or every skill improves performance. See the [research index](docs/research/README.md) for methods, evidence, negative results and limitations.
+See the [research index](docs/research/README.md) for methods, negative results and limitations. The [v2026.12.16 release notes](docs/releases/2026.12.16.md) record the new evaluation tools and guarded sync improvements separately from measured agent outcomes.
 
 ### Use only what the task needs
 
@@ -179,6 +183,10 @@ These foundations inform the toolkit; their benefits depend on the task, model a
 - [Host capability standards](docs/host-capability-standards.md): what instructions, tools and checks can and cannot do on each host.
 - [Skill evaluations](plugins/agent-workflow/evals/README.md): the test cases behind the skills.
 - [Contributing](CONTRIBUTING.md): pull request rules, tests and privacy controls.
+
+## Get help or contribute
+
+For installation and sync questions, start with the [maintainer guide](docs/maintainers-guide.md). To report a reproducible problem or propose an improvement, use [GitHub Issues](https://github.com/ogfrench/fpe-agentic-workflow/issues) and follow [the contribution and privacy rules](CONTRIBUTING.md). Use synthetic examples in public reports.
 
 ## Releases
 
