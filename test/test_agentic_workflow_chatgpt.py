@@ -197,14 +197,17 @@ class FullChatGPTWorkflowTest(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     verify_skill_parity(claude, chatgpt)
 
-    def test_greenfield_playbook_remains_outside_the_skill_package(self) -> None:
+    def test_greenfield_playbook_is_a_single_optional_delivery_loop_reference(self) -> None:
         files = build_files()
+        reference = "skills/delivery-loop/references/greenfield-playbook.md"
+        self.assertEqual([path for path in files if path.endswith("/greenfield-playbook.md")], [reference])
+        self.assertEqual(files[reference], (CANONICAL / "delivery-loop/references/greenfield-playbook.md").read_bytes())
         self.assertNotIn("skills/delivery-loop/references/greenfield-delivery.md", files)
-        self.assertFalse(any("greenfield-playbook.md" in path for path in files))
-        for name in ("delivery-loop", "visual-loop", "test-strategy", "product-passport"):
-            skill = files[f"skills/{name}/SKILL.md"]
-            self.assertNotIn(b"greenfield-delivery.md", skill)
-            self.assertNotIn(b"greenfield-playbook.md", skill)
+        delivery = files["skills/delivery-loop/SKILL.md"].decode("utf-8")
+        self.assertRegex(delivery, r"Optional: \[Greenfield Playbook\]\(references/greenfield-playbook\.md\) for complex new\s+products or uncertain product direction, not routine changes\.")
+        for path, data in files.items():
+            if path.endswith("/SKILL.md") and path != "skills/delivery-loop/SKILL.md":
+                self.assertNotIn(b"greenfield-playbook.md", data)
 
     def test_existing_reference_links_are_packaged(self) -> None:
         files = build_files()
