@@ -23,7 +23,9 @@ order; verify migration, backup and rollback preconditions before merging.
 
 Map required gates and their actual status: passed, failed, skipped, cancelled,
 pending or not run. A green workflow with skipped visual/release jobs is **not**
-equivalent to full acceptance. A successful preview build is not proof that
+equivalent to full acceptance. For change-aware CI, verify the explicit skip
+policy and its revision/base, dependency closure and required release coverage;
+unknown or stale selection cannot certify the release. A successful preview build is not proof that
 production-mode artifact verification passes.
 
 ## 2. Anticipate downstream failures before expensive runs

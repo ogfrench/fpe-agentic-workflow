@@ -70,6 +70,22 @@ Read actual workflows, run history and [the audit reference](references/ci-audit
 - Review large-runner cost, reusable workflows, artifact retention, backups,
   schedules and cross-repo Actions usage. Publish once and reuse the artifact.
 
+## Affected-component validation
+
+Extend existing selectors before adding frameworks. Map changed inputs to owning
+components, reverse dependencies, generated outputs and existing test groups;
+shared infrastructure and unresolved paths expand to full validation. Prefer
+precise, demonstrably independent boundaries over broad directory exclusions.
+Use the [implementation reference](references/ci-audit.md#affected-component-policy)
+for exact-path handling, trust boundaries, fallback and reuse of prior evidence.
+
+Keep evidence proportionate: record the diff, focused selector regressions, actual
+CI conclusions and a representative cost sample in the PR. Ordinary safe
+optimizations do not need a separate benchmark campaign. Shadow a new selector
+before it may omit required coverage; verify the risky boundary before activating
+it. Optimize existing hosted jobs first; reconsider self-hosting only against
+remaining measured cost and security/maintenance overhead.
+
 ## 4. Budgets and operational guardrails
 
 See [managed PR agent costs](references/ci-audit.md).

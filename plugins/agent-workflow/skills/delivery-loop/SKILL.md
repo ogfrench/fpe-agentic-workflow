@@ -64,6 +64,8 @@ final-head proof. Release only if authorized; stop.
    proportionate test selection and session-continuity for
    [before/after evidence](../session-continuity/references/before-after-proof.md).
    Complete test-strategy's copy-change preflight before expensive acceptance.
+   Use existing affected-component selection and actions-cost to avoid repeating
+   unchanged work. Keep proof in the PR and proportionate to the risk.
    Test changed behavior, negative paths and meaningful real
    journeys in an isolated environment. Distinguish static inspection, local tests,
    CI, host acceptance, deployed and production-verified. Investigate failed checks

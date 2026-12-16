@@ -39,6 +39,11 @@ Do not treat a passing test as proof that the product meets requirements by defa
    justified skips and remaining gaps. A skipped, blocked, stale or waived test is
    **not** a pass.
 
+For affected-component CI, trace the reverse dependency closure before selecting
+checks. Test the selection policy itself (isolated/shared inputs, deletion,
+rename, unknown paths and policy changes); see `actions-cost`. A focused test
+pass is not evidence that unrelated required suites were safely omitted.
+
 ## Copy-change preflight
 
 Before expensive builds, package repinning or full acceptance, reconcile the
