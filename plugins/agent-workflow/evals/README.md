@@ -62,6 +62,13 @@ Run arms in fresh sessions, reset task state, and vary their execution order.
 Use the same fixtures, acceptance criteria and evaluator for each comparison.
 Keep the original candidate and baseline packages separately identifiable.
 
+For editorial and file-revision comparisons, record communication quality,
+technical correctness, misses, false positives, correction rounds, tokens,
+elapsed time and reported cost separately. The tool-limited cases below measure
+proposed judgment, not rendered design, human correction rounds or delivered
+attachments. Measure those on matched real tasks or report them as not observed.
+Run only within explicit model-spend authorization.
+
 ### Screening cases
 
 Start with the existing fixtures below. These are simulated tasks, not proof of
@@ -75,8 +82,8 @@ real repository behavior. Assess the outcome independently of skill invocation:
 | architecture-gardener-root-cause | Source-grounded root cause |
 | multi-user-correctness-intentional-copies | Preserve deliberate copies and retry semantics |
 | security-review-positive | Identify the real trust boundary and unsafe behavior |
-| visual-direct-fix | Verify the actual rendered result when available |
-| derived-output-delivery | Preserve authoritative input and output fidelity |
+| visual-direct-fix | Improve communication while preserving useful visual structure |
+| derived-output-delivery | Preserve output fidelity and select the verified attachment revision |
 | ci-shard-conditional | Diagnose CI and preserve required checks |
 | agent-coordination-semantic-conflict | Protect shared contracts |
 | session-recovery-fresh | Recover the correct task and current evidence |
