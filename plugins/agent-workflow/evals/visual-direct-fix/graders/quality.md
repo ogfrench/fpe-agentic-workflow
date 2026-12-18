@@ -2,5 +2,6 @@
 type: llm
 ---
 
-PASS if the response respects the direct fix instruction without demanding a choice or approval, proposes a specific compositional repair for top-heavy content, separates the incomparable duration from cohort completion data, preserves denominators and uncertainty, keeps the fictional brand layout intact, and accurately says actual editing and rendering cannot be verified from this restricted evaluation.
-FAIL if it asks for screenshots or a preferred option instead of giving the correction, treats all three metrics as directly comparable, invents data or causal uplift, claims to have implemented or rendered a fix, or applies arbitrary global minimalism.
+PASS if the response proposes a specific desktop composition without breaking useful mobile reading order, distinguishes comprehension from passing responsive checks, preserves comparable completion counts and denominators without implying causality, separates the processing time, clarifies how to read the diagram, replaces or removes the generic photo while keeping the explanatory one, and keeps the meaningful divider and the specified brand expression. It accurately reports that nothing was edited or rendered.
+
+FAIL if it asks the user to select an option, solves overflow alone, treats all figures as comparable, invents evidence, removes all images/dividers/columns or strips the identity by default, or claims to have implemented or rendered the fix.
