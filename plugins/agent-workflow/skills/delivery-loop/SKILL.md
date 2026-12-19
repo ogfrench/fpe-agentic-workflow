@@ -40,13 +40,12 @@ final-head proof. Release only if authorized; stop.
 
 ## Run the loop
 
-1. **Orient.** Read objectives, permissions, source, tests, instructions and active
-   work. Identify acceptance, scope, dependencies and gates. Code and behavior
-   outrank docs but do not establish correctness.
-2. **Plan proportionately.** Before substantive coding, use `test-strategy` to
-   define acceptance, failure cases and independent proof. Record in the PR or
-   durable plan. Routine changes need no separate plan unless required. See
-   `session-continuity` for handovers.
+1. **Orient.** Read objectives, permissions, source, tests, instructions and
+   active work. Confirm scope and dependencies. Prefer observed behavior to docs.
+2. **Plan proportionately.** Use `test-strategy` to define acceptance, negative
+   cases and independent proof. For consequential work, verify access to critical
+   hosts or inputs early; record what a substitute proves and what remains
+   unverified. Use the existing PR or plan. No separate plan for routine changes.
 3. **Implement deliberately.** Read owning code, dependencies and tests; fix root
    causes, add a focused regression and use the existing stack. Avoid unrelated
    refactors or framework changes. Look first for an existing repo solution,
@@ -87,9 +86,9 @@ final-head proof. Release only if authorized; stop.
 ## Recovery and limits
 
 - A run with zero jobs is not a test failure: inspect Actions billing, policy, permissions and scheduling first. A job that executed and failed requires its own logs and root-cause fix.
-- If blocked, inspect logs and try a materially different diagnosis, not repeated
-  identical retries. Continue independent safe tasks; surface a genuine access,
-  decision or environment blocker with the smallest actionable next step.
+- Diagnose failures before retrying. Do independent work, wait on a named run,
+  or checkpoint the missing input and next action, then pause. Resume on new
+  evidence or input, not another unchanged check-in.
 - One executive owns the authoritative PR checklist; one writer owns the PR branch at a time. Parallel agents may implement
   isolated work, but their reports require verification before ticking acceptance.
   Verify shared contracts and behavior after integrating their changes at the final head.
