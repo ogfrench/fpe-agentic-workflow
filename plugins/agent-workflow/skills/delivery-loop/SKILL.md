@@ -11,10 +11,9 @@ existing tools. Never invent access, bypass controls or claim unfinished work is
 
 ## DUNE delivery invariant
 
-Use the product-owned capability map, verify source/tests, follow paved paths,
-add a focused regression and reconcile passport evidence. The PR is the only live
-tracker. Path checks are not functionality; enforce architecture constraints only
-for demonstrated failure modes.
+Use the capability map, verify source/tests, follow existing paths, add a focused
+regression and reconcile passport evidence. Path checks aren't behavior; enforce
+architecture constraints only for demonstrated failures.
 
 ## Frame–Propose–Evaluate (FPE)
 
@@ -45,9 +44,8 @@ final-head proof. Release only if authorized; stop.
 2. **Plan proportionately.** Use `test-strategy` to define acceptance, negative
    cases and independent proof. For consequential work, verify access to critical
    hosts or inputs early; record what a substitute proves and what remains
-   unverified. For multi-step work, use one live checklist (in the PR once open).
-   Start or resume there: take the highest-priority unblocked item and work it
-   through proof. No separate checklist for routine changes.
+   unverified. For multi-step work, start and resume from one checklist (in the PR
+   once open). Take the top unblocked item through proof. Skip it for routine work.
 3. **Implement deliberately.** Read owning code, dependencies and tests; fix root
    causes, add a focused regression and use the existing stack. Avoid unrelated
    refactors or framework changes. Look first for an existing repo solution,
@@ -89,13 +87,13 @@ final-head proof. Release only if authorized; stop.
 
 ## Recovery and limits
 
-- A run with zero jobs is not a test failure: inspect Actions billing, policy, permissions and scheduling first. A job that executed and failed requires its own logs and root-cause fix.
+- If no jobs ran, check billing, policy, permissions and scheduling. Otherwise
+  diagnose failures from job logs.
 - Diagnose failures before retrying. Do independent work, wait on a named run,
   or checkpoint the missing input and next action, then pause. Resume on new
   evidence or input, not another unchanged check-in.
-- One executive owns the authoritative PR checklist; one writer owns the PR branch at a time. Parallel agents may implement
-  isolated work, but their reports require verification before ticking acceptance.
-  Verify shared contracts and behavior after integrating their changes at the final head.
+- Keep one writer on the PR branch. Isolate parallel changes; verify their reports,
+  shared contracts and behavior at the integrated head.
 - This skill does not grant repository access, credentials, production privileges,
   autonomous background execution or permission to override the user's stop request.
 
