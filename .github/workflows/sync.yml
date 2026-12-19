@@ -3,7 +3,7 @@ name: sync
 # Dependabot for this setup: every Sunday at 05:00 UTC (06:00 in Amsterdam in winter, 07:00
 # in summer), and on demand from the Actions tab, open or refresh a sync PR in every repo on
 # the list. One PR per repo. The scheduled run never merges; a run by hand can, if its
-# "merge" box is ticked: each sync PR is marked ready and squash-merged. Weekly,
+# "merge" box is ticked: each sync PR is marked ready and an exact-head squash merge is attempted. Weekly,
 # like Dependabot, because each refresh re-runs the target repo's CI, which costs minutes
 # in a private repo; a sync on every merge to main would do that several times a day.
 #
@@ -14,7 +14,7 @@ name: sync
 #
 # This repo is public, so are its Actions logs, and the list is private: the script runs
 # with SYNC_QUIET=1 and prints positions and counts only. Nothing from a pull request runs
-# here: there is no pull_request trigger, and the checkout is always main.
+# here: there is no pull_request trigger, and the checkout is pinned to the triggering main commit.
 
 on:
   schedule:
@@ -22,7 +22,7 @@ on:
   workflow_dispatch:
     inputs:
       merge:
-        description: Also mark each sync PR ready and squash-merge it
+        description: Mark each sync PR ready and attempt an exact-head squash merge
         type: boolean
         default: false
 
@@ -50,7 +50,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: main
+          ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0

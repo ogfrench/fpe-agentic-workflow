@@ -29,11 +29,15 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  release:
+  build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
-      contents: write
+      contents: read
+    outputs:
+      artifact_id: ${{ steps.bundle.outputs.artifact-id }}
+      checksums_digest: ${{ steps.digests.outputs.checksums }}
+      notes_digest: ${{ steps.digests.outputs.notes }}
     env:
       VERSION: ${{ inputs.version }}
       ACCEPTED_SHA: ${{ inputs.accepted_sha }}
@@ -134,6 +138,14 @@ jobs:
           unzip -t dist/agentic-workflow-chatgpt-v*.zip
           (cd dist && sha256sum agentic-workflow-chatgpt-v*.zip >> SHA256SUMS.txt)
           (cd dist && sha256sum -c SHA256SUMS.txt)
+      - name: Record host acceptance status in release notes
+        run: |
+          cp "docs/releases/$VERSION.md" dist/release-notes.md
+          if [ -n "$ACCEPTANCE_URL" ]; then
+            printf '\nHost acceptance evidence: %s\n' "$ACCEPTANCE_URL" >> dist/release-notes.md
+          else
+            printf '\nHost acceptance: not recorded. Source/package release only.\n' >> dist/release-notes.md
+          fi
       - name: Scan generated artifacts for credentials before distribution
         run: |
           report="$(mktemp -d)"
@@ -145,24 +157,95 @@ jobs:
           else
             exit "$status"
           fi
-      - name: Record host acceptance status in release notes
+      - name: Bind release metadata to this build
+        id: digests
         run: |
-          cp "docs/releases/$VERSION.md" "$RUNNER_TEMP/release-notes.md"
-          if [ -n "$ACCEPTANCE_URL" ]; then
-            printf '\nHost acceptance evidence: %s\n' "$ACCEPTANCE_URL" >> "$RUNNER_TEMP/release-notes.md"
-          else
-            printf '\nHost acceptance: not recorded. Source/package release only.\n' >> "$RUNNER_TEMP/release-notes.md"
-          fi
+          echo "checksums=$(sha256sum dist/SHA256SUMS.txt | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "notes=$(sha256sum dist/release-notes.md | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - name: Transfer the verified release bundle
+        id: bundle
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: release-bundle-${{ github.run_attempt }}
+          path: |
+            dist/agentic-workflow-claude-v${{ inputs.version }}.zip
+            dist/agentic-workflow-chatgpt-v${{ inputs.version }}.zip
+            dist/SHA256SUMS.txt
+            dist/release-notes.md
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ inputs.version }}
+      ACCEPTED_SHA: ${{ inputs.accepted_sha }}
+      CONFIRMATION: ${{ inputs.confirmation }}
+      CHECKSUMS_DIGEST: ${{ needs.build.outputs.checksums_digest }}
+      NOTES_DIGEST: ${{ needs.build.outputs.notes_digest }}
+      ARTIFACT_ID: ${{ needs.build.outputs.artifact_id }}
+    steps:
+      - name: Recheck publication authorization and target
+        env:
+          REF: ${{ github.ref }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [ "$REF" = "refs/heads/main" ]
+          [[ "$VERSION" =~ ^20[0-9]{2}\.(1[0-2]|[1-9])\.[0-9]+$ ]]
+          [[ "$ACCEPTED_SHA" =~ ^[0-9a-f]{40}$ && "$ACCEPTED_SHA" == "$GITHUB_SHA" ]]
+          [ "$CONFIRMATION" = "RELEASE_$VERSION" ]
+          [[ "$ARTIFACT_ID" =~ ^[1-9][0-9]*$ ]]
+          [[ "$CHECKSUMS_DIGEST" =~ ^[a-f0-9]{64}$ && "$NOTES_DIGEST" =~ ^[a-f0-9]{64}$ ]]
+          [ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$ACCEPTED_SHA" ]
+      - name: Retrieve this run's validated candidate
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact_id }}
+          merge-multiple: true
+          path: dist
+          digest-mismatch: error
+      - name: Verify the publication bundle
+        run: |
+          python3 - <<'PYTHON'
+          import hashlib
+          import os
+          import re
+          from pathlib import Path
+
+          folder = Path("dist")
+          version = os.environ["VERSION"]
+          archives = tuple(f"agentic-workflow-{host}-v{version}.zip" for host in ("claude", "chatgpt"))
+          expected = set(archives) | {"SHA256SUMS.txt", "release-notes.md"}
+          assert {path.name for path in folder.iterdir()} == expected, "Unexpected bundle inventory"
+          assert all((folder / name).is_file() and not (folder / name).is_symlink() for name in expected)
+          def digest(name):
+              return hashlib.sha256((folder / name).read_bytes()).hexdigest()
+          assert digest("release-notes.md") == os.environ["NOTES_DIGEST"], "Release notes changed in transit"
+          assert digest("SHA256SUMS.txt") == os.environ["CHECKSUMS_DIGEST"], "Checksum manifest changed in transit"
+          entries = (folder / "SHA256SUMS.txt").read_text().splitlines()
+          assert len(entries) == len(archives)
+          for entry, name in zip(entries, archives):
+              assert re.fullmatch(r"[a-f0-9]{64}  " + re.escape(name), entry), "Unexpected checksum entry"
+              assert digest(name) == entry[:64], f"Bundle checksum mismatch: {name}"
+          PYTHON
       - name: Stage release with Claude and ChatGPT archives
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v$VERSION" \
-            dist/agentic-workflow-claude-v*.zip \
-            dist/agentic-workflow-chatgpt-v*.zip \
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$VERSION" --silent 2>/dev/null; then
+            echo "::error::Tag v$VERSION already exists; never repoint a release tag"; exit 1
+          fi
+          gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" \
+            dist/agentic-workflow-claude-v"$VERSION".zip \
+            dist/agentic-workflow-chatgpt-v"$VERSION".zip \
             dist/SHA256SUMS.txt \
             --target "$GITHUB_SHA" --title "Agentic Workflow $VERSION" \
-            --notes-file "$RUNNER_TEMP/release-notes.md" --draft
+            --notes-file dist/release-notes.md --draft
       - name: Verify staged bytes before publication
         env:
           GH_TOKEN: ${{ github.token }}
@@ -178,7 +261,13 @@ jobs:
       - name: Publish verified draft
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release edit "v$VERSION" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+        run: |
+          set -euo pipefail
+          [ "$(gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" --json isDraft,targetCommitish --jq 'if .isDraft then .targetCommitish else "not-draft" end')" = "$ACCEPTED_SHA" ]
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$VERSION" --silent 2>/dev/null; then
+            echo "::error::Release tag appeared after staging; stop without publishing"; exit 1
+          fi
+          gh release edit "v$VERSION" --repo "$GITHUB_REPOSITORY" --draft=false --latest
       - name: Verify published release identity and bytes
         env:
           GH_TOKEN: ${{ github.token }}

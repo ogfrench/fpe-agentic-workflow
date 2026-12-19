@@ -142,10 +142,12 @@ test("preserving an existing sync PR fast-forwards and refuses conflict or local
       '  "repo view") echo main ;;',
       '  "repo clone") git clone -q --depth 1 --branch main "file://$ORIGIN" "$4" ;;',
       '  "pr list") if [[ -n "$FIXTURE_PR_LOG" ]]; then printf "%s\\n" "$*" >> "$FIXTURE_PR_LOG"; fi',
-      '    while (($#)); do if [[ "$1" == --head ]]; then ref="$2"; break; fi; shift; done',
+      '    args="$*"; while (($#)); do if [[ "$1" == --head ]]; then ref="$2"; break; fi; shift; done',
+      '    if [[ "$args" == *autoMergeRequest* && "$args" != *baseRefOid* ]]; then',
+      '      if [[ "$FIXTURE_PR_OK" == armed ]]; then echo blocked; else printf "%s main\\n" "$(git --git-dir="$ORIGIN" rev-parse "$ref")"; fi; exit 0; fi',
       '    if [[ "$ref" == *-preserved && "$FIXTURE_ALT_OPEN" == 1 ]]; then echo blocked',
       '    elif [[ "$ref" == *-preserved || "$FIXTURE_PR_OK" == none ]]; then echo none',
-      '    elif [[ "$FIXTURE_PR_OK" == 0 ]]; then echo blocked',
+      '    elif [[ "$FIXTURE_PR_OK" == 0 || "$FIXTURE_PR_OK" == armed ]]; then echo blocked',
       '    elif [[ "$FIXTURE_PR_OK" == other-base ]]; then printf "%s %s other-base\\n" "$(git --git-dir="$ORIGIN" rev-parse "$ref")" "$(git --git-dir="$ORIGIN" rev-parse main)"',
       '    else printf "%s %s main\\n" "$(git --git-dir="$ORIGIN" rev-parse "$ref")" "$(git --git-dir="$ORIGIN" rev-parse main)"; fi ;;',
       '  "pr create") if [[ "$FIXTURE_CREATE_COLLISION" == 1 ]]; then echo already exists; exit 1; fi; echo https://github.com/fixture/consumer/pull/1 ;;',
@@ -154,6 +156,14 @@ test("preserving an existing sync PR fast-forwards and refuses conflict or local
       "esac",
       "",
     ].join("\n"), { mode: 0o755 });
+    const pendingAutoMerge = run({ SYNC_PRESERVE_EXISTING: "0", FIXTURE_PR_OK: "armed" });
+    assert.equal(pendingAutoMerge.status, 1);
+    assert.match(pendingAutoMerge.stdout, /auto-merge state requires review/);
+    assert.equal(tip(), original);
+    const preservedAutoMerge = run({ FIXTURE_PR_OK: "armed" });
+    assert.equal(preservedAutoMerge.status, 1);
+    assert.match(preservedAutoMerge.stdout, /no single conflict-free/);
+    assert.equal(tip(), original);
     const otherBase = run({ FIXTURE_PR_OK: "other-base" });
     assert.equal(otherBase.status, 1);
     assert.match(otherBase.stdout, /no single conflict-free/);
@@ -255,7 +265,80 @@ test("preserving an existing sync PR fast-forwards and refuses conflict or local
     assert.ok(!((preview.stdout + preview.stderr).includes(retired)));
     assert.equal(refs(), beforeMigration);
     assert.equal(run({ MERGE: "1" }).status, 1);
+
+    const shared = ".claude/skills/delivery-loop/SKILL.md";
+    fs.appendFileSync(path.join(work, shared), "\nOld installed version.\n");
+    const oldInstall = JSON.parse(fs.readFileSync(manifest, "utf8"));
+    oldInstall.snapshot_sha256 = copyFingerprint(work, oldInstall.copied);
+    fs.writeFileSync(manifest, JSON.stringify(oldInstall, null, 2) + "\n");
+    git("-C", work, "commit", "-qam", "Record stale installed content");
+    git("-C", work, "push", "-q", "origin", "main");
+    git("-C", work, "switch", "-qC", branch, "main");
+    fs.appendFileSync(path.join(work, shared), "\nPrior generated version.\n");
+    git("-C", work, "commit", "-qam", "Sync FPE Agentic Workflow");
+    git("-C", work, "push", "-q", "--force", "origin", branch);
+    const priorGenerated = tip();
+    const refreshed = run({ SYNC_PRESERVE_EXISTING: "0" });
+    assert.equal(refreshed.status, 0, refreshed.stderr + refreshed.stdout);
+    assert.notEqual(tip(), priorGenerated);
+    assert.equal(git("--git-dir=" + origin, "rev-parse", tip() + "^"), git("--git-dir=" + origin, "rev-parse", "main"));
+    assert.doesNotMatch(git("--git-dir=" + origin, "show", tip() + ":" + shared), /Prior generated version/);
+
+    fs.writeFileSync(path.join(work, "unrelated.txt"), "A second writer's content.\n");
+    git("-C", work, "add", "unrelated.txt");
+    git("-C", work, "commit", "-q", "--amend", "--no-edit");
+    git("-C", work, "push", "-q", "--force", "origin", branch);
+    const unrelated = tip();
+    const unsafe = run({ SYNC_PRESERVE_EXISTING: "0" });
+    assert.equal(unsafe.status, 1);
+    assert.match(unsafe.stdout, /changes outside the generated update/);
+    assert.equal(tip(), unrelated);
   } finally {
     fs.rmSync(temp, { recursive: true, force: true });
   }
+});
+
+test("guarded sync merge does not queue, remove or merge a changed head", (t) => {
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), "workflow-merge-"));
+  t.after(() => fs.rmSync(temp, { recursive: true, force: true }));
+  const log = path.join(temp, "commands");
+  const expected = "a".repeat(40);
+  const source = fs.readFileSync(path.join(ROOT, "sync-to-repos.sh"), "utf8");
+  const task = source.match(/^merge_pr\(\) \{\n[\s\S]*?^\}/m)[0];
+  const run = (mode) => {
+    fs.writeFileSync(log, "");
+    const script = [
+      "set -euo pipefail",
+      'gh() {',
+      '  printf "%s\\n" "$*" >> "$CALLS"',
+      '  case "$1 $2" in',
+      '    "pr view") if [[ "$MODE" == existing-auto ]]; then echo blocked; elif [[ "$MODE" == stale ]]; then echo "other main"; else echo "$EXPECTED main"; fi ;;',
+      '    "pr ready") return 0 ;;',
+      '    "api --method") [[ "$*" == *"sha=$EXPECTED"* ]] || return 96',
+      '      [[ "$MODE" == good ]] && echo merged || return 1 ;;',
+      '    *) return 97 ;;',
+      '  esac',
+      '}',
+      task,
+      'merge_pr https://github.com/fixture/consumer/pull/42 "$EXPECTED" main fixture/consumer',
+    ].join("\n");
+    const result = spawnSync("bash", ["-c", script], {
+      encoding: "utf8",
+      env: { ...process.env, CALLS: log, EXPECTED: expected, MODE: mode, SYNC_MERGE_WAIT: "0" },
+    });
+    assert.equal(result.status, 0, result.stderr);
+    return { stdout: result.stdout, calls: fs.readFileSync(log, "utf8") };
+  };
+  const good = run("good");
+  assert.match(good.stdout, /^   merged$/m);
+  assert.match(good.calls, new RegExp(`api --method PUT repos/fixture/consumer/pulls/42/merge -f sha=${expected} -f merge_method=squash`));
+  for (const mode of ["stale", "existing-auto"]) {
+    const result = run(mode);
+    assert.match(result.stdout, /not merged/);
+    assert.doesNotMatch(result.calls, /pr ready|api --method/);
+  }
+  const rejected = run("server-rejected");
+  assert.match(rejected.stdout, /exact-head merge refused/);
+  assert.equal(rejected.calls.match(new RegExp(`sha=${expected}`, "g")).length, 6);
+  assert.doesNotMatch(rejected.calls, /--auto|--delete-branch|pr merge/);
 });

@@ -1,12 +1,16 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { spawnSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 const read = (path) => readFileSync(new URL("../" + path, import.meta.url), "utf8");
 
 test("CalVer release publishes both validated plugin editions", () => {
   const claude = JSON.parse(read("plugins/agent-workflow/.claude-plugin/plugin.json"));
   const chatgpt = JSON.parse(read("portable/agentic-workflow/plugin.json"));
-  assert.equal(claude.version, "2026.12.22");
+  assert.equal(claude.version, "2027.1.1");
   assert.equal(chatgpt.version, claude.version);
   assert.ok(claude.description.length > 0 && claude.description.length <= 500, "Claude upload description must be at most 500 characters");
   const wf = read(".github/workflows/release.yml");
@@ -16,9 +20,9 @@ test("CalVer release publishes both validated plugin editions", () => {
   assert.ok(wf.includes(".claude-plugin/plugin.json"), "Claude ZIP must contain root manifest");
   assert.ok(wf.includes("zipfile"), "release must verify the built archive");
   assert.ok(read(`docs/releases/${claude.version}.md`).includes(claude.version), "Release notes must identify the candidate version");
-  assert.ok(wf.includes('--notes-file "$RUNNER_TEMP/release-notes.md"'), "Published notes must describe the exact candidate and acceptance status");
-  assert.ok(wf.includes('dist/agentic-workflow-claude-v*.zip'), "Release must attach the Claude edition");
-  assert.ok(wf.includes('dist/agentic-workflow-chatgpt-v*.zip'), "Release must attach the ChatGPT edition");
+  assert.ok(wf.includes('--notes-file dist/release-notes.md'), "Published notes must describe the exact candidate and acceptance status");
+  assert.ok(wf.includes('dist/agentic-workflow-claude-v"$VERSION".zip'), "Release must attach the Claude edition");
+  assert.ok(wf.includes('dist/agentic-workflow-chatgpt-v"$VERSION".zip'), "Release must attach the ChatGPT edition");
   assert.ok(wf.includes('sha256sum agentic-workflow-chatgpt-v*.zip >> SHA256SUMS.txt'), "ChatGPT archive must be in published checksums");
   assert.ok(wf.includes('verify_skill_parity(claude, path)'), "Validate both archives against canonical source");
   assert.doesNotMatch(wf, /acceptance_waiver|ACCEPTANCE_WAIVER/, "Do not require boilerplate host-acceptance waivers");
@@ -110,4 +114,60 @@ test("the weekly audit workflow is read-only, scheduled and covers audit, tests,
   assert.match(wf, /permissions:\s*\n\s*contents: read\s*\n\s*actions: read/);
   assert.doesNotMatch(wf, /contents: write|pull-requests: write|issues: write/);
   for (const step of ["scripts/kb-audit.mjs", "node --test", "releases/latest", "check.yml", "--status completed"]) assert.ok(wf.includes(step), step);
+});
+
+test("release build cannot write contents and publisher only handles the bound bundle", () => {
+  const wf = read(".github/workflows/release.yml");
+  const [build, publish] = wf.split(/^  publish:\s*$/m);
+  assert.match(build, /^  build:\s*$/m);
+  assert.doesNotMatch(build, /contents: write|gh release (create|edit)/);
+  assert.match(publish, /^    needs: build$/m);
+  assert.match(publish, /^      contents: write$/m);
+  assert.doesNotMatch(publish, /actions\/checkout|setup-node|\bnpx\b|docker run|scripts\//);
+  assert.match(publish, /artifact-ids: \$\{\{ needs\.build\.outputs\.artifact_id \}\}/);
+  assert.match(publish, /digest-mismatch: error/);
+  assert.match(publish, /git\/ref\/heads\/main/);
+  assert.ok(publish.includes('gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY"'));
+  assert.ok(publish.indexOf("Verify the publication bundle") < publish.indexOf("gh release create"));
+});
+
+test("publication bundle rejects missing, extra, changed or unexpected files before staging", (t) => {
+  const wf = read(".github/workflows/release.yml");
+  const code = wf.match(/- name: Verify the publication bundle\n[\s\S]*?python3 - <<'PYTHON'\n([\s\S]*?)\n          PYTHON/)[1]
+    .replace(/^ {10}/gm, "");
+  const work = mkdtempSync(join(tmpdir(), "workflow-release-"));
+  t.after(() => rmSync(work, { recursive: true, force: true }));
+  const dist = join(work, "dist");
+  mkdirSync(dist);
+  const version = JSON.parse(read("portable/agentic-workflow/plugin.json")).version;
+  const claude = `agentic-workflow-claude-v${version}.zip`;
+  const chatgpt = `agentic-workflow-chatgpt-v${version}.zip`;
+  const put = (name, value) => writeFileSync(join(dist, name), value);
+  const hash = (value) => createHash("sha256").update(value).digest("hex");
+  const checksums = `${hash("claude fixture bytes")}  ${claude}\n${hash("chatgpt fixture bytes")}  ${chatgpt}\n`;
+  const notes = "Release notes";
+  const run = (check = checksums) => spawnSync("python3", ["-"], {
+    cwd: work, input: code, encoding: "utf8",
+    env: { ...process.env, VERSION: version, NOTES_DIGEST: hash(notes), CHECKSUMS_DIGEST: hash(check) },
+  });
+  put(claude, "claude fixture bytes");
+  put(chatgpt, "chatgpt fixture bytes");
+  put("SHA256SUMS.txt", checksums);
+  put("release-notes.md", notes);
+  assert.equal(run().status, 0);
+  put(claude, "changed archive");
+  assert.match(run().stderr, /Bundle checksum mismatch/);
+  rmSync(join(dist, claude));
+  assert.match(run().stderr, /Unexpected bundle inventory/);
+  put(claude, "claude fixture bytes");
+  put("extra.txt", "unexpected");
+  assert.match(run().stderr, /Unexpected bundle inventory/);
+  rmSync(join(dist, "extra.txt"));
+  put("release-notes.md", "wrong notes");
+  assert.match(run().stderr, /Release notes changed/);
+  put("release-notes.md", notes);
+  const wrong = checksums.replace(claude, "other.zip");
+  put("SHA256SUMS.txt", wrong);
+  assert.match(run().stderr, /Checksum manifest changed/);
+  assert.match(run(wrong).stderr, /Unexpected checksum entry/);
 });

@@ -16,7 +16,7 @@ Product Passport is our source-linked adaptation of Lauren Tan's [Feature Map an
 | --- | --- | --- | --- |
 | Install personal skills, agents and pinned plugins | `setup-user.sh`, `user/plugins.txt`, `.claude-plugin/marketplace.json` | User-scope install on a laptop or cloud environment | Isolated install and plugin list; **not run for this map** |
 | Package the full portable ChatGPT edition (22 canonical skills) | `scripts/package_agentic_workflow_chatgpt.py`, `portable/agentic-workflow/plugin.json`, canonical source in `plugins/agent-workflow/skills/` | Deterministic 22-skill ZIP with curated public practices and provenance metadata | `test/test_agentic_workflow_chatgpt.py`, package/manifest checks and artifact integrity; private installation and real routing require independent host proof |
-| Sync shared capabilities into a project | `sync-to-repos.sh`, `lib/apply.mjs`, `project/settings.json` | Reviewable downstream PR with managed skills and filtered knowledge; preserve mode detects migrations before resolving a sync branch and can fast-forward safe changes | `test/sync-quiet.test.mjs`, `test/apply.test.mjs`, and the pinned public-consumer upgrade on sync-relevant PR changes; inspect exact-head CI for results |
+| Sync shared capabilities into a project | `sync-to-repos.sh`, `lib/apply.mjs`, `project/settings.json` | Reviewable downstream PR with managed skills and filtered knowledge; preserve mode detects migrations before resolving a sync branch and can fast-forward safe changes; optional merge is bound to the reviewed generated head and never deferred | `test/sync-quiet.test.mjs`, `test/apply.test.mjs`, and the pinned public-consumer upgrade on sync-relevant PR changes; inspect exact-head CI for results |
 | Inspect copy drift | `scripts/check-sync.mjs`, `lib/sync-status.mjs` | Detect out-of-date or modified managed copies | `node scripts/check-sync.mjs <project-dir> --json`; **not run for this map** |
 | Capture and promote practices | `learnings/`, `kb/practices/`, `scripts/build-kb.mjs`, `plugins/agent-workflow/skills/learning-loop/` | Move evidence into on-demand reusable guidance | `node --test`; **not run for this map** |
 | Map features and verify products | `plugins/agent-workflow/skills/product-passport/` | Source-grounded feature ownership, journeys, verification and map upkeep | Test a substantive task in a real target repository; **not run** |
@@ -48,7 +48,7 @@ flowchart TB
   subgraph CI["GitHub Actions (separate stages)"]
     Check["Source CI and candidate archives"]
     Bot["GitHub App sync workflow"]
-    Release["Manual versioned release"]
+    Release["Read-only build, separate publisher"]
   end
   Learning --> Skills
   Learning --> Packager
