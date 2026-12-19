@@ -2900,6 +2900,45 @@
       "source": "a private project",
       "tokens": 412,
       "promoted_to": []
+    },
+    {
+      "id": "2026-12-19-recompute-fidelity-from-captures",
+      "type": "learning",
+      "summary": "Recompute fidelity from retained captures, not the score report",
+      "tags": [
+        "testing",
+        "visuals"
+      ],
+      "status": "raw",
+      "source": "a private project",
+      "tokens": 242,
+      "promoted_to": []
+    },
+    {
+      "id": "2026-12-19-verify-handover-artifact-access",
+      "type": "learning",
+      "summary": "Verify the next writer can retrieve the exact handover artifact",
+      "tags": [
+        "handover",
+        "delivery"
+      ],
+      "status": "raw",
+      "source": "a private project",
+      "tokens": 273,
+      "promoted_to": []
+    },
+    {
+      "id": "2026-12-19-verify-target-host-before-acceptance",
+      "type": "learning",
+      "summary": "Verify access to the target host before promising acceptance",
+      "tags": [
+        "testing",
+        "delivery"
+      ],
+      "status": "raw",
+      "source": "a private project",
+      "tokens": 248,
+      "promoted_to": []
     }
   ],
   "edges": [
