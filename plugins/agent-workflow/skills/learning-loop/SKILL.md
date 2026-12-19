@@ -107,6 +107,20 @@ then empty that inbox with a commit in its repo.
 
 ## Retire
 
-A practice that stopped being true, or that a tool now handles, gets `status: retired` (or
-`stale` while unverified), which drops it from the topic files and bundles on the next build.
-Its learning stays, with `status: retired` and a line saying why.
+After a material model or host upgrade, reassess existing guidance against native
+behavior before adding more. Start with frequently loaded instructions, overlapping
+plugins and costly delegation. Reuse the [research standards](https://github.com/ogfrench/fpe-agentic-workflow/blob/main/docs/research/README.md): compare matched tasks with and without the intervention,
+including negative cases and cost per successful task. Keep mandatory permissions,
+security policy and required verification unchanged in every arm. Prefer a verified
+native control or executable guard to a redundant instruction; do not treat a model
+following a rule in a trial as enforcement.
+
+A practice that stopped being true, or that a verified tool now handles, gets
+`status: retired` (or `stale` while unverified), which drops it from the topic files
+and bundles on the next build. Its learning stays, with `status: retired` and a line
+saying why. A practice that is still true but only relevant in a narrower context
+is a scoping decision, not evidence that the lesson is obsolete.
+
+For a proposed removal, record the affected hosts, evidence, retained safeguards
+and rollback path in the owning PR. No new standing instructions, automatic telemetry,
+model spend or permissions follow from this review.
