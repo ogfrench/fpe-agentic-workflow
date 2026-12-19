@@ -26,7 +26,7 @@ Knowledge consists of source-linked, curated engineering practices and their pub
 
 ### Version and deprecation
 
-`agentic-workflow` v2027.1.1 supersedes **ChatGPT Workflow Lite** v1.12.0 and the legacy personal `ogfrench-workflow` v0.1.1 **for ChatGPT**. Lite is historical and is not distributed or migrated by this edition. The Claude Code edition of `agentic-workflow` (named `claude-workflow` through 2026.11.3) shares this release number, but remains independently packaged and host-verified.
+`agentic-workflow` v2027.1.1 supersedes **ChatGPT Workflow Lite** v1.12.0 and the legacy personal `ogfrench-workflow` v0.1.1 **for ChatGPT**. Lite is historical and is not distributed or migrated by this edition. The Claude Code edition of `agentic-workflow` (named `claude-workflow` through 2026.11.3) shares this release number, but is packaged separately and requires its own host verification.
 
 ### Building and testing
 

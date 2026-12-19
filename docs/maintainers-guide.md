@@ -355,7 +355,7 @@ The [Haiku screen](https://github.com/ogfrench/fpe-agentic-workflow/pull/144#iss
 | `agentic-workflow` | Full 22-skill ChatGPT edition, built from the canonical shared skills. See [ChatGPT edition](../docs/agentic-workflow-chatgpt.md). |
 | `21st` | [21st-dev/claude-code-plugin](https://github.com/21st-dev/claude-code-plugin), pinned by SHA |
 
-The official plugins (superpowers, context7, playwright and the rest) come from `claude-plugins-official`, which Claude Code already knows. `project/settings.json` enables them directly.
+The default installer requests these optional plugins at user scope from `user/plugins.txt`. Managed project settings do not activate them for teammates. Verify effective installation in the target Claude environment.
 
 ## Release versioning and publication
 

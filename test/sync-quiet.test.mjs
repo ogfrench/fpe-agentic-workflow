@@ -265,6 +265,34 @@ test("preserving an existing sync PR fast-forwards and refuses conflict or local
     assert.ok(!((preview.stdout + preview.stderr).includes(retired)));
     assert.equal(refs(), beforeMigration);
     assert.equal(run({ MERGE: "1" }).status, 1);
+
+    const shared = ".claude/skills/delivery-loop/SKILL.md";
+    fs.appendFileSync(path.join(work, shared), "\nOld installed version.\n");
+    const oldInstall = JSON.parse(fs.readFileSync(manifest, "utf8"));
+    oldInstall.snapshot_sha256 = copyFingerprint(work, oldInstall.copied);
+    fs.writeFileSync(manifest, JSON.stringify(oldInstall, null, 2) + "\n");
+    git("-C", work, "commit", "-qam", "Record stale installed content");
+    git("-C", work, "push", "-q", "origin", "main");
+    git("-C", work, "switch", "-qC", branch, "main");
+    fs.appendFileSync(path.join(work, shared), "\nPrior generated version.\n");
+    git("-C", work, "commit", "-qam", "Sync FPE Agentic Workflow");
+    git("-C", work, "push", "-q", "--force", "origin", branch);
+    const priorGenerated = tip();
+    const refreshed = run({ SYNC_PRESERVE_EXISTING: "0" });
+    assert.equal(refreshed.status, 0, refreshed.stderr + refreshed.stdout);
+    assert.notEqual(tip(), priorGenerated);
+    assert.equal(git("--git-dir=" + origin, "rev-parse", tip() + "^"), git("--git-dir=" + origin, "rev-parse", "main"));
+    assert.doesNotMatch(git("--git-dir=" + origin, "show", tip() + ":" + shared), /Prior generated version/);
+
+    fs.writeFileSync(path.join(work, "unrelated.txt"), "A second writer's content.\n");
+    git("-C", work, "add", "unrelated.txt");
+    git("-C", work, "commit", "-q", "--amend", "--no-edit");
+    git("-C", work, "push", "-q", "--force", "origin", branch);
+    const unrelated = tip();
+    const unsafe = run({ SYNC_PRESERVE_EXISTING: "0" });
+    assert.equal(unsafe.status, 1);
+    assert.match(unsafe.stdout, /changes outside the generated update/);
+    assert.equal(tip(), unrelated);
   } finally {
     fs.rmSync(temp, { recursive: true, force: true });
   }
