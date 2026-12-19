@@ -66,7 +66,7 @@ For centrally managed agent instructions and practices, this repo is the upstrea
 
 **Provenance and drift detection.** Each synced project records the central source commit and a SHA-256 fingerprint of its managed skill/agent/command copies in `.claude/claude-code-setup.json`. From a checkout of this repo, run `node scripts/check-sync.mjs /path/to/project` (or add `--json`) to distinguish current, outdated, locally modified, legacy and unverifiable copies. It reads only; it does not update a project. The next deliberate sync overwrites managed copies, while project-owned skills remain untouched. Existing projects acquire these stamps on their next sync. CI in a project can run the checker after checking out this source, but a standard project is not blocked automatically until its manifest is upgraded.
 
-**Sync bot.** The GitHub App `fpe-agentic-workflow-sync` runs [the sync workflow](../.github/workflows/sync.yml); it is distinct from the `agentic-workflow` plugin. Configure `vars.SYNC_APP_ID`, `secrets.SYNC_APP_PRIVATE_KEY`, and `secrets.SYNC_REPOS` in the repository's `sync` Actions environment. The App must be installed on the intended target repositories with Contents and Pull requests write access. Limit the `sync` environment to `main`. The workflow resolves commit author identity from the App's actual slug, so a GitHub App rename does not require a hardcoded bot username or a new App ID. The job deliberately runs only on the renamed repository's `main`; review the first post-merge run before enabling any automatic PR merges. A scheduled run creates draft sync PRs and does not merge them.
+**Sync bot.** The GitHub App `fpe-agentic-workflow-sync` runs [the sync workflow](../.github/workflows/sync.yml); it is distinct from the `agentic-workflow` plugin. Configure `vars.SYNC_APP_ID`, `secrets.SYNC_APP_PRIVATE_KEY`, and `secrets.SYNC_REPOS` in the repository's `sync` Actions environment. The App must be installed on the intended target repositories with Contents and Pull requests write access. Limit the `sync` environment to `main`. The workflow resolves commit author identity from the App's actual slug, so a GitHub App rename does not require a hardcoded bot username or a new App ID. The job deliberately runs only on the renamed repository's `main`; review the first post-merge run before requesting any exact-head PR merges. A scheduled run creates draft sync PRs and does not merge them.
 
 ## Router, hooks and comment checks
 
@@ -243,7 +243,7 @@ node --test                                 # unit tests, generated files up to 
 node scripts/kb-audit.mjs                   # the weekly look: what is stale or ready to promote
 claude plugin validate . --strict           # marketplace manifest
 DRY_RUN=1 bash sync-to-repos.sh             # prepare every repo, push nothing
-MERGE=1 bash sync-to-repos.sh               # one PR per repo, squash-merged
+MERGE=1 bash sync-to-repos.sh               # one PR per repo, attempt an exact-head squash merge
 bash sync-to-repos.sh owner/name            # just one repo
 ```
 
@@ -254,7 +254,7 @@ CI runs `node --test`, the public check on the pushed commits, plugin validation
 Dependabot for this setup. `.github/workflows/sync.yml` runs `sync-to-repos.sh` every Sunday at
 05:00 UTC (06:00 in Amsterdam in winter, 07:00 in summer: Actions schedules are UTC only), or
 now from Actions → sync → Run workflow. Tick **merge** on a run by hand to also mark every sync
-PR ready and squash-merge it; the scheduled run never merges. It opens a sync PR in each listed repo, or updates
+PR ready and attempt an exact-head squash merge. Pending checks leave the PR open for a fresh guarded merge; the bot never schedules auto-merge or deletes branches. The scheduled run never merges. A branch with a different parent or extra changed paths is not overwritten; review it or use the preservation process below. The bot opens a sync PR in each listed repo, or updates
 the one already open there, as a draft with the `skip-e2e` label where the repo has one. It
 opens a ready PR where drafts are not available. When the open PR already holds the same
 files, it pushes nothing, so the repo's CI does not run again for no change.

@@ -30,33 +30,40 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 BRANCH="chore/fpe-agentic-workflow-sync"
 SUBJECT="Sync FPE Agentic Workflow"
 
-# A sync PR may still be a draft, and a draft cannot be merged: mark it ready first. Right
-# after a push GitHub is still working out whether the PR can merge, and a repo's rules may
-# require checks that take minutes. So: try for about a minute, then ask GitHub to merge it
-# when the checks pass, and if the repo does not allow that, leave it ready. None of these
-# fails the run; a later run with merge ticked tries again.
 merge_pr() {
-  local try
-  gh pr ready "$1" >/dev/null 2>&1 || true
+  local url="$1" expected="$2" base="$3" repo="$4" pr observed try
+  [[ "$expected" =~ ^[0-9a-f]{40}$ && "$url" == "https://github.com/$repo/pull/"* ]] || return 1
+  pr="${url##*/}"
+  [[ "$pr" =~ ^[1-9][0-9]*$ ]] || return 1
+  observed="$(gh pr view "$url" --json state,headRefOid,baseRefName,isCrossRepository,autoMergeRequest \
+    -q 'if .state == "OPEN" and .isCrossRepository == false and .autoMergeRequest == null then [.headRefOid,.baseRefName] | join(" ") else "blocked" end')"
+  if [[ "$observed" != "$expected $base" ]]; then
+    echo "   ready, not merged: sync PR head, target or auto-merge state requires review"
+    return 0
+  fi
+  gh pr ready "$url" >/dev/null 2>&1 || true
   for try in 1 2 3 4 5 6; do
-    if gh pr merge "$1" --squash --delete-branch >/dev/null 2>&1; then
+    observed="$(gh pr view "$url" --json state,headRefOid,baseRefName,isCrossRepository \
+      -q 'if .state == "OPEN" and .isCrossRepository == false then [.headRefOid,.baseRefName] | join(" ") else "blocked" end')"
+    if [[ "$observed" != "$expected $base" ]]; then
+      echo "   ready, not merged: sync PR head or target changed"
+      return 0
+    fi
+    if gh api --method PUT "repos/$repo/pulls/$pr/merge" -f sha="$expected" -f merge_method=squash \
+      -q 'if .merged then "merged" else "blocked" end' 2>/dev/null | grep -qx merged; then
       echo "   merged"
       return 0
     fi
-    sleep "${SYNC_MERGE_WAIT:-10}"
+    ((try == 6)) || sleep "${SYNC_MERGE_WAIT:-10}"
   done
-  if gh pr merge "$1" --squash --delete-branch --auto >/dev/null 2>&1; then
-    echo "   set to merge when its required checks pass"
-  else
-    echo "   ready, not merged: its checks or branch rules are still pending"
-  fi
+  echo "   ready, not merged: exact-head merge refused; required checks or branch rules may be pending"
 }
 
 sync_open_pr() {
   local base="$2"
   gh pr list --repo "$1" --head "${3:-$BRANCH}" --state open \
-    --json headRefOid,baseRefOid,baseRefName,isCrossRepository,mergeable \
-    -q 'if length == 0 then "none" elif length == 1 and (.[0] | .isCrossRepository == false and .mergeable == "MERGEABLE") then .[0] | [.headRefOid, .baseRefOid, .baseRefName] | join(" ") else "blocked" end' \
+    --json headRefOid,baseRefOid,baseRefName,isCrossRepository,mergeable,autoMergeRequest \
+    -q 'if length == 0 then "none" elif length == 1 and (.[0] | .isCrossRepository == false and .mergeable == "MERGEABLE" and .autoMergeRequest == null) then .[0] | [.headRefOid, .baseRefOid, .baseRefName] | join(" ") else "blocked" end' \
     | awk -v base="$base" 'NF == 3 && $3 == base {print $1, $2; next} $0 == "none" {print; next} {print "blocked"}'
 }
 
@@ -302,9 +309,17 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 
     # The branch is ours to overwrite only if its tip is one of our sync commits.
     remote_sha="$(git -C "$dir" ls-remote origin "refs/heads/$BRANCH" | cut -f1)"
+    pr_state="$(gh pr list --repo "$repo" --head "$BRANCH" --state open \
+      --json headRefOid,baseRefName,isCrossRepository,autoMergeRequest \
+      -q 'if length == 0 then "none" elif length == 1 and (.[0] | .isCrossRepository == false and .autoMergeRequest == null) then .[0] | [.headRefOid,.baseRefName] | join(" ") else "blocked" end')"
+    if [[ "$pr_state" != none && "$pr_state" != "$remote_sha $base" ]]; then
+      echo "   stopped: existing sync PR head, target or auto-merge state requires review"
+      return 1
+    fi
     if [[ -n "$remote_sha" ]]; then
-      git -C "$dir" fetch -q --depth 1 origin "$BRANCH"
-      if [[ "$(git -C "$dir" log -1 --format=%s FETCH_HEAD)" != "$SUBJECT" ]]; then
+      git -C "$dir" fetch -q --depth 2 origin "$BRANCH"
+      if [[ "$(git -C "$dir" rev-parse FETCH_HEAD)" != "$remote_sha" ||
+            "$(git -C "$dir" log -1 --format=%s FETCH_HEAD)" != "$SUBJECT" ]]; then
         echo "   $BRANCH has someone else's commit on it, not overwriting" >&2
         return 1
       fi
@@ -315,10 +330,30 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
       if git -C "$dir" diff --quiet FETCH_HEAD HEAD -- "${paths[@]}"; then
         echo "   the open sync PR already has this"
         if [[ "${MERGE:-0}" == 1 ]]; then
-          merge_pr "$(gh pr list --repo "$repo" --head "$BRANCH" --state open --json url -q '.[0].url')"
+          if [[ "$(git -C "$dir" rev-parse FETCH_HEAD)" != "$remote_sha" ]] ||
+             ! git -C "$dir" diff --quiet FETCH_HEAD HEAD; then
+            echo "   ready, not merged: existing PR tree differs from the generated tree"
+            return 0
+          fi
+          url="$(gh pr list --repo "$repo" --head "$BRANCH" --base "$base" --state open --json url -q 'if length == 1 then .[0].url else "" end')"
+          [[ -z "$url" ]] || merge_pr "$url" "$remote_sha" "$base" "$repo"
         fi
         return 0
       fi
+      if [[ "$(git -C "$dir" rev-list --parents -n 1 FETCH_HEAD)" != "$remote_sha $base_sha" ]]; then
+        echo "   stopped: existing sync branch has changes outside the generated update"
+        return 1
+      fi
+      git -C "$dir" diff --no-renames --name-only -z "$base_sha" HEAD > "$work/generated-paths"
+      git -C "$dir" diff --no-renames --name-only -z "$base_sha" FETCH_HEAD > "$work/existing-paths"
+      local -A generated_paths=()
+      while IFS= read -r -d '' rel; do generated_paths["$rel"]=1; done < "$work/generated-paths"
+      while IFS= read -r -d '' rel; do
+        if [[ "${generated_paths[$rel]:-0}" != 1 ]]; then
+          echo "   stopped: existing sync branch has changes outside the generated update"
+          return 1
+        fi
+      done < "$work/existing-paths"
     fi
     git -C "$dir" push -q --force-with-lease="$BRANCH:$remote_sha" origin "$BRANCH"
   fi
@@ -385,7 +420,7 @@ $edited}
   url="$(grep -o 'https://github.com/[^ ]*/pull/[0-9]*' <<<"$out" | tail -1 || true)"
   [[ "${SYNC_QUIET:-0}" == 1 ]] || echo "   $url"
   if [[ "${MERGE:-0}" == 1 ]]; then
-    merge_pr "$url"
+    merge_pr "$url" "$(git -C "$dir" rev-parse HEAD)" "$base" "$repo"
   fi
 }
 
@@ -451,11 +486,11 @@ for line in "${repos[@]}"; do
     # Position in the list only. A command's error text can name the repo, so it is dropped.
     echo "== repo $n of ${#repos[@]}"
     if out="$(bash "$HERE/sync-to-repos.sh" --one "$repo" "${stacks:-}" 2>"$errf")"; then
-      grep -E '^   (already in sync|in sync within the buffer|the open sync PR already has this|opened a PR|updated the open PR|merged|set to merge when|ready, not merged|a managed copy)' <<<"$out" || true
+      grep -E '^   (already in sync|in sync within the buffer|the open sync PR already has this|opened a PR|updated the open PR|merged|ready, not merged|a managed copy)' <<<"$out" || true
       grep -qE '^   (opened|updated)' <<<"$out" && changed=$((changed + 1))
       grep -qx '   merged' <<<"$out" && merged=$((merged + 1))
     else
-      if ! grep -xE '   stopped: (no single conflict-free same-repository sync PR|more than one sync PR candidate|replacement branch already exists without an open PR|no existing protected branch to replace|a protected replacement PR is open|replacement PR creation refused; branch retained|replacement PR head or base was not verified|sync branch or base moved|sync PR conflicts with its base|migration required; update touches files outside the verified copy set|committed tree differs from the verified copy set|managed files cannot be verified or have local edits|fast-forward push refused)' <<<"$out"; then
+      if ! grep -xE '   stopped: (no single conflict-free same-repository sync PR|more than one sync PR candidate|replacement branch already exists without an open PR|no existing protected branch to replace|a protected replacement PR is open|replacement PR creation refused; branch retained|replacement PR head or base was not verified|sync branch or base moved|sync PR conflicts with its base|migration required; update touches files outside the verified copy set|committed tree differs from the verified copy set|managed files cannot be verified or have local edits|fast-forward push refused|existing sync PR head, target or auto-merge state requires review|existing sync branch has changes outside the generated update)' <<<"$out"; then
         echo "   failed (run it from a laptop to see why)"
         grep -m1 -E '^   failed-at line [0-9]+$' "$errf" || true
       fi
