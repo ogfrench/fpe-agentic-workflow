@@ -92,8 +92,8 @@ final-head proof. Release only if authorized; stop.
 - Diagnose failures before retrying. Do independent work, wait on a named run,
   or checkpoint the missing input and next action, then pause. Resume on new
   evidence or input, not another unchanged check-in.
-- Keep one writer on the PR branch. Isolate parallel changes; verify their reports,
-  shared contracts and behavior at the integrated head.
+- Keep one writer on the PR branch. Isolate parallel changes and verify reports.
+  Verify shared contracts and behavior after integrating their changes at the final head.
 - This skill does not grant repository access, credentials, production privileges,
   autonomous background execution or permission to override the user's stop request.
 
