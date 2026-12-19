@@ -45,7 +45,9 @@ final-head proof. Release only if authorized; stop.
 2. **Plan proportionately.** Use `test-strategy` to define acceptance, negative
    cases and independent proof. For consequential work, verify access to critical
    hosts or inputs early; record what a substitute proves and what remains
-   unverified. Use the existing PR or plan. No separate plan for routine changes.
+   unverified. For multi-step work, use one live checklist (in the PR once open).
+   Start or resume there: take the highest-priority unblocked item and work it
+   through proof. No separate checklist for routine changes.
 3. **Implement deliberately.** Read owning code, dependencies and tests; fix root
    causes, add a focused regression and use the existing stack. Avoid unrelated
    refactors or framework changes. Look first for an existing repo solution,
@@ -74,7 +76,9 @@ final-head proof. Release only if authorized; stop.
    `release-readiness` to inspect the exact head, downstream workflow steps,
    skipped gates, generated routes, packaged downloads and host acceptance.
    For risky deployments, consult [production readiness](references/production-readiness.md).
-   Update the PR checklist; reopen items invalidated by later commits. Inspect the final diff, changed scope,
+   Check off only verified items; record the tested revision and evidence.
+   At handoff or a material change, record the next action and any blocker.
+   Reopen stale proof. Inspect the final diff, changed scope,
    CI and review threads; use an independent reviewer when risk warrants it.
    Classify findings as blockers or deferred; update affected map or state `map unchanged`.
 6. **Finish or hand off truthfully.** Merge, release, deploy or close issues only if
