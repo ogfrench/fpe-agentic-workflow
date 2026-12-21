@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "agentic-workflow",
-      "description": "Agentic Workflow v2027.1.1: 22 Claude skills for source-grounded architecture, implementation, design, security, testing, release readiness and delivery.",
+      "description": "Agentic Workflow v2027.1.2: 22 Claude skills for source-grounded architecture, implementation, design, security, testing, release readiness and delivery.",
       "source": "./plugins/agent-workflow",
       "category": "productivity"
     },
