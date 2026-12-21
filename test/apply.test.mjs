@@ -7,6 +7,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { apply, deepMerge } from "../lib/apply.mjs";
 import { BUDGET } from "../lib/kb.mjs";
+import { ignoreRouteInKnip } from "../lib/preflight.mjs";
 import { checkSync, commitsBehind, sourceRevision, SYNC_BUFFER } from "../lib/sync-status.mjs";
 import { execFileSync } from "node:child_process";
 
@@ -209,6 +210,55 @@ test("symlinked target settings never write outside the repository", { skip: pro
   fs.symlinkSync(external, path.join(t, ".claude/settings.json"));
   assert.throws(() => apply(t, src), /Refusing symlinked path/);
   assert.deepEqual(read(external), { token: "must stay" });
+});
+
+test("a symlinked managed folder is refused before anything is written or deleted", { skip: process.platform === "win32" }, () => {
+  for (const kind of ["skills", "agents", "commands", "route", "knowledge"]) {
+    const t = tmp();
+    const outside = tmp();
+    write(path.join(outside, "keep.txt"), "must stay");
+    write(path.join(t, ".claude/claude-code-setup.json"), { copied: [`.claude/${kind}/keep.txt`], knowledge: { stacks: ["any"] } });
+    fs.symlinkSync(outside, path.join(t, ".claude", kind));
+    const before = fs.readdirSync(t, { recursive: true }).sort();
+    assert.throws(() => apply(t), /Refusing symlinked path/, kind);
+    assert.deepEqual(fs.readdirSync(outside), ["keep.txt"], kind);
+    assert.deepEqual(fs.readdirSync(t, { recursive: true }).sort(), before, kind);
+  }
+});
+
+test("the advisory workflow is never written through a symlink", { skip: process.platform === "win32" }, () => {
+  for (const rel of [".github", ".github/workflows", ".github/workflows/dune-comments.yml"]) {
+    const t = tmp();
+    const outside = tmp();
+    const link = path.join(t, rel);
+    fs.mkdirSync(path.dirname(link), { recursive: true });
+    fs.symlinkSync(rel.endsWith(".yml") ? path.join(outside, "new.yml") : outside, link);
+    assert.throws(() => apply(t), /Refusing symlinked path/, rel);
+    assert.deepEqual(fs.readdirSync(outside), [], rel);
+    assert.ok(!fs.existsSync(path.join(t, ".claude")), rel);
+  }
+});
+
+test("a symlinked workflow the repo already owns does not block the sync", { skip: process.platform === "win32" }, () => {
+  const t = tmp();
+  write(path.join(t, "ci/own.yml"), "name: own\n");
+  fs.mkdirSync(path.join(t, ".github/workflows"), { recursive: true });
+  fs.symlinkSync("../../ci/own.yml", path.join(t, ".github/workflows/dune-comments.yml"));
+  assert.ok(!apply(t).includes(".github/workflows/dune-comments.yml"));
+  assert.equal(fs.readFileSync(path.join(t, "ci/own.yml"), "utf8"), "name: own\n");
+});
+
+test("a symlinked knip config is left for the owner to edit", { skip: process.platform === "win32" }, () => {
+  const t = tmp();
+  const external = path.join(tmp(), "knip.json");
+  const text = '{\n  "ignore": [\n    "gen/**"\n  ]\n}\n';
+  write(external, text);
+  fs.symlinkSync(external, path.join(t, "knip.json"));
+  assert.ok(!apply(t).includes("knip.json"));
+  assert.equal(fs.readFileSync(external, "utf8"), text);
+  assert.equal(ignoreRouteInKnip(t).status, "manual");
+  write(external, '{ "ignore": [".claude/**"] }');
+  assert.equal(ignoreRouteInKnip(t).status, "covered");
 });
 
 test("symlinks inside shared skills are rejected before they reach downstream clones", { skip: process.platform === "win32" }, () => {

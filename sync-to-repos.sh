@@ -108,7 +108,7 @@ sync_one() {
 
   # A tracked symlink here would make the copy write outside the clone.
   local link
-  for link in .claude .claude/skills .claude/agents .claude/commands .claude/knowledge CHANGELOG.md; do
+  for link in .claude .claude/skills .claude/agents .claude/commands .claude/route .claude/knowledge CHANGELOG.md; do
     if [[ -L "$dir/$link" ]]; then echo "   $link is a symlink, not syncing this repo" >&2; return 1; fi
   done
 
