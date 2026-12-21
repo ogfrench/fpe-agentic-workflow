@@ -22,6 +22,19 @@ test("passes redacted logging, non-sensitive logging and non-source files", () =
   assert.equal(secretLoggingViolations(diff("console.log(req.headers);", "README.md")).length, 0);
 });
 
+test("flags secrets inside camelCase, snake_case and constant names", () => {
+  for (const name of ["accessToken", "access_token", "session.refreshToken", "clientSecret", "DB_PASSWORD", "STRIPE_SECRET_KEY", "openaiApiKey", "OPENAIApiKey", "user.passwordHash", "sessionCookie", "awsCredentials"]) {
+    assert.deepEqual(secretLoggingViolations(diff(`console.log(${name});`)), ["src/server.js:1"], name);
+  }
+});
+
+test("passes token counts, presence checks and unrelated keys", () => {
+  for (const name of ["maxTokens", "usage.input_tokens", "tokenCount", "token_budget", "hasPassword", "isSecret", "primaryKey", "cache_key", "tokenizer"]) {
+    assert.deepEqual(secretLoggingViolations(diff(`console.log(${name});`)), [], name);
+  }
+  assert.deepEqual(secretLoggingViolations(diff("console.log(redact(accessToken));")), []);
+});
+
 test("reports the added line number", () => {
   assert.deepEqual(secretLoggingViolations(diff("console.log(headers)")), ["src/server.js:1"]);
 });
