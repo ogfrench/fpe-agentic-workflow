@@ -866,6 +866,16 @@ test("a knip config ignores the synced route hooks, once", () => {
   assert.equal(fs.readFileSync(path.join(dir, "knip.jsonc"), "utf8"), text);
 });
 
+test("an empty or inline knip ignore list stays valid JSON", () => {
+  for (const [ignore, rest] of [["[]", []], ["[ ]", []], ["[\n  ]", []], ['["a/**"]', ["a/**"]], ['["a/**", "b/**"]', ["a/**", "b/**"]]]) {
+    const dir = tmp();
+    write(path.join(dir, "knip.json"), `{\n  "ignore": ${ignore}\n}\n`);
+    assert.equal(ignoreRouteInKnip(dir).status, "patched", ignore);
+    assert.deepEqual(read(path.join(dir, "knip.json")).ignore, [".claude/route/**", ...rest], ignore);
+    assert.equal(ignoreRouteInKnip(dir).status, "covered", ignore);
+  }
+});
+
 test("a repo without knip gets no knip file", () => {
   const dir = tmp();
   const managed = apply(dir, ROOT, []);
