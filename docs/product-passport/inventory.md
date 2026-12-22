@@ -139,7 +139,7 @@ The [Product Passport index](index.json) is navigation metadata; [`scripts/check
 | --- | --- | --- |
 | [`check.yml`](../../.github/workflows/check.yml) | Pull requests and `main` | Node/Python tests, Product Passport navigation, public-tree checks, skill packaging, Claude manifest validation, isolated install/uninstall, and local downstream dry-run |
 | [`sync.yml`](../../.github/workflows/sync.yml) | Scheduled Sundays 05:00 UTC or manual dispatch on `main` | Uses GitHub App credentials to create or refresh **draft** per-repository sync PRs; scheduled runs do not merge |
-| [`release.yml`](../../.github/workflows/release.yml) | Explicit manual dispatch with accepted `main` SHA and confirmation | Checks versions and hashes, packages two ZIPs and publishes a versioned GitHub release |
+| [`release.yml`](../../.github/workflows/release.yml) | Explicit manual dispatch with accepted `main` SHA and confirmation | Checks versions, packages two ZIPs and SPDX inventories, verifies provenance and hashes, publishes a versioned GitHub release |
 
 The sync bot is a **GitHub App** (configured as `fpe-agentic-workflow-sync`), not a separate hosted service included in this repository. [`sync.yml`](../../.github/workflows/sync.yml) uses `vars.SYNC_APP_ID`, `secrets.SYNC_APP_PRIVATE_KEY` and `secrets.SYNC_REPOS` in the `sync` environment. The visible Git author comes from the App's actual slug. Its installation permissions and environment protection settings must be verified in GitHub; the workflow file alone cannot prove them.
 

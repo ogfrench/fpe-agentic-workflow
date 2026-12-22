@@ -138,6 +138,10 @@ jobs:
           unzip -t dist/agentic-workflow-chatgpt-v*.zip
           (cd dist && sha256sum agentic-workflow-chatgpt-v*.zip >> SHA256SUMS.txt)
           (cd dist && sha256sum -c SHA256SUMS.txt)
+      - name: Inventory both verified plugin archives with SPDX
+        run: |
+          python3 scripts/release_sbom.py dist/agentic-workflow-claude-v"$VERSION".zip dist/agentic-workflow-chatgpt-v"$VERSION".zip
+          (cd dist && sha256sum agentic-workflow-claude-v"$VERSION".spdx.json agentic-workflow-chatgpt-v"$VERSION".spdx.json >> SHA256SUMS.txt && sha256sum -c SHA256SUMS.txt)
       - name: Record host acceptance status in release notes
         run: |
           cp "docs/releases/$VERSION.md" dist/release-notes.md
@@ -170,6 +174,8 @@ jobs:
           path: |
             dist/agentic-workflow-claude-v${{ inputs.version }}.zip
             dist/agentic-workflow-chatgpt-v${{ inputs.version }}.zip
+            dist/agentic-workflow-claude-v${{ inputs.version }}.spdx.json
+            dist/agentic-workflow-chatgpt-v${{ inputs.version }}.spdx.json
             dist/SHA256SUMS.txt
             dist/release-notes.md
           if-no-files-found: error
@@ -181,6 +187,8 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
+      id-token: write
+      attestations: write
     env:
       VERSION: ${{ inputs.version }}
       ACCEPTED_SHA: ${{ inputs.accepted_sha }}
@@ -213,14 +221,18 @@ jobs:
         run: |
           python3 - <<'PYTHON'
           import hashlib
+          import json
           import os
           import re
           from pathlib import Path
+          from zipfile import ZipFile
 
           folder = Path("dist")
           version = os.environ["VERSION"]
           archives = tuple(f"agentic-workflow-{host}-v{version}.zip" for host in ("claude", "chatgpt"))
-          expected = set(archives) | {"SHA256SUMS.txt", "release-notes.md"}
+          sboms = tuple(name.removesuffix(".zip") + ".spdx.json" for name in archives)
+          subjects = archives + sboms
+          expected = set(subjects) | {"SHA256SUMS.txt", "release-notes.md"}
           assert {path.name for path in folder.iterdir()} == expected, "Unexpected bundle inventory"
           assert all((folder / name).is_file() and not (folder / name).is_symlink() for name in expected)
           def digest(name):
@@ -228,11 +240,50 @@ jobs:
           assert digest("release-notes.md") == os.environ["NOTES_DIGEST"], "Release notes changed in transit"
           assert digest("SHA256SUMS.txt") == os.environ["CHECKSUMS_DIGEST"], "Checksum manifest changed in transit"
           entries = (folder / "SHA256SUMS.txt").read_text().splitlines()
-          assert len(entries) == len(archives)
-          for entry, name in zip(entries, archives):
+          assert len(entries) == len(subjects)
+          for entry, name in zip(entries, subjects):
               assert re.fullmatch(r"[a-f0-9]{64}  " + re.escape(name), entry), "Unexpected checksum entry"
               assert digest(name) == entry[:64], f"Bundle checksum mismatch: {name}"
+          for archive, sbom in zip(archives, sboms):
+              document = json.loads((folder / sbom).read_text())
+              assert document["spdxVersion"] == "SPDX-2.3", "Unexpected SPDX version"
+              package = next(p for p in document["packages"] if p["SPDXID"] == "SPDXRef-Plugin")
+              assert package["packageFileName"] == archive and package["versionInfo"] == version
+              assert {"algorithm": "SHA256", "checksumValue": digest(archive)} in package["checksums"], "SBOM archive digest mismatch"
+              with ZipFile(folder / archive) as z:
+                  actual = {"./" + name: hashlib.sha256(z.read(name)).hexdigest() for name in z.namelist()}
+                  listed = {file["fileName"]: next(c["checksumValue"] for c in file["checksums"] if c["algorithm"] == "SHA256") for file in document["files"]}
+                  assert len(listed) == len(document["files"]) == len(actual) == len(z.namelist()) and listed == actual, "SBOM file inventory mismatch"
           PYTHON
+      - name: Attest the validated archive provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: |
+            dist/agentic-workflow-claude-v${{ inputs.version }}.zip
+            dist/agentic-workflow-chatgpt-v${{ inputs.version }}.zip
+      - name: Attest the Claude SPDX inventory
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: dist/agentic-workflow-claude-v${{ inputs.version }}.zip
+          sbom-path: dist/agentic-workflow-claude-v${{ inputs.version }}.spdx.json
+      - name: Attest the ChatGPT SPDX inventory
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: dist/agentic-workflow-chatgpt-v${{ inputs.version }}.zip
+          sbom-path: dist/agentic-workflow-chatgpt-v${{ inputs.version }}.spdx.json
+      - name: Verify the signed archive provenance and inventories
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for host in claude chatgpt; do
+            archive="dist/agentic-workflow-$host-v$VERSION.zip"
+            sbom="${archive%.zip}.spdx.json"
+            args=(--repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" --source-ref refs/heads/main --source-digest "$ACCEPTED_SHA" --deny-self-hosted-runners)
+            gh attestation verify "$archive" "${args[@]}"
+            gh attestation verify "$archive" "${args[@]}" --predicate-type https://spdx.dev/Document/v2.3 --format json |
+              jq -e --slurpfile expected "$sbom" 'any(.[]; .verificationResult.statement.predicate == $expected[0])'
+          done
       - name: Stage release with Claude and ChatGPT archives
         env:
           GH_TOKEN: ${{ github.token }}
@@ -243,6 +294,8 @@ jobs:
           gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" \
             dist/agentic-workflow-claude-v"$VERSION".zip \
             dist/agentic-workflow-chatgpt-v"$VERSION".zip \
+            dist/agentic-workflow-claude-v"$VERSION".spdx.json \
+            dist/agentic-workflow-chatgpt-v"$VERSION".spdx.json \
             dist/SHA256SUMS.txt \
             --target "$GITHUB_SHA" --title "Agentic Workflow $VERSION" \
             --notes-file dist/release-notes.md --draft
@@ -254,7 +307,7 @@ jobs:
           directory="$(mktemp -d)"
           trap 'rm -rf "$directory"' EXIT
           gh release download "v$VERSION" --repo "$GITHUB_REPOSITORY" --dir "$directory"
-          for name in "agentic-workflow-claude-v$VERSION.zip" "agentic-workflow-chatgpt-v$VERSION.zip" SHA256SUMS.txt; do
+          for name in "agentic-workflow-claude-v$VERSION.zip" "agentic-workflow-chatgpt-v$VERSION.zip" "agentic-workflow-claude-v$VERSION.spdx.json" "agentic-workflow-chatgpt-v$VERSION.spdx.json" SHA256SUMS.txt; do
             cmp "dist/$name" "$directory/$name"
           done
           (cd "$directory" && sha256sum -c SHA256SUMS.txt)
@@ -277,7 +330,7 @@ jobs:
           directory="$(mktemp -d)"
           trap 'rm -rf "$directory"' EXIT
           gh release download "v$VERSION" --repo "$GITHUB_REPOSITORY" --dir "$directory"
-          for name in "agentic-workflow-claude-v$VERSION.zip" "agentic-workflow-chatgpt-v$VERSION.zip" SHA256SUMS.txt; do
+          for name in "agentic-workflow-claude-v$VERSION.zip" "agentic-workflow-chatgpt-v$VERSION.zip" "agentic-workflow-claude-v$VERSION.spdx.json" "agentic-workflow-chatgpt-v$VERSION.spdx.json" SHA256SUMS.txt; do
             cmp "dist/$name" "$directory/$name"
           done
           (cd "$directory" && sha256sum -c SHA256SUMS.txt)

@@ -120,7 +120,7 @@ test("release build cannot write contents and publisher only handles the bound b
   const wf = read(".github/workflows/release.yml");
   const [build, publish] = wf.split(/^  publish:\s*$/m);
   assert.match(build, /^  build:\s*$/m);
-  assert.doesNotMatch(build, /contents: write|gh release (create|edit)/);
+  assert.doesNotMatch(build, /contents: write|id-token: write|attestations: write|gh release (create|edit)/);
   assert.match(publish, /^    needs: build$/m);
   assert.match(publish, /^      contents: write$/m);
   assert.doesNotMatch(publish, /actions\/checkout|setup-node|\bnpx\b|docker run|scripts\//);
@@ -128,7 +128,18 @@ test("release build cannot write contents and publisher only handles the bound b
   assert.match(publish, /digest-mismatch: error/);
   assert.match(publish, /git\/ref\/heads\/main/);
   assert.ok(publish.includes('gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY"'));
-  assert.ok(publish.indexOf("Verify the publication bundle") < publish.indexOf("gh release create"));
+  assert.ok(publish.indexOf("Verify the publication bundle") < publish.indexOf("Attest the validated archive provenance"));
+  assert.ok(publish.indexOf("Verify the signed archive provenance and inventories") < publish.indexOf("gh release create"));
+  assert.match(publish, /^      id-token: write$/m);
+  assert.match(publish, /^      attestations: write$/m);
+  assert.equal((publish.match(/uses: actions\/attest@[a-f0-9]{40}/g) ?? []).length, 3);
+  assert.match(publish, /--source-ref refs\/heads\/main --source-digest "\$ACCEPTED_SHA"/);
+  assert.match(publish, /--predicate-type https:\/\/spdx\.dev\/Document\/v2\.3/);
+  for (const host of ["claude", "chatgpt"]) {
+    assert.ok(build.includes(`dist/agentic-workflow-${host}-v` + "${{ inputs.version }}.spdx.json"));
+    assert.ok(publish.includes(`sbom-path: dist/agentic-workflow-${host}-v` + "${{ inputs.version }}.spdx.json"));
+    assert.ok(publish.includes(`dist/agentic-workflow-${host}-v"$VERSION".spdx.json`));
+  }
 });
 
 test("publication bundle rejects missing, extra, changed or unexpected files before staging", (t) => {
@@ -144,14 +155,44 @@ test("publication bundle rejects missing, extra, changed or unexpected files bef
   const chatgpt = `agentic-workflow-chatgpt-v${version}.zip`;
   const put = (name, value) => writeFileSync(join(dist, name), value);
   const hash = (value) => createHash("sha256").update(value).digest("hex");
-  const checksums = `${hash("claude fixture bytes")}  ${claude}\n${hash("chatgpt fixture bytes")}  ${chatgpt}\n`;
+  const claudeSbom = claude.replace(/\.zip$/, ".spdx.json");
+  const chatgptSbom = chatgpt.replace(/\.zip$/, ".spdx.json");
+  const fixture = spawnSync("python3", ["-", version], {
+    cwd: dist, encoding: "utf8", input: `import json, sys
+from zipfile import ZipFile
+for host in ("claude", "chatgpt"):
+    with ZipFile(f"agentic-workflow-{host}-v{sys.argv[1]}.zip", "w") as z:
+        manifest = ".claude-plugin/plugin.json" if host == "claude" else "plugin.json"
+        z.writestr(manifest, json.dumps({"name":"agentic-workflow", "version":sys.argv[1]}))
+        z.writestr("skills/humanizer/LICENSE", "MIT License\\nFixture notice")
+        z.writestr("skills/humanizer/README.md", "| Upstream tag | " + chr(96) + "v1.0.0" + chr(96) + " |\\n| Upstream commit | " + chr(96) + ("b" * 40) + chr(96) + " |\\n")
+        z.writestr("skills/humanizer/SKILL.md", "humanizer fixture")
+        z.writestr("README.md", f"{host} fixture")
+`,
+  });
+  assert.equal(fixture.status, 0, fixture.stderr);
+  const sbomScript = new URL("../scripts/release_sbom.py", import.meta.url);
+  const generate = spawnSync("python3", [sbomScript.pathname, claude, chatgpt], { cwd: dist, encoding: "utf8" });
+  assert.equal(generate.status, 0, generate.stderr);
+  const original = Object.fromEntries([claude, chatgpt, claudeSbom, chatgptSbom].map(name => [name, readFileSync(join(dist, name))]));
+  const signedFiles = [claude, chatgpt, claudeSbom, chatgptSbom];
+  const checksumsFor = () => signedFiles.map(name => `${hash(readFileSync(join(dist, name)))}  ${name}\n`).join("");
+  const checksums = checksumsFor();
+  for (const name of [claudeSbom, chatgptSbom]) {
+    const document = JSON.parse(original[name]);
+    assert.equal(document.spdxVersion, "SPDX-2.3");
+    assert.equal(document.dataLicense, "CC0-1.0");
+    assert.equal(document.packages[0].licenseDeclared, "NOASSERTION");
+    assert.equal(document.packages[1].licenseDeclared, "MIT");
+    assert.equal(document.packages[1].versionInfo, "1.0.0");
+    assert.equal(document.files.length, 5);
+    assert.equal(document.relationships.filter(r => r.spdxElementId === "SPDXRef-Plugin" && r.relationshipType === "CONTAINS").length, 6);
+  }
   const notes = "Release notes";
   const run = (check = checksums) => spawnSync("python3", ["-"], {
     cwd: work, input: code, encoding: "utf8",
     env: { ...process.env, VERSION: version, NOTES_DIGEST: hash(notes), CHECKSUMS_DIGEST: hash(check) },
   });
-  put(claude, "claude fixture bytes");
-  put(chatgpt, "chatgpt fixture bytes");
   put("SHA256SUMS.txt", checksums);
   put("release-notes.md", notes);
   assert.equal(run().status, 0);
@@ -159,7 +200,10 @@ test("publication bundle rejects missing, extra, changed or unexpected files bef
   assert.match(run().stderr, /Bundle checksum mismatch/);
   rmSync(join(dist, claude));
   assert.match(run().stderr, /Unexpected bundle inventory/);
-  put(claude, "claude fixture bytes");
+  put(claude, original[claude]);
+  rmSync(join(dist, claudeSbom));
+  assert.match(run().stderr, /Unexpected bundle inventory/);
+  put(claudeSbom, original[claudeSbom]);
   put("extra.txt", "unexpected");
   assert.match(run().stderr, /Unexpected bundle inventory/);
   rmSync(join(dist, "extra.txt"));
@@ -170,4 +214,14 @@ test("publication bundle rejects missing, extra, changed or unexpected files bef
   put("SHA256SUMS.txt", wrong);
   assert.match(run().stderr, /Checksum manifest changed/);
   assert.match(run(wrong).stderr, /Unexpected checksum entry/);
+  const stale = JSON.parse(original[claudeSbom]);
+  stale.files.pop();
+  put(claudeSbom, JSON.stringify(stale));
+  const staleChecksums = checksumsFor();
+  put("SHA256SUMS.txt", staleChecksums);
+  assert.match(run(staleChecksums).stderr, /SBOM file inventory mismatch/);
+  put(claudeSbom, original[chatgptSbom]);
+  const swappedChecksums = checksumsFor();
+  put("SHA256SUMS.txt", swappedChecksums);
+  assert.notEqual(run(swappedChecksums).status, 0);
 });
