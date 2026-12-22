@@ -40,7 +40,37 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  plan:
+    if: github.repository == 'ogfrench/fpe-agentic-workflow' && github.ref == 'refs/heads/main'
+    environment: sync
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      ordinals: ${{ steps.targets.outputs.ordinals }}
+      count: ${{ steps.targets.outputs.count }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Validate private target list and plan ordinal jobs
+        id: targets
+        env:
+          SYNC_REPOS: ${{ secrets.SYNC_REPOS }}
+          SYNC_OWNER: ${{ github.repository_owner }}
+        run: node scripts/sync-targets.mjs plan
+
   sync:
+    needs: plan
+    name: Sync target ${{ matrix.ordinal }} of ${{ needs.plan.outputs.count }}
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        ordinal: ${{ fromJSON(needs.plan.outputs.ordinals) }}
     if: github.repository == 'ogfrench/fpe-agentic-workflow' && github.ref == 'refs/heads/main'
     # The `if` is in this file, which a branch can edit. What keeps the secrets on main is
     # the environment: its deployment branches are limited to main in the repo settings.
@@ -57,15 +87,39 @@ jobs:
         with:
           node-version: 22
 
-      - name: Token for the listed repos
+      - name: Select and mask one private target
+        id: target
+        env:
+          SYNC_REPOS: ${{ secrets.SYNC_REPOS }}
+          SYNC_OWNER: ${{ github.repository_owner }}
+          SYNC_ORDINAL: ${{ matrix.ordinal }}
+          SYNC_EXPECTED_COUNT: ${{ needs.plan.outputs.count }}
+        run: node scripts/sync-targets.mjs select
+
+      - name: Token for one listed repo
+        if: steps.target.outputs.repository != ''
         id: app
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           app-id: ${{ vars.SYNC_APP_ID }}
           private-key: ${{ secrets.SYNC_APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
+          repositories: ${{ steps.target.outputs.repository }}
           permission-contents: write
           permission-pull-requests: write
+
+      - name: Verify the token can access exactly the selected repository
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          TARGET_REPOSITORY: ${{ steps.target.outputs.full_name }}
+        run: |
+          set -euo pipefail
+          [[ -n "$GH_TOKEN" && -n "$TARGET_REPOSITORY" ]]
+          if ! gh api --paginate /installation/repositories 2>/dev/null |
+            jq -se --arg repo "$TARGET_REPOSITORY" 'length == 1 and .[0].total_count == 1 and (.[0].repositories | length == 1 and (.[0].full_name | ascii_downcase) == ($repo | ascii_downcase))' >/dev/null 2>&1; then
+            echo "::error::Installation token scope verification failed."
+            exit 1
+          fi
 
       - name: Commit as the App's bot
         env:
@@ -81,7 +135,7 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
           GATE_GH_TOKEN: ${{ github.token }}
-          SYNC_REPOS: ${{ secrets.SYNC_REPOS }}
+          SYNC_REPOS: ${{ steps.target.outputs.line }}
           SYNC_QUIET: "1"
           SYNC_PRESERVE_EXISTING: ${{ inputs.preserve_existing && '1' || '0' }}
           DRAFT: "1"
@@ -89,7 +143,8 @@ jobs:
           MERGE: ${{ inputs.merge && '1' || '0' }}
           SYNC_LABELS: skip-e2e
         run: |
-          set -o pipefail
+          set -euo pipefail
+          [[ -n "$SYNC_REPOS" ]]
           # Outside the checkout: the script refuses to run on a checkout with stray files.
           log="$RUNNER_TEMP/sync.log"
           status=0

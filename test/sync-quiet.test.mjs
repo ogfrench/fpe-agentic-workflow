@@ -342,3 +342,104 @@ test("guarded sync merge does not queue, remove or merge a changed head", (t) =>
   assert.equal(rejected.calls.match(new RegExp(`sha=${expected}`, "g")).length, 6);
   assert.doesNotMatch(rejected.calls, /--auto|--delete-branch|pr merge/);
 });
+
+test("ordinal planner and same-job selector keep the private list out of public outputs", (t) => {
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), "workflow-targets-"));
+  t.after(() => fs.rmSync(temp, { recursive: true, force: true }));
+  const script = path.join(ROOT, "scripts/sync-targets.mjs");
+  const owner = "fixture-owner";
+  const alpha = owner + "/private-alpha";
+  const beta = owner + "/PRIVATE-beta";
+  const list = beta + " python\r\n # ignored\r\n\r\n" + alpha + "\tnextjs,postgres # fixture comment\r\n";
+  const run = (mode, raw = list, more = {}) => {
+    const output = path.join(temp, "out");
+    fs.writeFileSync(output, "");
+    const r = spawnSync(process.execPath, [script, mode], {
+      encoding: "utf8",
+      env: { ...process.env, SYNC_OWNER: owner, SYNC_REPOS: raw, GITHUB_OUTPUT: output, ...more },
+    });
+    return { ...r, output: fs.readFileSync(output, "utf8") };
+  };
+  const plan = run("plan");
+  assert.equal(plan.status, 0, plan.stderr);
+  assert.equal(plan.output, "ordinals=[1,2]\ncount=2\n");
+  assert.equal(plan.stdout + plan.stderr, "");
+  const selected = run("select", list, { SYNC_ORDINAL: "1", SYNC_EXPECTED_COUNT: "2" });
+  assert.equal(selected.status, 0, selected.stderr);
+  assert.equal(selected.output, "repository=private-alpha\nfull_name=" + alpha + "\nline=" + alpha + " nextjs,postgres\n");
+  assert.deepEqual(selected.stdout.trim().split("\n"), [
+    "::add-mask::private-alpha", "::add-mask::" + alpha, "::add-mask::" + alpha + " nextjs,postgres",
+  ]);
+  assert.equal(selected.stderr, "");
+  assert.doesNotMatch(selected.stdout + selected.output, /PRIVATE-beta/i);
+  const second = run("select", list, { SYNC_ORDINAL: "2", SYNC_EXPECTED_COUNT: "2" });
+  assert.equal(second.status, 0, second.stderr);
+  assert.match(second.output, /repository=PRIVATE-beta\n/);
+  const bad = [
+    "", "# comment only", "foreign-owner/private-alpha", alpha + "\n" + alpha.toUpperCase(),
+    owner + "/..", owner + "/repo,another", alpha + " nextjs,,postgres", alpha + " nextjs extra",
+    alpha + "\u000b", alpha + "\u001b[0m", alpha + "\n::set-output name=repository::bad",
+    Array.from({ length: 33 }, (_, i) => owner + "/repo-" + i).join("\n"),
+  ];
+  for (const raw of bad) {
+    const result = run("plan", raw);
+    assert.notEqual(result.status, 0);
+    assert.equal(result.output + result.stdout, "");
+    assert.equal(result.stderr, "Invalid sync target list, selection or output\n");
+  }
+  for (const [ordinal, count] of [["0", "2"], ["3", "2"], ["1", "3"], ["1\nrepo=evil", "2"], ["", "2"]]) {
+    const result = run("select", list, { SYNC_ORDINAL: ordinal, SYNC_EXPECTED_COUNT: count });
+    assert.notEqual(result.status, 0);
+    assert.equal(result.output + result.stdout, "");
+    assert.equal(result.stderr, "Invalid sync target list, selection or output\n");
+  }
+});
+
+test("scoped sync workflow verifies one installation repository before any write", () => {
+  const workflow = fs.readFileSync(path.join(ROOT, ".github/workflows/sync.yml"), "utf8");
+  assert.match(workflow, /ordinals: \$\{\{ steps\.targets\.outputs\.ordinals \}\}/);
+  assert.match(workflow, /count: \$\{\{ steps\.targets\.outputs\.count \}\}/);
+  assert.match(workflow, /max-parallel: 2/);
+  assert.match(workflow, /fail-fast: false/);
+  assert.match(workflow, /repository != ''/);
+  assert.match(workflow, /repositories: \$\{\{ steps\.target\.outputs\.repository \}\}/);
+  assert.doesNotMatch(workflow, /skip-token-revoke|skip_token_revoke/);
+  assert.match(workflow, /SYNC_REPOS: \$\{\{ steps\.target\.outputs\.line \}\}/);
+  assert.match(workflow, /GATE_GH_TOKEN: \$\{\{ github\.token \}\}/);
+  assert.match(workflow, /bash sync-to-repos\.sh \| tee/);
+  assert.doesNotMatch(workflow, /bash sync-to-repos\.sh --one/);
+  const block = workflow.split("name: Verify the token can access exactly the selected repository")[1]
+    .split("      - name: Commit as the App's bot")[0].split("        run: |\n")[1]
+    .trimEnd().split("\n").map(line => line.slice(10)).join("\n");
+  const target = "fixture-owner/private-alpha";
+  const fake = [
+    'gh() {',
+    '  [[ "$*" == "api --paginate /installation/repositories" ]] || return 96',
+    '  printf "%s\\n" "$MOCK_RESPONSE"',
+    '  return "$MOCK_STATUS"',
+    '}',
+  ].join("\n");
+  const one = { total_count: 1, repositories: [{ full_name: target }] };
+  const cases = [
+    [one, "fictional", 0, true],
+    [{ total_count: 1, repositories: [{ full_name: target.toUpperCase() }] }, "fictional", 0, true],
+    [{ total_count: 2, repositories: [{ full_name: target }, { full_name: "fixture-owner/private-beta" }] }, "fictional", 0, false],
+    [{ total_count: 1, repositories: [{ full_name: "fixture-owner/private-beta" }] }, "fictional", 0, false],
+    [{ total_count: 0, repositories: [] }, "fictional", 0, false],
+    [one, "", 0, false],
+    [one, "fictional", 1, false],
+  ];
+  for (const [response, auth, status, expected] of cases) {
+    const r = spawnSync("bash", ["--noprofile", "--norc", "-c", fake + "\n" + block], {
+      encoding: "utf8",
+      env: { PATH: process.env.PATH, GH_TOKEN: auth, TARGET_REPOSITORY: target,
+        MOCK_RESPONSE: JSON.stringify(response), MOCK_STATUS: String(status) },
+    });
+    assert.equal(r.status === 0, expected, r.stderr);
+    assert.doesNotMatch(r.stdout + r.stderr, /private-alpha|private-beta/);
+  }
+  const exactGate = fs.readFileSync(path.join(ROOT, "sync-to-repos.sh"), "utf8");
+  assert.match(exactGate, /head.*rev-parse origin\/main/);
+  assert.match(exactGate, /GATE_GH_TOKEN:-/);
+  assert.match(exactGate, /--workflow check\.yml --commit "\$head"/);
+});
