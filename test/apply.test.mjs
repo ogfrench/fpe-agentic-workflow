@@ -723,7 +723,7 @@ test("invalid or symlinked project policy refuses sync before writing", { skip: 
   assert.throws(() => apply(t), /Sync policy must be a regular file/);
 });
 
-test("source defaults never activate plugins, while project opt-ins and legacy choices survive", () => {
+test("source defaults never activate plugins and retire only legacy managed activations", () => {
   const t = tmp();
   apply(t);
   assert.equal(read(path.join(t, ".claude/settings.json")).enabledPlugins, undefined);
@@ -735,7 +735,7 @@ test("source defaults never activate plugins, while project opt-ins and legacy c
   apply(own);
   const settings = read(path.join(own, ".claude/settings.json"));
   assert.deepEqual(settings.enabledPlugins, {
-    "playwright@claude-plugins-official": true, "unused@other": false,
+    "playwright@claude-plugins-official": false, "unused@other": false,
   });
   assert.deepEqual(settings.permissions.deny, ["Read(./secrets/**)"]);
   const first = snapshot(own);

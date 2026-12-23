@@ -45,14 +45,14 @@ The supported distribution targets are Claude Code and ChatGPT. Codex is a nativ
 
 ### Claude Code
 
-Use the [published Claude ZIP and its checksum](https://github.com/ogfrench/fpe-agentic-workflow/releases/latest) for a versioned package. To copy skills locally instead, run `bash setup-user.sh` from a reviewed local checkout at an explicitly approved revision. The installer does not fetch remote sources or install external plugins.
+Use the [published Claude ZIP and its checksum](https://github.com/ogfrench/fpe-agentic-workflow/releases/latest) for a versioned package. To copy skills locally instead, run `bash setup-user.sh` from a reviewed local checkout at an explicitly approved revision. The installer does not fetch remote sources or install external plugins. It records fingerprints for its owned files and refuses symlinked, unknown or locally edited destinations rather than silently replacing them. Untracked legacy copies need a reviewed migration or explicit removal.
 
 This copies the bundled skills, agents and user rules to your user account. Setting up a project is a separate step:
 
 - `sync-to-repos.sh` copies the managed skills into the repositories you choose and adds a small block of standing instructions to their root instruction files.
 - Existing instructions stay as they are. Later syncs only touch the managed sections.
 - A repo that only has `AGENTS.md` stays single-source. A project can name its own instruction files in `.claude/agentic-workflow-sync.json`.
-- Sync copies local skills and does not register remote marketplaces or enable external plugins. Project-owned integrations are separate, explicitly reviewed decisions.
+- Sync copies local skills, removes the known legacy marketplace registration and disables its known historical external-plugin activations. It does not register remote marketplaces or install external plugins. Project-owned integrations are separate, explicitly reviewed decisions.
 - Installing and syncing are choices you make. Merging a pull request never does either.
 - To check a project, run `node scripts/check-sync.mjs /path/to/project --json` from this checkout. It is read-only and reports copies that are out of date or edited by hand. An open sync pull request does not prove the copies are current.
 

@@ -35,6 +35,8 @@ test("setup is local-only, rejects missing source and refuses external plugin li
   fs.cpSync(path.join(ROOT, "user"), path.join(source, "user"), { recursive: true });
   const script = path.join(source, "setup-user.sh");
   fs.copyFileSync(path.join(ROOT, "setup-user.sh"), script);
+  fs.mkdirSync(path.join(source, "scripts"), {recursive: true});
+  fs.copyFileSync(path.join(ROOT, "scripts/install-user.mjs"), path.join(source, "scripts/install-user.mjs"));
   const log = path.join(temp, "network.log");
   for (const command of ["claude", "curl", "wget"]) {
     fs.writeFileSync(path.join(bin, command), '#!/bin/sh\nprintf "%s\\n" "$0 $*" >> "$NETWORK_LOG"\nexit 99\n', { mode: 0o755 });

@@ -224,11 +224,24 @@ class FullChatGPTWorkflowTest(unittest.TestCase):
             b"[escape](../../../outside.md)",
             b"[remote](https://example.invalid/skills/SKILL.md)",
             b"Load https://example.invalid/skill.md",
+            b"[label][ref]\n[ref]: references/missing.md",
+            b'[missing](references/missing.md "Title")',
+            b"[network](//example.invalid/instructions.md)",
+            b"[local file](file:///tmp/instructions.md)",
+            b"Read `references/missing.md`",
+            b'<a href="//example.invalid/instructions.md">load</a>',
+            b'<a href=//example.invalid/instructions.md>load</a>',
+            b'<a href=references/missing.md>load</a>',
+            b"Load ssh://example.invalid/skills/SKILL.md",
         ):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 validate({root: bad})
         with self.assertRaises(ValueError):
             validate({root: b"[local](references/local.md)", target: b"[remote](https://example.invalid/instructions.md)"})
+        validate({root: b'[local](<references/local.md> "Title")', target: b"Local guidance."})
+        for nested in ("skills/example/references/deeper/readme.md", "skills/example/knowledge/practices/card.md", "skills/example/README.md"):
+            with self.subTest(nested=nested), self.assertRaises(ValueError):
+                validate({root: b"Local", nested: b"Load https://example.invalid/skill.md"})
 
     def test_deterministic_zip_integrity_and_no_runtime_payload(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

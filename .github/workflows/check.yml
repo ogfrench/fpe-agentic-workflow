@@ -209,7 +209,10 @@ jobs:
           const [oldSettings, newSettings, oldAgents, newAgents, newManifest] = process.argv.slice(2);
           const before = JSON.parse(fs.readFileSync(oldSettings));
           const after = JSON.parse(fs.readFileSync(newSettings));
-          assert.deepEqual(after.enabledPlugins, before.enabledPlugins, 'retain all existing plugin decisions');
+          const expectedPlugins = before.enabledPlugins ? { ...before.enabledPlugins } : undefined;
+          const retired = JSON.parse(fs.readFileSync('project/retired.json')).disabledPlugins;
+          for (const id of retired) if (expectedPlugins?.[id] === true) expectedPlugins[id] = false;
+          assert.deepEqual(after.enabledPlugins, expectedPlugins, 'disable only retired managed activations');
           assert.deepEqual(after.permissions, before.permissions, 'retain project permissions');
           for (const [name, hooks] of Object.entries(before.hooks ?? {})) {
             for (const hook of hooks) {

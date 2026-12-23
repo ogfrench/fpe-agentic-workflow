@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import html as html_entities
 import json
 from pathlib import Path
 import posixpath
@@ -43,6 +44,14 @@ factual evidence only.
 
 
 EVIDENCE_URLS = {
+    "README.md": {"https://github.com/ogfrench/fpe-agentic-workflow"},
+    # These URLs record immutable legal/research provenance, never skill-loading instructions.
+    "skills/humanizer/README.md": {
+        "https://github.com/blader/humanizer",
+        "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+        "https://arxiv.org/abs/2606.04177",
+        "https://aclanthology.org/2026.findings-emnlp.1375/",
+    },
     "skills/actions-cost/references/ci-audit.md": {
         "https://docs.github.com/en/billing/concepts/product-billing/github-actions",
         "https://docs.github.com/en/billing/how-tos/set-up-budgets",
@@ -81,20 +90,40 @@ EVIDENCE_URLS = {
 
 
 def validate_skill_references(files: dict[str, bytes]) -> None:
+    # Inspect every included Markdown file, including deeper references and knowledge.
+    inline = re.compile(r"\[[^\]\n]*\]\(\s*(?:<([^>]+)>|([^\s)]+))(?:\s+(?:\"[^\"]*\"|'[^']*'))?\s*\)")
+    refs = re.compile(r"(?m)^\s*\[[^\]\n]+\]:\s*(?:<([^>]+)>|([^\s]+))")
+    html = re.compile(r'(?i)\b(?:href|src)\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s>]+))')
     for name, raw in files.items():
-        if not re.fullmatch(r"skills/[^/]+/(?:SKILL\.md|references/[^/]+\.md)", name):
+        if not name.lower().endswith(".md"):
             continue
-        text = raw.decode("utf-8")
-        for url in re.findall(r"https?://[^\s<>()\]\x22\x27]+", text):
+        text = html_entities.unescape(raw.decode("utf-8"))
+        if re.search(r"(?i)\b(?:ssh|git|ftp|file|git\+https?)://", text):
+            raise ValueError(f"Unapproved external instruction reference: {name}")
+        for url in re.findall(r"(?i)https?://[^\s<>()\]\x22\x27]+", text):
             if url.rstrip(".,;:") not in EVIDENCE_URLS.get(name, set()):
                 raise ValueError(f"Unapproved external instruction reference: {name}: {url}")
-        for link in re.findall(r"\[[^\]]*\]\(([^)\s]+)\)", text):
+        targets = [first or second for first, second in inline.findall(text)+refs.findall(text)] + [a or b or c for a,b,c in html.findall(text)]
+        for link in targets:
             target = link.split("#", 1)[0]
-            if not target or target.startswith(("https://", "http://")):
+            if not target:
                 continue
+            if target.startswith(("https://", "http://")):
+                if target not in EVIDENCE_URLS.get(name, set()):
+                    raise ValueError(f"Unapproved external instruction reference: {name}: {link}")
+                continue
+            if target.startswith("/") or re.match(r"^[A-Za-z][A-Za-z0-9+.-]*:", target) or "?" in target or "\\" in target or "%" in target:
+                raise ValueError(f"Unsafe skill reference: {name}: {link}")
             resolved = posixpath.normpath(posixpath.join(posixpath.dirname(name), target))
-            if not resolved.startswith("skills/") or resolved not in files:
+            if resolved.startswith("../") or resolved not in files:
                 raise ValueError(f"Missing bundled skill reference: {name}: {link}")
+        # Explicit path-shaped package references in code spans are also required to exist.
+        if name.startswith("skills/"):
+            skill_root = "/".join(name.split("/")[:2])
+            for target in re.findall(r"`((?:references|knowledge)/[A-Za-z0-9_.\-/]+\.(?:md|jsonl?|txt))`", text):
+                resolved = posixpath.normpath(posixpath.join(skill_root, target))
+                if not resolved.startswith(skill_root + "/") or resolved not in files:
+                    raise ValueError(f"Missing bundled skill reference: {name}: {target}")
 
 
 

@@ -1,6 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { route } from "../plugins/agent-workflow/route/route.mjs";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+import { localSkillExists, route } from "../plugins/agent-workflow/route/route.mjs";
 
 test("read-only question: smallest tier, no kernel", () => {
   const r = route({ text: "Where is the retry logic defined?" });
@@ -36,9 +40,6 @@ test("codex maps tiers to the model ids listed on the official page", () => {
   assert.equal(route({ text: "Rework onboarding", ambiguous: true }, "codex").model, "gpt-6.2-astra");
 });
 
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
 import { probe } from "../plugins/agent-workflow/route/probe.mjs";
 
 function repo(files) {
@@ -231,4 +232,13 @@ test("the hook skips automated prompts and still routes a real prompt that carri
   assert.equal(run(real).stdout, "");
   const lines = fs.readFileSync(path.join(home, ".claude", "route-log.jsonl"), "utf8").trim().split("\n");
   assert.equal(lines.length, 1);
+});
+
+
+test("explicit local routing refuses symlinked skill files and directories", { skip: process.platform === "win32" }, (t) => {
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),"route-skill-")); t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const root=path.join(dir,"skills"), outside=path.join(dir,"outside"); fs.mkdirSync(root); fs.mkdirSync(outside); fs.writeFileSync(path.join(outside,"SKILL.md"),"reviewed");
+  const url=pathToFileURL(root+path.sep), skill=path.join(root,"demo"); fs.symlinkSync(outside,skill); assert.equal(localSkillExists("demo",url),false);
+  fs.unlinkSync(skill); fs.mkdirSync(skill); fs.symlinkSync(path.join(outside,"SKILL.md"),path.join(skill,"SKILL.md")); assert.equal(localSkillExists("demo",url),false);
+  fs.unlinkSync(path.join(skill,"SKILL.md")); fs.writeFileSync(path.join(skill,"SKILL.md"),"reviewed"); assert.equal(localSkillExists("demo",url),true);
 });
