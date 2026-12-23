@@ -45,7 +45,6 @@ factual evidence only.
 
 EVIDENCE_URLS = {
     "README.md": {"https://github.com/ogfrench/fpe-agentic-workflow"},
-    # These URLs record immutable legal/research provenance, never skill-loading instructions.
     "skills/humanizer/README.md": {
         "https://github.com/blader/humanizer",
         "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
@@ -90,7 +89,6 @@ EVIDENCE_URLS = {
 
 
 def validate_skill_references(files: dict[str, bytes]) -> None:
-    # Inspect every included Markdown file, including deeper references and knowledge.
     inline = re.compile(r"\[[^\]\n]*\]\(\s*(?:<([^>]+)>|([^\s)]+))(?:\s+(?:\"[^\"]*\"|'[^']*'))?\s*\)")
     refs = re.compile(r"(?m)^\s*\[[^\]\n]+\]:\s*(?:<([^>]+)>|([^\s]+))")
     html = re.compile(r'(?i)\b(?:href|src)\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s>]+))')
@@ -117,7 +115,6 @@ def validate_skill_references(files: dict[str, bytes]) -> None:
             resolved = posixpath.normpath(posixpath.join(posixpath.dirname(name), target))
             if resolved.startswith("../") or resolved not in files:
                 raise ValueError(f"Missing bundled skill reference: {name}: {link}")
-        # Explicit path-shaped package references in code spans are also required to exist.
         if name.startswith("skills/"):
             skill_root = "/".join(name.split("/")[:2])
             for target in re.findall(r"`((?:references|knowledge)/[A-Za-z0-9_.\-/]+\.(?:md|jsonl?|txt))`", text):
