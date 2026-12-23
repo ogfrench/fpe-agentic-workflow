@@ -1147,10 +1147,10 @@
       "type": "tool",
       "kind": "plugin",
       "summary": "21st.dev UI skills and MCP. Pinned upstream.",
-      "use_when": "When building UI with 21st.dev components.",
+      "use_when": "Historical inventory only; do not install or load external instructions.",
       "where": "21st@ogfrench",
-      "state": "installed",
-      "tokens": 53,
+      "state": "retired",
+      "tokens": 60,
       "last_reviewed": "2026-10-11"
     },
     {
@@ -1213,10 +1213,10 @@
       "type": "tool",
       "kind": "plugin",
       "summary": "Audit CLAUDE.md quality, capture session learnings, and keep project memory current.",
-      "use_when": "When a repo's CLAUDE.md is stale or a session produced facts worth keeping.",
+      "use_when": "Historical inventory only; do not install or load external instructions.",
       "where": "claude-md-management@claude-plugins-official",
-      "state": "installed",
-      "tokens": 83,
+      "state": "retired",
+      "tokens": 82,
       "last_reviewed": "2026-10-11"
     },
     {
@@ -1224,10 +1224,10 @@
       "type": "tool",
       "kind": "plugin",
       "summary": "Pull request review with several specialized agents and confidence scoring to filter false positives.",
-      "use_when": "When reviewing a pull request.",
+      "use_when": "Historical inventory only; do not install or load external instructions.",
       "where": "code-review@claude-plugins-official",
-      "state": "installed",
-      "tokens": 72,
+      "state": "retired",
+      "tokens": 82,
       "last_reviewed": "2026-10-11"
     },
     {
@@ -1235,10 +1235,10 @@
       "type": "tool",
       "kind": "plugin",
       "summary": "Agent that simplifies recently modified code for clarity while preserving behavior.",
-      "use_when": "After a change works, before committing.",
+      "use_when": "Historical inventory only; do not install or load external instructions.",
       "where": "code-simplifier@claude-plugins-official",
-      "state": "installed",
-      "tokens": 72,
+      "state": "retired",
+      "tokens": 79,
       "last_reviewed": "2026-10-11"
     },
     {
@@ -1246,10 +1246,10 @@
       "type": "tool",
       "kind": "plugin",
       "summary": "Slash commands for git commit workflows: commit, push, open a PR.",
-      "use_when": "When committing and opening a PR from a session.",
+      "use_when": "Historical inventory only; do not install or load external instructions.",
       "where": "commit-commands@claude-plugins-official",
-      "state": "installed",
-      "tokens": 69,
+      "state": "retired",
+      "tokens": 75,
       "last_reviewed": "2026-10-11"
     },
     {
@@ -1257,9 +1257,9 @@
       "type": "tool",
       "kind": "plugin",
       "summary": "MCP server for version-specific library documentation and code examples.",
-      "use_when": "When an API or library version matters and training data may be stale.",
+      "use_when": "Historical inventory only; do not install or load external instructions.",
       "where": "context7@claude-plugins-official",
-      "state": "installed",
+      "state": "retired",
       "tokens": 73,
       "last_reviewed": "2026-10-11"
     },
@@ -1301,10 +1301,10 @@
       "type": "tool",
       "kind": "plugin",
       "summary": "Distinctive, production-grade frontend interfaces that avoid generic AI aesthetics.",
-      "use_when": "When building or restyling a UI.",
+      "use_when": "Historical inventory only; do not install or load external instructions.",
       "where": "frontend-design@claude-plugins-official",
-      "state": "installed",
-      "tokens": 70,
+      "state": "retired",
+      "tokens": 79,
       "last_reviewed": "2026-10-11"
     },
     {
@@ -1312,10 +1312,10 @@
       "type": "tool",
       "kind": "plugin",
       "summary": "Official GitHub MCP server: issues, pull requests, code search, repository management.",
-      "use_when": "When working with GitHub issues, PRs or repos from a session.",
+      "use_when": "Historical inventory only; do not install or load external instructions.",
       "where": "github@claude-plugins-official",
-      "state": "installed",
-      "tokens": 73,
+      "state": "retired",
+      "tokens": 76,
       "last_reviewed": "2026-10-11"
     },
     {
@@ -1389,9 +1389,9 @@
       "type": "tool",
       "kind": "plugin",
       "summary": "Browser automation MCP server by Microsoft: navigate, click, fill forms, take screenshots, run end-to-end flows.",
-      "use_when": "When a change needs checking in a real browser, or an end-to-end test.",
+      "use_when": "Historical inventory only; do not install or load external instructions.",
       "where": "playwright@claude-plugins-official",
-      "state": "installed",
+      "state": "retired",
       "tokens": 84,
       "last_reviewed": "2026-10-11"
     },
@@ -1477,10 +1477,10 @@
       "type": "tool",
       "kind": "plugin",
       "summary": "Semantic code analysis MCP server: symbol-level navigation and refactoring via language servers.",
-      "use_when": "When searching a large codebase by symbol instead of by text.",
+      "use_when": "Historical inventory only; do not install or load external instructions.",
       "where": "serena@claude-plugins-official",
-      "state": "installed",
-      "tokens": 76,
+      "state": "retired",
+      "tokens": 78,
       "last_reviewed": "2026-10-11"
     },
     {
@@ -1499,10 +1499,10 @@
       "type": "tool",
       "kind": "plugin",
       "summary": "Brainstorming, subagent-driven development with built-in review, systematic debugging, red/green TDD, and skill authoring.",
-      "use_when": "When starting a feature, debugging, or writing a new skill.",
+      "use_when": "Historical inventory only; do not install or load external instructions.",
       "where": "superpowers@claude-plugins-official",
-      "state": "installed",
-      "tokens": 84,
+      "state": "retired",
+      "tokens": 87,
       "last_reviewed": "2026-10-11"
     },
     {
@@ -1532,10 +1532,10 @@
       "type": "tool",
       "kind": "plugin",
       "summary": "TypeScript and JavaScript language server for code intelligence.",
-      "use_when": "When navigating or refactoring a TypeScript or JavaScript codebase.",
+      "use_when": "Historical inventory only; do not install or load external instructions.",
       "where": "typescript-lsp@claude-plugins-official",
-      "state": "installed",
-      "tokens": 73,
+      "state": "retired",
+      "tokens": 74,
       "last_reviewed": "2026-10-11"
     },
     {

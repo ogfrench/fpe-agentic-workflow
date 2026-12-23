@@ -3,8 +3,8 @@ id: context7
 type: tool
 kind: plugin
 summary: MCP server for version-specific library documentation and code examples.
-use_when: When an API or library version matters and training data may be stale.
+use_when: Historical inventory only; do not install or load external instructions.
 where: context7@claude-plugins-official
-state: installed
+state: retired
 last_reviewed: 2026-10-11
 ---
