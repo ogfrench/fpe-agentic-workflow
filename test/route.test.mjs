@@ -95,11 +95,17 @@ test("repo settings wire the route hook to an existing script", () => {
   assert.ok(fs.existsSync(path.join(root, "plugins/agent-workflow/route/hook.mjs")));
 });
 
-test("route hook emits additionalContext for a task and stays silent for a slash command", () => {
+test("route hook emits only named skill hints and stays silent for ordinary and slash prompts", () => {
   const run = (prompt) =>
     spawnSync("node", [path.join(root, "plugins/agent-workflow/route/hook.mjs")], { input: JSON.stringify({ prompt, cwd: root }), encoding: "utf8", env: noLog });
-  const out = JSON.parse(run("Rework the onboarding flow end to end").stdout);
-  assert.match(out.hookSpecificOutput.additionalContext, /tier=large/);
+  assert.equal(run("Rework the onboarding flow end to end").stdout, "");
+  assert.equal(run("Merge the PR and publish v2").stdout, "");
+  assert.equal(run("Log request duration").stdout, "");
+  assert.equal(run("Use imaginary-review skill").stdout, "");
+  assert.equal(run("Do not use the security-review skill").stdout, "");
+  const safety = JSON.parse(run("Add debugging logs for authorization headers").stdout);
+  assert.match(safety.hookSpecificOutput.additionalContext, /skill=security-review/);
+  assert.doesNotMatch(safety.hookSpecificOutput.additionalContext, /tier=|model=|context=|verify=/);
   assert.equal(run("/loop 5m").stdout, "");
   assert.equal(run("   /review this change").stdout, "");
   const named = JSON.parse(run("Use the session-continuity skill to resume the draft PR").stdout);
@@ -121,7 +127,7 @@ test("sync installs the route hook into a target and its settings point at the i
     encoding: "utf8",
     env: noLog,
   });
-  assert.match(JSON.parse(out.stdout).hookSpecificOutput.additionalContext, /tier=large/);
+  assert.equal(out.stdout, "");
   const named = spawnSync("node", [path.join(target, ".claude/route/hook.mjs")], {
     input: JSON.stringify({ prompt: "Use the session-continuity skill to resume the draft PR", cwd: target }),
     encoding: "utf8",
@@ -222,7 +228,7 @@ test("the hook skips automated prompts and still routes a real prompt that carri
   const run = (prompt) => spawnSync("node", [hook], { input: JSON.stringify({ prompt, cwd: root }), encoding: "utf8", env: { ...process.env, HOME: home, ROUTE_LOG: "" } });
   assert.equal(run(note).stdout, "");
   assert.equal(run(stop).stdout, "");
-  assert.match(JSON.parse(run(real).stdout).hookSpecificOutput.additionalContext, /route:/);
+  assert.equal(run(real).stdout, "");
   const lines = fs.readFileSync(path.join(home, ".claude", "route-log.jsonl"), "utf8").trim().split("\n");
   assert.equal(lines.length, 1);
 });
