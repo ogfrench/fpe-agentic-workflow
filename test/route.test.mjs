@@ -100,6 +100,9 @@ test("route hook emits only named skill hints and stays silent for ordinary and 
     spawnSync("node", [path.join(root, "plugins/agent-workflow/route/hook.mjs")], { input: JSON.stringify({ prompt, cwd: root }), encoding: "utf8", env: noLog });
   assert.equal(run("Rework the onboarding flow end to end").stdout, "");
   assert.equal(run("Merge the PR and publish v2").stdout, "");
+  assert.equal(run("Log request duration").stdout, "");
+  assert.equal(run("Use imaginary-review skill").stdout, "");
+  assert.equal(run("Do not use the security-review skill").stdout, "");
   const safety = JSON.parse(run("Add debugging logs for authorization headers").stdout);
   assert.match(safety.hookSpecificOutput.additionalContext, /skill=security-review/);
   assert.doesNotMatch(safety.hookSpecificOutput.additionalContext, /tier=|model=|context=|verify=/);

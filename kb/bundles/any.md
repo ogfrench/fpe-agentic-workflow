@@ -18,7 +18,7 @@ Search every node: `grep -i <term> kb/index.jsonl`.
 - [tip] headless-matches-hover-none: Headless Chrome matches hover: none; key touch fallbacks on pointer: coarse.
 
 ## Data and concurrency
-- [must] claim-shared-work-atomically: When workers compete for shared jobs, claim the work in one atomic step.
+- [must] claim-shared-work-atomically: When multiple actors can claim shared work or state, use one atomic operation.
 - [must] no-whole-row-writes: For shared persisted records, do not write an entire row from a stale read.
 - [should] claim-one-shot-before-side-effects: Claim one-shot actions before side effects; return the first completed result to retries.
 - [should] conditional-update-is-the-check: A conditional update is the check.

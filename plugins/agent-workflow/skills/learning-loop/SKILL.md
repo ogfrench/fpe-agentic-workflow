@@ -12,8 +12,8 @@ description: >-
 learning (raw) -> practice (curated) -> promoted (skill, agent, hook, command, plugin...) -> retired
 ```
 
-The record lives in `ogfrench/fpe-agentic-workflow`: raw notes in `learnings/`, curated
-practices in the `best-practices` skill, and the promotion ladder in that repo's canonical agent instructions. **That repo is public, and this is a hard rule:** no client names or real
+In `ogfrench/fpe-agentic-workflow`, raw notes live in `learnings/`, curated practices in
+`best-practices`, and the promotion ladder in canonical agent instructions. **Public repo privacy rule:** no client names or real
 brands, nothing from a private repo (not even its name), no employer-confidential work, no
 secrets, hostnames, IPs, emails or people. Write the lesson so it stands on its own. In a
 private repo, `source` is "a private project" and the evidence names no file, commit or
@@ -34,9 +34,8 @@ before adding prose. Extend existing guidance before creating another document.
 A user-specified code-style default is policy, not empirical defect evidence.
 
 **Abstract before promoting:** name the invariant across source, transformation
-and output. Extend an existing
-owning skill and its regressions when possible. Add a specialist only for distinct
-recurring tasks with routing evidence.
+and output. Extend the owning skill and regressions; add a specialist only for
+distinct recurring tasks with routing evidence.
 
 **Worth a learning:** costly errors, classes of bugs, tool quirks, user corrections,
 and disproved assumptions. Keep repo-specific facts in canonical project instructions; do not duplicate practices.
@@ -68,7 +67,6 @@ and disproved assumptions. Keep repo-specific facts in canonical project instruc
    then the reason as the body. Keep the card under 150 tokens.
 3. Run `node scripts/build-kb.mjs`. It rewrites the topic files, bundles and index. Never edit those.
 4. Set the learning to `status: practice` with the topic file in `promoted_to`.
-5. A learning that only holds in one repo goes to that repo's canonical agent instructions instead.
 
 ## Evaluate and prune before promotion
 

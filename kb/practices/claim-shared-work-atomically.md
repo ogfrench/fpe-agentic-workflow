@@ -1,7 +1,7 @@
 ---
 id: claim-shared-work-atomically
 type: practice
-summary: When workers compete for shared jobs, claim the work in one atomic step.
+summary: When multiple actors can claim shared work or state, use one atomic operation.
 concern: data
 stack: [any]
 severity: must
