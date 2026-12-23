@@ -1,5 +1,7 @@
 # Third-party plugin pin review, 2026-11-02
 
+**Historical record only.** External skill installations and third-party executable evaluation treatments are retired. Do not follow historical setup commands or rerun those treatments. The records below are preserved for provenance and audit.
+
 **Historical decision, superseded for Caveman and Ponytail:** the user-scope third-party integrations have now been replaced by opt-in first-party Markdown skills. The technical findings remain here as an audit trail. **21st stays pinned and installed.**
 
 **Decision at review time: retain all three existing pins. Do not auto-update or install upstream HEAD.** This is a source and manifest review, **not** an end-to-end compatibility certification. The follow-up runtime checks in issue #30 remain required before upgrading.

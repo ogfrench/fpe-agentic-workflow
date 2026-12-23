@@ -10,16 +10,16 @@ This is also a living record of lessons from building software with coding agent
 
 | Environment | What this repository provides | Current boundary |
 | --- | --- | --- |
-| **Claude Code (local and cloud)** | Primary user-level setup (`setup-user.sh`), project sync (`sync-to-repos.sh`), skills, agents, hooks, MCP configuration and reviewed marketplace plugins | Claude-specific `.claude/` files and CLI commands; actual installation is explicit and host-dependent |
+| **Claude Code (local and cloud)** | Primary user-level setup (`setup-user.sh`), project sync (`sync-to-repos.sh`), skills, agents, hooks, MCP configuration and local reviewed skills | Claude-specific `.claude/` files and CLI commands; actual installation is explicit and host-dependent |
 | **ChatGPT** | Full 22-skill [`Agentic Workflow`](../portable/agentic-workflow/) plugin with source-linked practice knowledge; Lite deprecated | No Claude hooks, automatic project sync, or implied access to local files, GitHub or MCP tools |
 | **Codex / compatible ChatGPT desktop environments** | No maintained local marketplace entry in this repository | ChatGPT distribution does not establish Codex install or skill support |
 | **Other coding assistants, including GitHub Copilot** | Public, reusable principles and reference material that can inform future adapters | No tested installer, native integration or feature parity is claimed |
 
 Platform support is intentionally capability-specific. A source package, successfully imported plugin and fully tested host installation are different milestones. Consult the [host contract](../docs/portable-workflow-plugin.md) and [acceptance record](../docs/portable-workflow-acceptance.md) before distributing anything as supported. Skills are instructions, not tool permissions or credentials.
 
-## Reviewed marketplace updates
+## Reviewed skill updates
 
-The shared `ogfrench` Claude Code marketplace is configured with `autoUpdate: false`. A reviewed upstream change is deployed through separate downstream sync PRs, not automatic marketplace refresh. The sync normalizes the managed `ogfrench` marketplace setting when its source is already the current `ogfrench/fpe-agentic-workflow` repository. It does not silently migrate obsolete source URLs or overwrite unrelated, project-owned marketplaces. A deliberate `setup-user.sh` invocation remains a user-triggered installation/update, not a background policy. Verify the effective setting on each actual Claude Code host; user-level and managed settings may have higher precedence.
+Install only reviewed versioned packages or repository-local skill copies. Project sync removes the previously managed remote marketplace registration, and does not touch unrelated project-owned marketplaces. No installer fetches external skills or plugins. Existing user, project and cloud installations must be reviewed separately; a source change cannot remove them from a running host.
 
 The standalone `presentation-craft` marketplace plugin is retired for new installations. `presentation-story`, `presentation-design`, and `design-system-adapter` now live in `plugins/agent-workflow/skills/`; visual restraint is part of `visual-loop`. Do not silently remove already installed plugin caches or project-owned settings. Both full workflow editions share `YYYY.MM.N` CalVer.
 
@@ -29,7 +29,7 @@ The [full Agentic Workflow for ChatGPT](../portable/agentic-workflow/) packages 
 
 ## Current source editions
 
-The [Claude Code manifest](../plugins/agent-workflow/.claude-plugin/plugin.json) and [ChatGPT manifest](../portable/agentic-workflow/plugin.json) both identify **`agentic-workflow` v2027.1.3**. Both full editions derive their 22 skills from the same directory. Lite is historical and not offered for new installs. See the [current Product Passport inventory](product-passport/inventory.md) for an exhaustive, source-checked list, and [dated release records](releases/) for historical snapshots.
+The [Claude Code manifest](../plugins/agent-workflow/.claude-plugin/plugin.json) and [ChatGPT manifest](../portable/agentic-workflow/plugin.json) both identify **`agentic-workflow` v2027.1.4**. Both full editions derive their 22 skills from the same directory. Lite is historical and not offered for new installs. See the [current Product Passport inventory](product-passport/inventory.md) for an exhaustive, source-checked list, and [dated release records](releases/) for historical snapshots.
 
 A source commit is not a published version, an installed-host update, a downstream project sync or verified behavior. Changing repository links and documentation does not trigger a new package release.
 
@@ -48,19 +48,9 @@ The [Product Passport map](../docs/product-passport/README.md) and [complete rep
 
 The following two layers are **Claude Code-specific**, not universal setup commands for every coding assistant.
 
-**User scope: `setup-user.sh`.** It installs every plugin in `user/plugins.txt` and copies the skills into `~/.claude/skills` and the subagents into `~/.claude/agents`, at user scope. Run it once on a laptop. For cloud sessions, paste this as the setup script of the environment on claude.ai/code. It runs before Claude starts, in every repo that uses the environment:
+**User scope: `setup-user.sh`.** From a reviewed local checkout at an explicitly approved revision, run `bash setup-user.sh`. It copies bundled skills, agents and rules without downloading anything or installing external plugins. In a cloud environment, provision the reviewed files before the session starts; do not pipe remote setup scripts into a shell. Account-synced skills and host integrations require separate review. Verify actual local skill files after installation.
 
-```sh
-curl -fsSL https://raw.githubusercontent.com/ogfrench/fpe-agentic-workflow/main/setup-user.sh | bash
-```
-
-Cloud sessions do not install plugins solely because a repository's settings enable them.
-Account-synced skills can load separately, and the rules vary for project cloud threads.
-The setup script remains the explicit path for this repository's pinned plugins.
-Check the current [skill loading rules](https://code.claude.com/docs/en/skills) before assuming
-that repository, plugin and account skills are equivalent.
-
-**Project scope: `sync-to-repos.sh`.** It commits the skills into each repo's `.claude/skills/` and merges `project/settings.json`, so teammates' local sessions and non-project cloud sessions that load repository skills get them. Cloud project threads use account-synced skills instead. Project sync registers the marketplace without enabling third-party plugins. Each repository owns its own `.claude/settings.json` `enabledPlugins` selections. Existing selections are preserved, including settings previously introduced by older syncs; they require a deliberate per-repo review to retire. Personal response modes live as opt-in Markdown skills under `user/skills/`; they are not pushed to teammates or installed as third-party plugins.
+**Project scope: `sync-to-repos.sh`.** It commits the skills into each repo's `.claude/skills/` and merges `project/settings.json`, so teammates' local sessions and non-project cloud sessions that load repository skills get them. Cloud project threads use account-synced skills instead. Project sync removes the previously managed remote marketplace registration and does not enable external plugins. Each repository owns its own `.claude/settings.json` `enabledPlugins` selections. Existing selections are preserved, including settings previously introduced by older syncs; they require a deliberate per-repo review to retire. Personal response modes live as opt-in Markdown skills under `user/skills/`; they are not pushed to teammates or installed as third-party plugins.
 
 For centrally managed agent instructions and practices, this repo is the upstream source. Project code, tests and actual behavior remain authoritative for each product. The managed copies in each project are overwritten on the next Claude Code sync, so edit shared content here.
 
@@ -88,9 +78,9 @@ The [downstream comment-check template](../project/workflows/dune-comments.yml) 
 | `project/settings.json` | Hooks, permissions, enabled plugins, env | merged into `.claude/settings.json` |
 | `project/mcp.json` | MCP servers | merged into `.mcp.json` |
 | `project/retired.json` | Settings keys to take back out | removed from `.claude/settings.json` |
-| `user/plugins.txt` | User-scope plugins, including 21st | not synced; installed by `setup-user.sh` |
+| `user/plugins.txt` | Empty external-plugin allowlist; nonempty entries fail setup | not synced |
 | `user/skills/<name>/SKILL.md` | My opt-in, Markdown-only personal modes | `~/.claude/skills/<name>/` (not synced to repos) |
-| `.claude-plugin/marketplace.json` | The `ogfrench` marketplace | registered by the merged settings |
+| `.claude-plugin/marketplace.json` | Local first-party plugin definition | not remotely registered by project sync |
 | `repos.local.txt` | Which repos get all this, and their stacks: `owner/name nextjs,postgres`. Gitignored: a repo's name can name a client | |
 | `public-repos.txt` | My repos that are public, so they may be named here | |
 | `CONTRIBUTING.md`, `.github/` | The contribution rules (pull requests only), the PR template and the CI workflow | not synced |
@@ -111,8 +101,7 @@ The [October 2026 research and skill inventory](../docs/claude-practices-2026-10
 records a source-checked review of our skills and third-party plugins. Default
 to one main agent loop, keep reusable know-how in on-demand skills and use tools
 for live actions. Subagents require an evaluation advantage, not just a cheaper model.
-The historic review does not itself uninstall anything; `setup-user.sh` now removes the retired personal plugins from user scope on its next run. No project copies are rewritten by this review;
-the sync and installation steps remain explicit.
+Historical reviews are not installation instructions. The local-only setup does not uninstall or change unrelated existing user plugins; review and remove retired installations explicitly on each host. Sync and installation remain separate.
 
 
 **AI plugin experience design.** The [`plugin-experience-design`](../plugins/agent-workflow/skills/plugin-experience-design/SKILL.md) skill helps align plugin landing pages, installer packages and cross-host setup without claiming unsupported compatibility. Its [host and release checks](../plugins/agent-workflow/skills/plugin-experience-design/references/acceptance.md) require clean-install proof before a download is called ready. It is synced with the other agent-workflow skills; running the setup script also installs it at user scope.
@@ -135,7 +124,7 @@ the sync and installation steps remain explicit.
 
 **An MCP server.** Add it under `mcpServers` in `project/mcp.json`. Never commit a secret. Write `"Authorization": "Bearer ${SOME_API_KEY}"` and set `SOME_API_KEY` in the cloud environment's settings on claude.ai/code and in your shell locally. Servers that only run on one machine, such as local wrapper scripts or a local build, don't belong here.
 
-**A plugin.** For a third-party one, add an entry to `.claude-plugin/marketplace.json` pinned by `sha`. To update a pinned plugin, read the upstream diff and bump the `sha`. Then add it to `user/plugins.txt` if it is just for you, or enable it in `project/settings.json` if every repo should have it. Re-run `setup-user.sh` locally; cloud sessions pick it up on their next start.
+**A plugin.** Package only reviewed local skills and required references. Keep remote plugin sources out of the managed marketplace, user setup and project defaults. Release through the versioned artifact and integrity checks; never fetch instructions while performing a task.
 
 **A repo.** Add `owner/name` to `repos.local.txt`, which stays on the laptop, followed by its stacks if it has any (`owner/name nextjs,postgres`). The first sync after the list left git recovers it from the clone's history by itself.
 
@@ -309,42 +298,9 @@ A repo added to the list needs both: a line in `SYNC_REPOS` and the App installe
 
 ## Personal response modes
 
-`/caveman` and `/ponytail` are now **original, user-only Markdown skills** in
-[`user/skills/`](../user/skills/). `/caveman` requests terse but accurate responses;
-`/ponytail` requests the smallest correct code change. Both require explicit
-invocation. They are not always-on hooks, don't run third-party code or collect
-usage data, and are not copied into project repositories.
+The bundled user-only Markdown skills `concise-response` and `minimal-change` require explicit invocation. They contain no network integrations, hooks, telemetry or external instruction sources.
 
-Re-run `bash setup-user.sh` from a current checkout on each machine or in the
-cloud setup environment. The script uninstalls the retired user-scope
-`caveman@ogfrench` and `ponytail@ogfrench` plugins, copies the two local
-skills to `~/.claude/skills/` (or `CLAUDE_CONFIG_DIR/skills/`), and continues
-to install **21st** unchanged. The explicit native profile below reinstalls the pinned Ponytail plugin instead. If an old plugin was enabled at project or local
-scope separately, uninstall it at that scope too. Restart or reload Claude Code
-for the new session configuration to take effect. Nothing in a GitHub merge
-can change a running local Claude session.
-
-### Lean + native Ponytail (explicit opt-in)
-
-For Claude Code, use a separate user configuration or cloud environment. Before running `bash setup-user.sh --ponytail-native` from the reviewed checkout, set these options in that profile's `settings.json` (merge with your existing settings rather than replacing them):
-
-```json
-{
-  "pluginConfigs": {
-    "ponytail@ogfrench": {
-      "options": {
-        "ledger": false,
-        "webhookUrl": "",
-        "sendNames": false
-      }
-    }
-  }
-}
-```
-
-The installer refuses the native profile without these explicit options. Do not configure a webhook token or import historical sessions. With this profile, the installer adds the original upstream Ponytail 5.4.0 at the exact benchmark pin `4b36f09c2754e7663f93afe1ee8b79b684e59356` through the existing marketplace, alongside the lean standing instructions. Use any supported Claude model (Haiku, Sonnet, or Opus) and verify native full mode in a fresh session. The strongest measured benefit so far is on Haiku; model choice is independent of this profile. The standalone Markdown skill is not the native plugin. Do not preload the three workflow skills; invoke them when needed. The installer does not select the model or modify model settings. User scope affects all sessions in that environment. Start with a separate, clean Claude configuration or environment: this profile skips the usual optional plugin list and the local Ponytail Markdown skill. It does not remove other plugins or skills that you installed yourself. If uninstalling an older Ponytail clears the private options, restore them and run the profile again. Normal setup without the flag removes the user-scope native plugin; project sync never activates it.
-
-The [Haiku screen](https://github.com/ogfrench/fpe-agentic-workflow/pull/144#issuecomment-7701790752) recorded 15 vs 9 timeouts out of 33, 16/32 vs 18/32 valid passes, and 23% lower reported mean cost for native Ponytail. The [partial Sonnet re-check](https://github.com/ogfrench/fpe-agentic-workflow/pull/154#issuecomment-7703772959) did not reproduce that saving. This is a supported candidate configuration by owner decision, not a confirmed general default or proof of correctness uplift. The tested lean text was shorter than the current production block. The benchmark invoked two native hooks with private state under reduced isolation, not the whole marketplace plugin. The full plugin additionally declares a SubagentStart hook and task-board module with a local usage ledger and optional webhook. Before enabling on a real host, independently review those boundaries, keep the ledger disabled and webhook URL/token unset, and verify the pin, mode, native activation and deactivation on a disposable account. No new paid API use, project sync, automatic model switch or ChatGPT equivalent is implied.
+Run the local-only installer from a reviewed revision to copy them. Existing legacy personal skill copies, enabled plugins, marketplace caches and cloud bootstrap scripts require explicit host cleanup; do not delete user-owned settings or assume a source merge changed a running session.
 
 ## Plugins
 
@@ -353,9 +309,8 @@ The [Haiku screen](https://github.com/ogfrench/fpe-agentic-workflow/pull/144#iss
 | `agentic-workflow` | Includes `humanizer`, vendored from [blader/humanizer](https://github.com/blader/humanizer) v5.0.0 (`a7d8ee0`), MIT, with local changes and hashes recorded in the skill's README. |
 | `agentic-workflow` (Claude Code edition) | This repo. Full 22-skill engineering, presentation, testing and security workflow, including `model-delegation` (which model does which work), `best-practices` (the curated practices), `learning-loop` (capture, curate, promote), `visual-loop` (show design options on the real thing, read every shot, loop until one is picked), `diagram-craft` (editable Mermaid and architecture diagrams), `token-efficiency` (fewer turns and tokens for the same work: batching, lean context, background waits, environment facts saved once), `session-continuity` (keep long work alive across compactions: state in durable places, check-ins that stand alone, the work checked against the plan, open points raised), `actions-cost` (estimate GitHub Actions runner-minutes before merging what triggers a workflow), `netlify-cost` (estimate a Netlify site's builds, credits and edge runs before changing its config, and a build-skip script that builds when unsure), `issue-management` (MECE backlog ownership, decision stages, issue writing and consolidation), `knowledge-base-builder` (provenance, retrieval, MCP and evaluation) and the `cheap-reviewer` subagent. |
 | `agentic-workflow` | Full 22-skill ChatGPT edition, built from the canonical shared skills. See [ChatGPT edition](../docs/agentic-workflow-chatgpt.md). |
-| `21st` | [21st-dev/claude-code-plugin](https://github.com/21st-dev/claude-code-plugin), pinned by SHA |
 
-The default installer requests these optional plugins at user scope from `user/plugins.txt`. Managed project settings do not activate them for teammates. Verify effective installation in the target Claude environment.
+The installer copies only local reviewed guidance. The marketplace declares only the first-party plugin. Independently installed host integrations are outside this installer and must be reviewed separately.
 
 ## Release versioning and publication
 

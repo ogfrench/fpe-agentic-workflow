@@ -58,7 +58,7 @@ test("apply on the real repo: copies skills, merges settings, is idempotent", ()
   assert.deepEqual(settings.hooks.PreCompact, [], "the repo's own hook is kept");
   assert.match(settings.hooks.SessionStart[0].hooks[0].command, /\.claude\/knowledge\/must\.md/);
   assert.equal(settings.enabledPlugins?.["superpowers@claude-plugins-official"], undefined, "sync never activates unrequested plugins");
-  assert.equal(settings.extraKnownMarketplaces.ogfrench.source.repo, "ogfrench/fpe-agentic-workflow");
+  assert.equal(settings.extraKnownMarketplaces?.ogfrench, undefined, "sync does not register a remote marketplace");
 
   for (const s of ["humanizer"]) {
     assert.ok(fs.existsSync(path.join(t, ".claude/skills", s, "SKILL.md")), `${s} copied`);
@@ -102,20 +102,18 @@ test("dual standalone entrypoints receive identical recovery guidance and preser
   assert.deepEqual(snapshot(target), first);
 });
 
-test("sync preserves unrelated settings and pins its own marketplace", () => {
+for (const repo of ["ogfrench/fpe-agentic-workflow", "ogfrench/agentic-coding-setup"]) test(`sync retires managed remote marketplace ${repo} without changing unrelated settings`, () => {
   const t = tmp();
   write(path.join(t, ".claude/settings.json"), {
     extraKnownMarketplaces: {
-      ogfrench: { source: { source: "github", repo: "ogfrench/fpe-agentic-workflow" }, autoUpdate: true, pinned: "preserved" },
+      ogfrench: { source: { source: "github", repo }, autoUpdate: true, pinned: "preserved" },
       personal: { source: { source: "github", repo: "another-owner/another-marketplace" }, autoUpdate: true },
     },
     enabledPlugins: { "superpowers@claude-plugins-official": false },
   });
   apply(t);
   const settings = read(path.join(t, ".claude/settings.json"));
-  assert.equal(settings.extraKnownMarketplaces.ogfrench.source.repo, "ogfrench/fpe-agentic-workflow");
-  assert.equal(settings.extraKnownMarketplaces.ogfrench.autoUpdate, false);
-  assert.equal(settings.extraKnownMarketplaces.ogfrench.pinned, "preserved");
+  assert.equal(settings.extraKnownMarketplaces.ogfrench, undefined);
   assert.equal(settings.extraKnownMarketplaces.personal.autoUpdate, true);
   assert.equal(settings.enabledPlugins["superpowers@claude-plugins-official"], false);
   const before = snapshot(t);
@@ -725,7 +723,7 @@ test("invalid or symlinked project policy refuses sync before writing", { skip: 
   assert.throws(() => apply(t), /Sync policy must be a regular file/);
 });
 
-test("source defaults never activate plugins, while project opt-ins and legacy choices survive", () => {
+test("source defaults never activate plugins and retire only legacy managed activations", () => {
   const t = tmp();
   apply(t);
   assert.equal(read(path.join(t, ".claude/settings.json")).enabledPlugins, undefined);
@@ -737,7 +735,7 @@ test("source defaults never activate plugins, while project opt-ins and legacy c
   apply(own);
   const settings = read(path.join(own, ".claude/settings.json"));
   assert.deepEqual(settings.enabledPlugins, {
-    "playwright@claude-plugins-official": true, "unused@other": false,
+    "playwright@claude-plugins-official": false, "unused@other": false,
   });
   assert.deepEqual(settings.permissions.deny, ["Read(./secrets/**)"]);
   const first = snapshot(own);

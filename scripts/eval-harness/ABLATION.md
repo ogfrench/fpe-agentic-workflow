@@ -1,5 +1,7 @@
 # Claude ablation from lean: pre-registration
 
+**Historical record only.** External skill installations and third-party executable evaluation treatments are retired. Do not follow historical setup commands or rerun those treatments. The records below are preserved for provenance and audit.
+
 Written before any ablation cell runs. Reduced-isolation Claude Haiku only; not comparable to Sol or Luna and never pooled with them.
 
 ## Question

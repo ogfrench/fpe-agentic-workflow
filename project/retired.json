@@ -1,9 +1,35 @@
 {
   "note": "Settings keys the sync removes from every repo. Merging only adds, so taking something back out goes here. Each entry is a path of keys into .claude/settings.json.",
   "settings": [
-    ["enabledPlugins", "frog-writing@ogfrench"],
-    ["enabledPlugins", "caveman@ogfrench"],
-    ["enabledPlugins", "ponytail@ogfrench"],
-    ["enabledPlugins", "21st@ogfrench"]
-  ]
+    [
+      "enabledPlugins",
+      "frog-writing@ogfrench"
+    ],
+    [
+      "enabledPlugins",
+      "caveman@ogfrench"
+    ],
+    [
+      "enabledPlugins",
+      "ponytail@ogfrench"
+    ],
+    [
+      "enabledPlugins",
+      "21st@ogfrench"
+    ]
+  ],
+  "disabledPlugins": [
+    "superpowers@claude-plugins-official",
+    "frontend-design@claude-plugins-official",
+    "code-review@claude-plugins-official",
+    "code-simplifier@claude-plugins-official",
+    "context7@claude-plugins-official",
+    "github@claude-plugins-official",
+    "playwright@claude-plugins-official",
+    "claude-md-management@claude-plugins-official",
+    "typescript-lsp@claude-plugins-official",
+    "serena@claude-plugins-official",
+    "commit-commands@claude-plugins-official"
+  ],
+  "userFiles": []
 }

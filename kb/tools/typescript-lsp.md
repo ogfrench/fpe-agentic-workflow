@@ -3,8 +3,8 @@ id: typescript-lsp
 type: tool
 kind: plugin
 summary: TypeScript and JavaScript language server for code intelligence.
-use_when: When navigating or refactoring a TypeScript or JavaScript codebase.
+use_when: Historical inventory only; do not install or load external instructions.
 where: typescript-lsp@claude-plugins-official
-state: installed
+state: retired
 last_reviewed: 2026-10-11
 ---

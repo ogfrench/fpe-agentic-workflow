@@ -60,7 +60,3 @@ Apply the existing controls consistently before adding new tools.
 - Verify the runtime actually deployed or packaged, not just its build version.
   Check actionable advisories and control drift regularly; know how to revoke
   credentials and recover a known-good deployment or backup.
-
-Inspiration: Cloudflare's [security-audit-skill README](https://github.com/cloudflare/security-audit-skill/blob/8304034de403082b389a20eeef0e19ad4bc2078c/README.md)
-describes threat-model baselines and independent finding review. This reference
-adapts those process ideas only; no upstream skill, code or automation is included.

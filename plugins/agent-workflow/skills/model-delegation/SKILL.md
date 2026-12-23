@@ -96,6 +96,3 @@ a permanent orchestration tier or pretend the host can spawn agents.
 - Specialists wait for each other's output or edit the same resources.
 - The simplified loop matches quality with lower latency and fewer failures.
 - Two corrections fail to fix the delegation. Re-scope or take the work back.
-
-Source: https://claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop
-Research and evaluation plan: `docs/claude-practices-2026-10.md`.

@@ -1143,17 +1143,6 @@
       "supersedes": []
     },
     {
-      "id": "21st",
-      "type": "tool",
-      "kind": "plugin",
-      "summary": "21st.dev UI skills and MCP. Pinned upstream.",
-      "use_when": "When building UI with 21st.dev components.",
-      "where": "21st@ogfrench",
-      "state": "installed",
-      "tokens": 53,
-      "last_reviewed": "2026-10-11"
-    },
-    {
       "id": "actions-cost",
       "type": "tool",
       "kind": "skill",
@@ -1198,72 +1187,6 @@
       "last_reviewed": "2026-10-11"
     },
     {
-      "id": "chrome-devtools-mcp",
-      "type": "tool",
-      "kind": "mcp",
-      "summary": "Candidate Chrome DevTools MCP for performance traces and browser diagnosis.",
-      "use_when": "Evaluate performance traces on a non-sensitive Chrome test target when Playwright is insufficient.",
-      "where": "chrome-devtools-mcp@upstream",
-      "state": "candidate",
-      "tokens": 189,
-      "last_reviewed": "2026-11-15"
-    },
-    {
-      "id": "claude-md-management",
-      "type": "tool",
-      "kind": "plugin",
-      "summary": "Audit CLAUDE.md quality, capture session learnings, and keep project memory current.",
-      "use_when": "When a repo's CLAUDE.md is stale or a session produced facts worth keeping.",
-      "where": "claude-md-management@claude-plugins-official",
-      "state": "installed",
-      "tokens": 83,
-      "last_reviewed": "2026-10-11"
-    },
-    {
-      "id": "code-review",
-      "type": "tool",
-      "kind": "plugin",
-      "summary": "Pull request review with several specialized agents and confidence scoring to filter false positives.",
-      "use_when": "When reviewing a pull request.",
-      "where": "code-review@claude-plugins-official",
-      "state": "installed",
-      "tokens": 72,
-      "last_reviewed": "2026-10-11"
-    },
-    {
-      "id": "code-simplifier",
-      "type": "tool",
-      "kind": "plugin",
-      "summary": "Agent that simplifies recently modified code for clarity while preserving behavior.",
-      "use_when": "After a change works, before committing.",
-      "where": "code-simplifier@claude-plugins-official",
-      "state": "installed",
-      "tokens": 72,
-      "last_reviewed": "2026-10-11"
-    },
-    {
-      "id": "commit-commands",
-      "type": "tool",
-      "kind": "plugin",
-      "summary": "Slash commands for git commit workflows: commit, push, open a PR.",
-      "use_when": "When committing and opening a PR from a session.",
-      "where": "commit-commands@claude-plugins-official",
-      "state": "installed",
-      "tokens": 69,
-      "last_reviewed": "2026-10-11"
-    },
-    {
-      "id": "context7",
-      "type": "tool",
-      "kind": "plugin",
-      "summary": "MCP server for version-specific library documentation and code examples.",
-      "use_when": "When an API or library version matters and training data may be stale.",
-      "where": "context7@claude-plugins-official",
-      "state": "installed",
-      "tokens": 73,
-      "last_reviewed": "2026-10-11"
-    },
-    {
       "id": "delivery-loop",
       "type": "tool",
       "kind": "skill",
@@ -1295,28 +1218,6 @@
       "state": "installed",
       "tokens": 89,
       "last_reviewed": "2026-11-12"
-    },
-    {
-      "id": "frontend-design",
-      "type": "tool",
-      "kind": "plugin",
-      "summary": "Distinctive, production-grade frontend interfaces that avoid generic AI aesthetics.",
-      "use_when": "When building or restyling a UI.",
-      "where": "frontend-design@claude-plugins-official",
-      "state": "installed",
-      "tokens": 70,
-      "last_reviewed": "2026-10-11"
-    },
-    {
-      "id": "github",
-      "type": "tool",
-      "kind": "plugin",
-      "summary": "Official GitHub MCP server: issues, pull requests, code search, repository management.",
-      "use_when": "When working with GitHub issues, PRs or repos from a session.",
-      "where": "github@claude-plugins-official",
-      "state": "installed",
-      "tokens": 73,
-      "last_reviewed": "2026-10-11"
     },
     {
       "id": "humanizer",
@@ -1385,17 +1286,6 @@
       "last_reviewed": "2026-10-18"
     },
     {
-      "id": "playwright",
-      "type": "tool",
-      "kind": "plugin",
-      "summary": "Browser automation MCP server by Microsoft: navigate, click, fill forms, take screenshots, run end-to-end flows.",
-      "use_when": "When a change needs checking in a real browser, or an end-to-end test.",
-      "where": "playwright@claude-plugins-official",
-      "state": "installed",
-      "tokens": 84,
-      "last_reviewed": "2026-10-11"
-    },
-    {
       "id": "plugin-experience-design",
       "type": "tool",
       "kind": "skill",
@@ -1405,17 +1295,6 @@
       "state": "installed",
       "tokens": 111,
       "last_reviewed": "2026-11-08"
-    },
-    {
-      "id": "presentation-craft",
-      "type": "tool",
-      "kind": "plugin",
-      "summary": "Retired standalone presentation plugin, superseded by Agentic Workflow presentation skills.",
-      "use_when": "Historical reference only; new installs use agentic-workflow (Claude Code and ChatGPT editions).",
-      "where": "presentation-craft@ogfrench",
-      "state": "retired",
-      "tokens": 85,
-      "last_reviewed": "2026-11-13"
     },
     {
       "id": "presentation-design",
@@ -1473,17 +1352,6 @@
       "last_reviewed": "2026-11-14"
     },
     {
-      "id": "serena",
-      "type": "tool",
-      "kind": "plugin",
-      "summary": "Semantic code analysis MCP server: symbol-level navigation and refactoring via language servers.",
-      "use_when": "When searching a large codebase by symbol instead of by text.",
-      "where": "serena@claude-plugins-official",
-      "state": "installed",
-      "tokens": 76,
-      "last_reviewed": "2026-10-11"
-    },
-    {
       "id": "session-continuity",
       "type": "tool",
       "kind": "skill",
@@ -1493,17 +1361,6 @@
       "state": "installed",
       "tokens": 112,
       "last_reviewed": "2026-10-18"
-    },
-    {
-      "id": "superpowers",
-      "type": "tool",
-      "kind": "plugin",
-      "summary": "Brainstorming, subagent-driven development with built-in review, systematic debugging, red/green TDD, and skill authoring.",
-      "use_when": "When starting a feature, debugging, or writing a new skill.",
-      "where": "superpowers@claude-plugins-official",
-      "state": "installed",
-      "tokens": 84,
-      "last_reviewed": "2026-10-11"
     },
     {
       "id": "test-strategy",
@@ -1528,17 +1385,6 @@
       "last_reviewed": "2026-10-12"
     },
     {
-      "id": "typescript-lsp",
-      "type": "tool",
-      "kind": "plugin",
-      "summary": "TypeScript and JavaScript language server for code intelligence.",
-      "use_when": "When navigating or refactoring a TypeScript or JavaScript codebase.",
-      "where": "typescript-lsp@claude-plugins-official",
-      "state": "installed",
-      "tokens": 73,
-      "last_reviewed": "2026-10-11"
-    },
-    {
       "id": "visual-loop",
       "type": "tool",
       "kind": "skill",
@@ -1548,17 +1394,6 @@
       "state": "installed",
       "tokens": 93,
       "last_reviewed": "2026-10-12"
-    },
-    {
-      "id": "visual-restraint",
-      "type": "tool",
-      "kind": "skill",
-      "summary": "Retired separate visual review skill; guidance consolidated into visual-loop.",
-      "use_when": "Historical reference; use visual-loop for visual and editorial audits.",
-      "where": "plugins/agent-workflow/skills/visual-loop",
-      "state": "retired",
-      "tokens": 78,
-      "last_reviewed": "2026-11-13"
     },
     {
       "id": "2026-10-11-a-magnitude-is-not-a-switch",

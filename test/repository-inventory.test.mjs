@@ -22,7 +22,7 @@ test("Product Passport skills inventory matches actual source", () => {
 
 test("Product Passport configured plugin inventory matches setup file", () => {
   const doc = read("docs/product-passport/inventory.md");
-  const section = doc.split("## Configured Claude Code plugins (12)")[1]?.split("## Other agent, instructions and configuration")[0] ?? "";
+  const section = doc.split("## Configured Claude Code plugins (0)")[1]?.split("## Other agent, instructions and configuration")[0] ?? "";
   const displayed = [...section.matchAll(/^\| `([^`]+)` \|/gm)].map((m) => m[1]).sort();
   const configured = read("user/plugins.txt").split(/\r?\n/)
     .map((line) => line.trim()).filter((line) => line && !line.startsWith("#")).sort();

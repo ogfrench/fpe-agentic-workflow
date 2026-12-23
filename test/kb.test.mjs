@@ -24,7 +24,7 @@ test("generated files are up to date (node scripts/build-kb.mjs)", () => {
 
 test("index.jsonl has one parseable line per node, and every edge target exists", () => {
   const lines = fs.readFileSync(path.join(ROOT, "kb/index.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
-  assert.equal(lines.length, kb.practices.length + kb.tools.length + kb.learnings.length);
+  assert.equal(lines.length, kb.practices.length + kb.tools.filter(t => t.state === "installed" && t.where.startsWith("plugins/agent-workflow/")).length + kb.learnings.length);
   const ids = new Set(lines.map((l) => l.id));
   assert.equal(ids.size, lines.length, "duplicate ids across practices and learnings");
   for (const p of lines.filter((l) => l.type === "practice")) {

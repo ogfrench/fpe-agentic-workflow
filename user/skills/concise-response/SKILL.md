@@ -1,12 +1,12 @@
 ---
-name: caveman
+name: concise-response
 description: >-
-  Personal terse-response mode. Invoke /caveman when you want shorter answers
+  Personal terse-response mode. Invoke /concise-response when you want shorter answers
   while preserving essential technical facts, caveats and exact commands.
 disable-model-invocation: true
 ---
 
-# Caveman: terse output, not less rigor
+# Concise response: terse output, not less rigor
 
 Apply to responses in this conversation until the user changes the style.
 

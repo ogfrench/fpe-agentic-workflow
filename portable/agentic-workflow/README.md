@@ -1,6 +1,6 @@
 # Agentic Workflow for ChatGPT
 
-**Full portable edition, v2027.1.3.** Source: [ogfrench/fpe-agentic-workflow](https://github.com/ogfrench/fpe-agentic-workflow).
+**Full portable edition, v2027.1.4.** Source: [ogfrench/fpe-agentic-workflow](https://github.com/ogfrench/fpe-agentic-workflow).
 
 This package provides the 22 source-owned engineering, story and design skills from the Claude Code edition of `agentic-workflow`, and the curated public engineering-practice knowledge base. All skills retain their owning source guidance and supporting references. A short ChatGPT host-adapter contract is injected into the Claude-derived skills to prevent claiming unavailable tools or runtime features.
 
@@ -26,10 +26,10 @@ Knowledge consists of source-linked, curated engineering practices and their pub
 
 ### Version and deprecation
 
-`agentic-workflow` v2027.1.3 supersedes **ChatGPT Workflow Lite** v1.12.0 and the legacy personal `ogfrench-workflow` v0.1.1 **for ChatGPT**. Lite is historical and is not distributed or migrated by this edition. The Claude Code edition of `agentic-workflow` (named `claude-workflow` through 2026.11.3) shares this release number, but is packaged separately and requires its own host verification.
+`agentic-workflow` v2027.1.4 supersedes **ChatGPT Workflow Lite** v1.12.0 and the legacy personal `ogfrench-workflow` v0.1.1 **for ChatGPT**. Lite is historical and is not distributed or migrated by this edition. The Claude Code edition of `agentic-workflow` (named `claude-workflow` through 2026.11.3) shares this release number, but is packaged separately and requires its own host verification.
 
 ### Building and testing
 
-Run `python3 -m unittest discover -s test -p test_agentic_workflow_chatgpt.py`, then `python3 scripts/package_agentic_workflow_chatgpt.py`. The build uses the checked-in canonical source, fails on missing skills or linked support files, keeps an integrity manifest and creates a reproducible ZIP. From the next GitHub release after `v2026.11.9`, obtain the versioned ChatGPT ZIP and shared `SHA256SUMS.txt` from GitHub Releases. Verify the digest, then create or update the same-identity plugin privately through ChatGPT Plugin Creator. Inspect installed version, all 22 skills and a real repository task. The public archive does not publish the ChatGPT account plugin. Claude Code installation is separate: use `bash setup-user.sh` from the reviewed repository checkout and inspect `claude plugin list`.
+Run `python3 -m unittest discover -s test -p test_agentic_workflow_chatgpt.py`, then `python3 scripts/package_agentic_workflow_chatgpt.py`. The build uses the checked-in canonical source, fails on missing skills or linked support files, keeps an integrity manifest and creates a reproducible ZIP. From the next GitHub release after `v2026.11.9`, obtain the versioned ChatGPT ZIP and shared `SHA256SUMS.txt` from GitHub Releases. Verify the digest, then create or update the same-identity plugin privately through ChatGPT Plugin Creator. Inspect installed version, all 22 skills and a real repository task. The public archive does not publish the ChatGPT account plugin. Claude Code installation is separate: use `bash setup-user.sh` from an explicitly reviewed local checkout and verify the installed local skill files. No task-time remote skill loading or external plugin installation is supported.
 
 No public directory submission or share permission is implied.

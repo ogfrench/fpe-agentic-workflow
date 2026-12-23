@@ -1,12 +1,12 @@
 ---
-name: ponytail
+name: minimal-change
 description: >-
-  Personal minimal-solution engineering mode. Invoke /ponytail when you want
+  Personal minimal-solution engineering mode. Invoke /minimal-change when you want
   the smallest correct implementation without unnecessary abstractions.
 disable-model-invocation: true
 ---
 
-# Ponytail: minimal change, complete correctness
+# Minimal change: minimal change, complete correctness
 
 Apply to implementation tasks in this conversation until the user changes the mode.
 
