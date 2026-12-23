@@ -31,29 +31,9 @@ rewriting `main`.
 
 ## How knowledge moves here
 
-To find something, start at `kb/INDEX.md`, then `grep -i <term> kb/index.jsonl`, then open the
-one card you need. Do not read the whole tree.
+Search `kb/index.jsonl` from `kb/INDEX.md`; open only relevant cards. Use `learning-loop` for capture, curation, promotion, harvest and retirement. See the [maintainer guide](docs/maintainers-guide.md#learnings-and-practices).
 
-```
-learning (raw) -> practice (curated) -> promoted (a skill, agent, hook, command, plugin...) -> retired
-```
-
-- **A learning** is one dated note in `learnings/`: what happened, why, what to do instead,
-  and the evidence. Raw, cheap to write, never synced to other repos. Template and statuses
-  in `learnings/README.md`.
-- **A practice** is a curated rule, one node file in `kb/practices/`: a one-line summary, the
-  reason, and edges to the learnings it came from. `node scripts/build-kb.mjs` generates the
-  rest: the topic files of the `best-practices` skill (synced into every repo and installed
-  on the laptop), the per-stack bundles, `kb/index.jsonl` and `kb/INDEX.md`. Never edit
-  generated files; edit the node and rebuild.
-- **A tool** is a node in `kb/tools/` for each installed plugin, skill and agent: what it is
-  and when to reach for it. A promotion adds one. `node --test` fails if one is missing.
-- **A stack tag** on a practice (`kb/_vocab.json`) decides which repos get it. Use `any`
-  unless the lesson holds on one stack alone.
-- **A promotion** turns a practice into something Claude runs or loads by itself. The ladder
-  below says which.
-
-The `learning-loop` skill does the capturing, curating, promoting and harvesting. Use it.
+Raw learnings live in `learnings/` and are never synced. Edit practices in `kb/practices/`, then run `node scripts/build-kb.mjs`; never edit its generated bundles, index or topic files. Each installed tool needs a `kb/tools/` node. Stack tags in `kb/_vocab.json` govern distribution; use `any` unless stack-specific.
 
 ## The promotion ladder
 
@@ -73,51 +53,19 @@ Pick the lightest form that does the job.
 
 ## Architecture and evaluation gate
 
-Begin with the main agent using on-demand skills and tools. Do not promote a
-recurring topic into a subagent simply because it has a specialist name.
-Before a new skill or agent ships, write positive, negative and ambiguous
-routing cases, then compare end-to-end task quality with the component absent.
-Fold one subagent at a time, keep it if the simpler version regresses, and
-preserve independent reviewers when they catch errors the main loop misses.
-See `docs/claude-practices-2026-10.md` for the dated evidence and audit.
+Default to native reasoning, one main agent and on-demand skills. Before promoting a skill or agent, compare end-to-end outcomes with the component absent, including positive, negative and ambiguous routing cases. Fold one subagent at a time; retain independent reviewers that catch real failures. See [the dated evaluation](docs/claude-practices-2026-10.md).
 
 ## Repository progress
 
-For substantive work, use the existing PR template and the `session-continuity`
-skill. Keep the active PR authoritative; trivial tasks need no separate planning
-artifact unless a project rule requires one. Preserve the affected product map
-and exact-revision proof in the same PR.
+For substantive work, use the existing PR template and `session-continuity`; the active PR is authoritative. Routine changes need no separate planning artifact unless required.
 
 ## DUNE paved-path contract
 
-For substantive work, use the Product Passport to navigate, then inspect actual source, dependencies and tests. Change the canonical owning implementation, add a regression and verify meaningful behavior. Reconcile the map only after evidence; record `map unchanged` with a reason when appropriate. Prefer types, contracts and focused dependency guards over blanket prohibitions or duplicate state. See `docs/dune.md`. A passing path validator is not proof of a user journey.
+Use the [Product Passport](docs/product-passport/README.md) to navigate, then verify actual source, dependencies and tests. Change the canonical owner, verify behavior and relevant failure cases, and reconcile affected map entries and exact-revision proof in the same PR, or record `map unchanged` with a reason. Seed a small map if one is missing. Never change code to satisfy a stale map or treat path validation as runtime proof. Keep private maps and evidence in their owning repos. See [DUNE](docs/dune.md).
 
 ## Code-first, comment-free default
 
-Working code, focused tests, and observed product behavior come before plans, comments, or documentation. Do not add explanatory code comments; remove obsolete or redundant comments from code you are already editing. Keep required legal notices, compiler/linter directives, and rare explanations of external constraints that cannot be expressed in code or tests. Never delete an important warning just to satisfy style.
-
-Internal documentation is an index, not an alternative implementation. Update only changed entrypoints, real contracts, or operational instructions; avoid duplicated status, speculative diagrams, churn, and new documents unless necessary. Explicitly requested user-facing documentation is different: write it to serve its reader. Prefer deterministic checks and regressions over new policy prose.
-
-## Product maps and passports
-
-A product map is an index of user capabilities, real entry points, implementation owners,
-runtime boundaries and verification paths. It is not a substitute for reading code.
-For work in this repository, keep its own maps current. The shared Product Passport
-skill defines the contract for downstream products, and each product repository
-owns its private map and proof.
-
-**Maintenance is required for product-facing changes.** For a feature addition, change,
-removal, regression fix, API or plugin integration change, data ownership change, or
-release task, inspect affected feature paths in code and the current product map.
-Update the affected map in the same PR after implementing and verifying the change.
-Seed a small map if one is missing; do not invent a complete feature inventory.
-When a change has no product impact, state `map unchanged` with a reason.
-If source cannot be inspected, label claims `not inspected` and report the blocker.
-
-Do not modify source to satisfy an outdated map, claim runtime tests from documentation,
-or copy a private project's name, route, screenshot, code or evidence into this public repo.
-This rule also belongs in each product repo's Claude instructions so it applies during
-ordinary coding tasks, whether or not the skill is selected.
+Prefer working code, tests and enforceable contracts over explanatory prose. No explanatory code comments by default; remove redundant comments in touched code. Preserve legal notices, tool directives and essential non-obvious external constraints. Internal documentation is short navigation and real contracts; requested user-facing documentation is different.
 
 ## Rules for edits
 
@@ -136,7 +84,7 @@ ordinary coding tasks, whether or not the skill is selected.
 
 ## Always-shippable default branch
 
-Keep `main` releasable at every merge. This is a delivery requirement, not a claim that every historical revision is already healthy or deployed. Incomplete work stays on a draft PR or isolated branch. Before merging, inspect the final source diff, validate actual user and install/sync paths affected by the change, and require exact-head CI plus relevant negative cases. Track broken or missing host acceptance explicitly rather than implying success from metadata or static tests. Never bypass failing gates, weaken privacy checks, or claim a source merge automatically installed, synchronized, deployed or released a plugin. Reconcile the Product Passport map and PR checklist in the same change; preserve the existing release and permission boundaries.
+Keep incomplete work in a draft PR or isolated branch. Before merge, verify the final diff, exact-head CI and affected user, install and sync paths, including relevant negative cases. Missing host acceptance stays open; a merge is not installation, sync, deployment or release. Preserve required privacy, release and permission gates.
 
 <!-- agentic-workflow:standing-instructions:start -->
 ## Agentic Workflow: standing instructions
