@@ -102,11 +102,11 @@ test("dual standalone entrypoints receive identical recovery guidance and preser
   assert.deepEqual(snapshot(target), first);
 });
 
-test("sync preserves unrelated settings and retires its managed remote marketplace", () => {
+for (const repo of ["ogfrench/fpe-agentic-workflow", "ogfrench/agentic-coding-setup"]) test(`sync retires managed remote marketplace ${repo} without changing unrelated settings`, () => {
   const t = tmp();
   write(path.join(t, ".claude/settings.json"), {
     extraKnownMarketplaces: {
-      ogfrench: { source: { source: "github", repo: "ogfrench/fpe-agentic-workflow" }, autoUpdate: true, pinned: "preserved" },
+      ogfrench: { source: { source: "github", repo }, autoUpdate: true, pinned: "preserved" },
       personal: { source: { source: "github", repo: "another-owner/another-marketplace" }, autoUpdate: true },
     },
     enabledPlugins: { "superpowers@claude-plugins-official": false },
