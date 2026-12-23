@@ -66,8 +66,8 @@ a permanent orchestration tier or pretend the host can spawn agents.
 ## When delegation is justified
 
 - Pick the cheapest **currently available** model that passes the test cases.
-  Account models and effort settings change; inspect `/model` instead of
-  assuming fixed Haiku/Sonnet/Opus capabilities.
+  Account models and effort settings change; inspect the host's available models
+  and actual evaluation results rather than assuming fixed capabilities.
 - Hand off a bounded brief: owner, base SHA, outcome, writable paths, decisions,
   allowed commands, non-goals, proof, budget, stop condition and report format.
 - Keep independent reviews read-only and restrict commands. The

@@ -496,7 +496,7 @@
     {
       "id": "claim-shared-work-atomically",
       "type": "practice",
-      "summary": "Claim shared work in one step.",
+      "summary": "When workers compete for shared jobs, claim the work in one atomic step.",
       "concern": "data",
       "stack": [
         "any"
@@ -504,7 +504,7 @@
       "severity": "must",
       "status": "active",
       "seen": 1,
-      "tokens": 119,
+      "tokens": 130,
       "last_verified": "2026-10-11",
       "derived_from": [
         "2026-10-11-claim-shared-state-atomically"
@@ -518,7 +518,7 @@
     {
       "id": "no-whole-row-writes",
       "type": "practice",
-      "summary": "No whole-row writes from a stale read.",
+      "summary": "For shared persisted records, do not write an entire row from a stale read.",
       "concern": "data",
       "stack": [
         "any"
@@ -526,7 +526,7 @@
       "severity": "must",
       "status": "active",
       "seen": 1,
-      "tokens": 127,
+      "tokens": 136,
       "last_verified": "2026-10-11",
       "derived_from": [
         "2026-10-11-whole-row-orm-writes-revert-saves"
@@ -647,7 +647,7 @@
     {
       "id": "one-client-payload-builder",
       "type": "practice",
-      "summary": "One function builds every client payload, and it strips solutions for every type.",
+      "summary": "For quizzes and assessments, use one client-payload builder that strips solutions for every type.",
       "concern": "security",
       "stack": [
         "any"
@@ -655,7 +655,7 @@
       "severity": "must",
       "status": "active",
       "seen": 1,
-      "tokens": 87,
+      "tokens": 91,
       "last_verified": "2026-10-11",
       "derived_from": [
         "2026-10-11-strip-solutions-from-client-payloads"

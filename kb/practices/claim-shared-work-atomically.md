@@ -1,7 +1,7 @@
 ---
 id: claim-shared-work-atomically
 type: practice
-summary: Claim shared work in one step.
+summary: When workers compete for shared jobs, claim the work in one atomic step.
 concern: data
 stack: [any]
 severity: must
