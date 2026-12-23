@@ -34,8 +34,8 @@ before adding prose. Extend existing guidance before creating another document.
 A user-specified code-style default is policy, not empirical defect evidence.
 
 **Abstract before promoting:** name the invariant across source, transformation
-and output. Extend the owning skill and regressions; add a specialist only for
-distinct recurring tasks with routing evidence.
+and output. Extend an existing owning skill and its regressions when possible; add a
+specialist only for distinct recurring tasks with routing evidence.
 
 **Worth a learning:** costly errors, classes of bugs, tool quirks, user corrections,
 and disproved assumptions. Keep repo-specific facts in canonical project instructions; do not duplicate practices.
