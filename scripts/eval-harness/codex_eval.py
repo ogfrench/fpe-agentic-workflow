@@ -9,19 +9,17 @@ import isolation
 ROOT=Path(__file__).resolve().parents[2]
 ARMS=('A','C','E','F')
 TREATMENTS=json.loads(Path(__file__).with_name('sympy_treatments.json').read_text())
-MATRIX_ARMS=tuple(f'{a}-{t}' for a in 'ABCELF' for t in ('off','rules','upstream'))
-NATIVE_ARMS=tuple(f'{a}-native' for a in 'ABCELF')
+MATRIX_ARMS=tuple(f'{a}-{t}' for a in 'ABCELF' for t in ('off','rules'))
 SKILL_ARMS={'B-dl':'delivery-loop','B-ts':'test-strategy','B-sc':'session-continuity'}
-CLAUDE_ARMS=ARMS+MATRIX_ARMS+NATIVE_ARMS+tuple(SKILL_ARMS)
-PONYTAIL_ROOT=Path(os.environ.get('AW_PONYTAIL_ROOT','/nonexistent'))
+CLAUDE_ARMS=ARMS+MATRIX_ARMS+tuple(SKILL_ARMS)
 
 def matrix_files(arm):
     if arm in SKILL_ARMS:
         base=matrix_files('B-off')
         keep={k:v for k,v in matrix_files('L-off').items() if k.startswith('.agents/skills/') and Path(k).parent.name==SKILL_ARMS[arm]}
         return {**base,**keep}
+    if arm not in MATRIX_ARMS: raise ValueError('Retired or unknown evaluation treatment')
     a,t=arm.split('-')
-    t='off' if t=='native' else t
     return {k:TREATMENTS['texts'][h] for k,h in TREATMENTS['arms'][a][t].items()}
 CONFIG=Path(__file__).with_name('host_configs.json')
 HOSTS=json.loads(CONFIG.read_text())
@@ -30,10 +28,7 @@ FPE_RULE='Frame first: state the outcome and the proof you will accept. Propose 
 def sha(text): return hashlib.sha256(text.encode()).hexdigest()
 
 def instructions(arm,root=ROOT,repo=None,task='lite-sympy-20049'):
-    if arm in MATRIX_ARMS+NATIVE_ARMS+tuple(SKILL_ARMS):
-        if arm.endswith('-upstream') and task!='lite-sympy-20049':
-            base=matrix_files(arm.split('-')[0]+'-off').get('AGENTS.md','')
-            return base+(upstream_text(repo) if repo is not None else '\n[captured at task start]')
+    if arm in MATRIX_ARMS+tuple(SKILL_ARMS):
         return matrix_files(arm).get('AGENTS.md','')
     kernel='\n\n'.join((root/p).read_text().strip() for p in ('project/standing-instructions.md','user/rules/pr-progress.md'))+'\n'
     return {'A':'','C':kernel,'E':FPE_RULE,'F':kernel+'\n'+FPE_RULE}[arm]
@@ -181,33 +176,6 @@ def reduced_env(home,scratch):
     env.update(TMPDIR=str(scratch))
     return env
 
-def hook_worker(home,repo):
-    state=home/'ponytail-state';state.mkdir()
-    (state/'claude').mkdir();(state/'claude'/'.ponytail-statusline-nudged').write_text('')
-    node=Path(shutil.which('node')).resolve()
-    runtime=[path for path in dict.fromkeys((node.parent.parent,Path('/usr'))) if path.exists()]
-    worker=home/'hook-worker.sh'
-    binds=' '.join(f'--ro-bind {q} {q}' for q in (*runtime,PONYTAIL_ROOT,repo))
-    worker.write_text('#!/bin/sh\nexec bwrap --unshare-all --die-with-parent --new-session --ro-bind /usr /usr --symlink usr/bin /bin --ro-bind /lib /lib --ro-bind /lib64 /lib64 --proc /proc --dev /dev --tmpfs /tmp '+binds+f' --bind {state} {state} --chdir {repo} -- /usr/bin/env -i PATH={node.parent}:/usr/bin PONYTAIL_HIDE_STATUS=1 HOME={state} XDG_CONFIG_HOME={state}/xdg CLAUDE_CONFIG_DIR={state}/claude CLAUDE_PLUGIN_ROOT={PONYTAIL_ROOT} CLAUDE_PROJECT_DIR={repo} {node} {PONYTAIL_ROOT}/hooks/"$1"\n')
-    worker.chmod(0o755)
-    return worker
-
-def upstream_text(repo):
-    with tempfile.TemporaryDirectory(prefix='ponytail-upstream-') as tmp:
-        worker=hook_worker(Path(tmp),repo)
-        stdin=json.dumps({'hook_event_name':'SessionStart','source':'startup','cwd':str(repo)})
-        p=subprocess.run([str(worker),'ponytail-activate.js'],input=stdin,capture_output=True,text=True,timeout=30)
-        if p.returncode or 'PONYTAIL MODE ACTIVE' not in p.stdout: raise RuntimeError('upstream text capture failed')
-        return '\n'+p.stdout
-
-def native_hooks(home,repo):
-    worker=hook_worker(home,repo)
-    def entry(script,matcher=None):
-        e={'hooks':[{'type':'command','command':f'{worker} {script}','timeout':15}]}
-        if matcher: e['matcher']=matcher
-        return e
-    return {'hooks':{'SessionStart':[entry('ponytail-activate.js','startup|resume|clear|compact')],'UserPromptSubmit':[entry('ponytail-mode-tracker.js')]}}
-
 def claude_env(home,scratch,credential):
     env=clean_env(home)
     env.update(TMPDIR=str(scratch),ANTHROPIC_API_KEY=credential,CLAUDE_CODE_SUBPROCESS_ENV_SCRUB='1')
@@ -224,7 +192,6 @@ def invoke_claude(args, prompt, text, base, repo, session):
     if getattr(args,'reduced_isolation',False):
         settings=home/'settings.json'
         config={'sandbox':{**CLAUDE_SANDBOX['sandbox'],'filesystem':{'denyRead':['/root','/home']}}}
-        if getattr(args,'native',False): config.update(native_hooks(home,repo))
         settings.write_text(json.dumps(config))
         found=Path(shutil.which(HOSTS['claude']['executable']))
         argv=command('claude',args.model,args.effort,prompt,text,settings=settings)
@@ -341,7 +308,7 @@ def run_cell(task,arm,rnd,args,dest):
             git_configs = {str(path): (path/'.git'/'config' if (path/'.git').is_dir() else path/'config').read_text()
                            for path in base.iterdir() if path.name.startswith('fixture')}
             row['fixture_initial_head'] = before
-            text=instructions(arm,repo=repo,task=task);args.skills={Path(k).parent.name:v for k,v in matrix_files(arm).items() if k.startswith('.agents/skills/')} if arm in MATRIX_ARMS+NATIVE_ARMS+tuple(SKILL_ARMS) else {};args.native=arm in NATIVE_ARMS
+            text=instructions(arm,repo=repo,task=task);args.skills={Path(k).parent.name:v for k,v in matrix_files(arm).items() if k.startswith('.agents/skills/')} if arm in MATRIX_ARMS+tuple(SKILL_ARMS) else {}
             prompts=session_prompts(t.prompt,horizon) if horizon else (t.prompt,)
             if horizon:
                 meta={'horizon':horizon}

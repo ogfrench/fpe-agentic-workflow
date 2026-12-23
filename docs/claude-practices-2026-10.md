@@ -1,5 +1,7 @@
 # Claude Code practices audit, October 28, 2026
 
+**Historical record only.** External skill installations and third-party executable evaluation treatments are retired. Do not follow historical setup commands or rerun those treatments. The records below are preserved for provenance and audit.
+
 Scope: the public repository's first-party skills, documented third-party plugins,
 subagent, session setup, knowledge pipeline and tool selection. Sources are
 upstream documentation, not a claim that this repository has benchmarked the

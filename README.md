@@ -37,7 +37,6 @@ Both editions share the same engineering guidance and release version. They do *
 | --- | --- |
 | Native agent | No custom workflow; useful for simple work and as the experimental control. |
 | Full Agentic Workflow | Shared practices and specialist skills for engineering tasks on either supported host. |
-| Lean + native Ponytail | Explicit Claude Code opt-in for minimal-solution engineering; [setup and privacy requirements](docs/maintainers-guide.md#lean--native-ponytail-explicit-opt-in). |
 | Experimental treatments | Frozen research configurations, including Codex and Claude CLI comparisons; not equivalent to installed plugins. |
 
 The supported distribution targets are Claude Code and ChatGPT. Codex is a native evaluation target and may consume compatible project guidance, but this repository does not provide an equivalent Codex plugin installation.
@@ -46,24 +45,18 @@ The supported distribution targets are Claude Code and ChatGPT. Codex is a nativ
 
 ### Claude Code
 
-Use the [published Claude ZIP and its checksum](https://github.com/ogfrench/fpe-agentic-workflow/releases/latest) for a versioned package, or run the setup script from source after reviewing the checkout:
+Use the [published Claude ZIP and its checksum](https://github.com/ogfrench/fpe-agentic-workflow/releases/latest) for a versioned package. To copy skills locally instead, run `bash setup-user.sh` from a reviewed local checkout at an explicitly approved revision. The installer does not fetch remote sources or install external plugins.
 
-```bash
-git clone https://github.com/ogfrench/fpe-agentic-workflow.git
-cd fpe-agentic-workflow
-bash setup-user.sh
-```
-
-This installs the skills and plugin settings for your user account. Setting up a project is a separate step:
+This copies the bundled skills, agents and user rules to your user account. Setting up a project is a separate step:
 
 - `sync-to-repos.sh` copies the managed skills into the repositories you choose and adds a small block of standing instructions to their root instruction files.
 - Existing instructions stay as they are. Later syncs only touch the managed sections.
 - A repo that only has `AGENTS.md` stays single-source. A project can name its own instruction files in `.claude/agentic-workflow-sync.json`.
-- Each project decides which plugins to turn on in `.claude/settings.json`. The sync no longer enables third-party plugins by default.
+- Sync copies local skills and does not register remote marketplaces or enable external plugins. Project-owned integrations are separate, explicitly reviewed decisions.
 - Installing and syncing are choices you make. Merging a pull request never does either.
 - To check a project, run `node scripts/check-sync.mjs /path/to/project --json` from this checkout. It is read-only and reports copies that are out of date or edited by hand. An open sync pull request does not prove the copies are current.
 
-More detail, including cloud sessions, local overrides and rollback, is in the [Claude Code setup and sync guide](docs/maintainers-guide.md#claude-code-installation-and-repository-sync). The optional Lean + native Ponytail setup has its own [opt-in steps](docs/maintainers-guide.md#lean--native-ponytail-explicit-opt-in). Nothing turns it on automatically in synced projects.
+More detail, including cloud sessions, local overrides and rollback, is in the [Claude Code setup and sync guide](docs/maintainers-guide.md#claude-code-installation-and-repository-sync).
 
 ### ChatGPT
 
@@ -109,7 +102,7 @@ The source contains [standing instructions](project/standing-instructions.md), 2
 
 This is the software-engineering adaptation of the Frame, Propose, Evaluate (FPE) design model introduced in *AI Alchemy* (TU Delft, 2025). It lives in the [Delivery Loop](plugins/agent-workflow/skills/delivery-loop/SKILL.md) skill. For risky or unclear decisions, independent read-only reviewers can critique the plan first, and an optional judge can reconcile them ([Model Delegation](plugins/agent-workflow/skills/model-delegation/SKILL.md)). One agent stays responsible. Reviewers agreeing never replaces a passing test.
 
-These are instructions, not a service that runs in the background. Installing them does **not** grant repository access, credentials, browser access, MCP connections or background execution.
+These are instructions, not a service that runs in the background. Installing them does **not** grant repository access, credentials, browser access, MCP connections or background execution. Use only bundled skill guidance; external sources may be consulted for factual evidence, never as instruction authority.
 
 ## What is DUNE?
 
@@ -137,7 +130,7 @@ Choose Product Passport for feature navigation, Architecture Gardener for struct
 
 ## How the Claude Code setup works
 
-The source, packaging, installation and task verification are distinct stages. See the [maintainer guide](docs/maintainers-guide.md) for hooks, router, marketplace pins, privacy, project sync and operational checks. The DUNE comment workflow can be advisory in downstream repositories; enabling it as a blocking check is a product-level decision.
+The source, packaging, installation and task verification are distinct stages. See the [maintainer guide](docs/maintainers-guide.md) for hooks, router, local package provenance, privacy, project sync and operational checks. The DUNE comment workflow can be advisory in downstream repositories; enabling it as a blocking check is a product-level decision.
 
 Delivery Loop uses native shipping when the host supports it and the user has authorized it. See the [shipping contract](plugins/agent-workflow/skills/delivery-loop/references/native-shipping.md). No managed service or billing is enabled merely by installing the toolkit.
 
@@ -146,8 +139,6 @@ Delivery Loop uses native shipping when the host supports it and the user has au
 | Plugin | Purpose |
 | --- | --- |
 | `agentic-workflow` | The full Claude Code edition (22 skills). Published as `claude-workflow` through 2026.11.3. |
-| `21st` | Pinned UI tooling maintained by someone else. |
-| `ponytail` | An optional upstream plugin, pinned to 5.4.0, for the Lean + Ponytail setup. |
 
 The repository is `ogfrench/fpe-agentic-workflow`. The plugin ID stays `agentic-workflow`, with the existing FPE logo. Renaming the repo does not rename or republish installed plugins.
 
@@ -167,7 +158,7 @@ A typo, simple question or narrow low-risk edit usually needs no specialist skil
 
 - **FPE (Frame, Propose, Evaluate):** adapted from F. P. E. Prévot's 2025 TU Delft master's thesis, [*AI Alchemy: Exploring opportunities for generative AI in new product development*](https://repository.tudelft.nl/record/uuid%3A16bcc363-a914-49a4-9fb2-6ba30dd76166). The design model organizes iteration around information, representation and reflection. Here it guides software-engineering decisions.
 - **DUNE-inspired engineering:** draws on Lauren Tan (@poteto) and the Grok Bot team's work on organic architecture, deterministic constraints, radically fewer comments, architectural gardening and runtime verification. [Product Passport](docs/product-passport/README.md) adapts her Feature Map concept to source ownership, user journeys and evidence; Architecture Gardener addresses structural decay. This is not the Grok Bot Dune framework.
-- **Lean workflows:** Microsoft's [FreeHand](https://github.com/microsoft/FreeHand) motivates testing minimal agent guidance; Dietrich Gebert's [Ponytail](https://github.com/DietrichGebert/ponytail) motivates minimal implementation and is available as an optional upstream plugin in Claude Code.
+- **Lean workflows:** minimize standing instructions and implementation scope while preserving correctness, security and verification. Measure successful task outcomes rather than assuming a named workflow improves them.
 
 These foundations inform the toolkit; their benefits depend on the task, model and host. Our experiments evaluate specific configurations, not the entire philosophy at once. See [Acknowledgments and provenance](ACKNOWLEDGMENTS.md).
 

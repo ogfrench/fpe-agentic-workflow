@@ -8,10 +8,8 @@ Agentic Workflow combines an academic design model, published engineering approa
 | Lauren Tan (@poteto) and the Grok Bot engineering team, [All Code Is Slop (Except Mine)](https://ai.engineer/code/2026/talks/lauren-tan) | Dune's architecture-first approach, canonical paths, deterministic checks, architectural gardening, and a near-ban on comments. Our DUNE engineering contract and Architecture Gardener adapt these ideas; they do not contain or reproduce Grok Bot's internal Dune framework. |
 | Lauren Tan, [The verification skill and the feature map](https://x.com/poteto/status/2082874054483255805) ([transcript mirror](https://poteto.fyi/en/prompts/the-verification-skill-and-the-feature-map/)) and [The Complete Guide to pstack, Part 1](https://poteto.fyi/en/articles/the-complete-guide-to-pstack-pt-1/) | Feature navigation and verification from the user's perspective, maintained as the product changes. Product Passport adapts these concepts and extends the map to source ownership, dependencies and release evidence. |
 | Microsoft, [FreeHand](https://github.com/microsoft/FreeHand) | Minimal agent harness and model autonomy; informs evaluation of lean standing instructions. Agentic Workflow is not the FreeHand runtime. |
-| Dietrich Gebert, [Ponytail](https://github.com/DietrichGebert/ponytail) | Minimal-solution engineering; optional pinned upstream Claude Code plugin in the Lean + native Ponytail profile. |
 | [blader/humanizer](https://github.com/blader/humanizer) and [Wikipedia's WikiProject AI Cleanup](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing) | Humanizer skill and its catalog of AI writing patterns. The repository's Humanizer skill declares MIT licensing; preserve upstream notices and verify the exact imported revision and license text before any consolidation. |
 | Cerebras, [How We Built Our Knowledge Base](https://www.cerebras.ai/blog/how-we-built-our-knowledge-base) | Published architecture reference for the Knowledge Base Builder skill; see its local sources reference for interpretation and limitations. |
-| [21st.dev](https://github.com/21st-dev/claude-code-plugin) | Pinned third-party UI plugin integration, distinct from the project's own skills. |
 
 ## Project contribution
 
@@ -19,7 +17,7 @@ Agentic Workflow adapts these ideas into standing instructions, specialist skill
 
 ## Attribution and maintenance
 
-- Credit published ideas at their point of use; distinguish inspiration, adaptation and imported code.
+- Keep published-idea attribution and required license notices in provenance records; distinguish inspiration, adaptation and imported code. Historical references are not task instructions.
 - Preserve upstream copyright and license notices. Consult the pinned upstream revision and the applicable license before redistributing or modifying third-party software.
 - Do not infer direct copying or historical priority solely from conceptual similarity or a later publication. The sources above explain the intellectual relationships; exact import history and the remaining skill-level provenance need separate review.
 - Keep the README concise; maintain this record and relevant canonical references when sources or integrations change.

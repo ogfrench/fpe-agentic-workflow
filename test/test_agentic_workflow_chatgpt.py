@@ -211,15 +211,24 @@ class FullChatGPTWorkflowTest(unittest.TestCase):
 
     def test_existing_reference_links_are_packaged(self) -> None:
         files = build_files()
-        for path, content in files.items():
-            if not re.fullmatch(r"skills/[^/]+/SKILL\.md", path):
-                continue
-            text = content.decode("utf-8")
-            for link in re.findall(r"\]\(([^)]+\.md)\)", text):
-                if link.startswith(("http://", "https://", "../", "/")):
-                    continue
-                referenced = str(Path(path).parent / link)
-                self.assertIn(referenced, files, f"Broken linked resource: {path} -> {link}")
+        BUILD["validate_skill_references"](files)
+        self.assertIn("skills/plugin-experience-design/references/host-capability-standards.md", files)
+
+    def test_skill_reference_validation_rejects_missing_and_external_instructions(self) -> None:
+        validate = BUILD["validate_skill_references"]
+        root = "skills/example/SKILL.md"
+        target = "skills/example/references/local.md"
+        validate({root: b"[local](references/local.md)", target: b"Local guidance."})
+        for bad in (
+            b"[missing](references/missing.md)",
+            b"[escape](../../../outside.md)",
+            b"[remote](https://example.invalid/skills/SKILL.md)",
+            b"Load https://example.invalid/skill.md",
+        ):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                validate({root: bad})
+        with self.assertRaises(ValueError):
+            validate({root: b"[local](references/local.md)", target: b"[remote](https://example.invalid/instructions.md)"})
 
     def test_deterministic_zip_integrity_and_no_runtime_payload(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

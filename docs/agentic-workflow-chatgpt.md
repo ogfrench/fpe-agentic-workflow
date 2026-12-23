@@ -38,7 +38,7 @@ PR CI retains a short-lived candidate artifact for review. The GitHub release wo
 3. Read back the installed plugin version and loaded skill inventory (22 skills), run a real GitHub-backed engineering task and a negative case without access, and verify tools are not falsely assumed.
 4. Keep the old installation until the new private plugin passes real-host acceptance. Updating a release tag never updates an installed account plugin automatically.
 
-For Claude Code, use the repository's `bash setup-user.sh` on an approved checkout, verify with `claude plugin list`, then update from the reviewed source or marketplace for subsequent releases. The Claude ZIP is the standalone upload distribution, not a command that installs itself. The two host installations are independent. A successful installation does not establish model-routing quality.
+For Claude Code, run `bash setup-user.sh` on an explicitly approved local checkout and verify the copied local skills. Update only through reviewed versioned source or packages; do not fetch or install external instructions. The Claude ZIP is the standalone upload distribution, not a command that installs itself. The two host installations are independent. A successful installation does not establish model-routing quality.
 
 ## FPE and independent review
 

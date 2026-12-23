@@ -108,13 +108,13 @@ thresholds and independent holdout commitment before approving a run.
 
 `harness.py`, `heldout.py`, `skillval.py`, `fpe.py` and `screening.py` contain executable fixtures and independent checks. `analyze.py` remains the historical Claude result analyzer.
 
-Claude native Ponytail arms (`A-native` to `F-native`) run the pinned plugin's SessionStart and UserPromptSubmit hooks through a networkless worker with private state and a read-only plugin and repository. Set `AW_PONYTAIL_ROOT` to a checkout of the pinned plugin commit. A cell counts only when the trace shows both hook events with exit code 0 and the SessionStart output carries the plugin banner.
+Historical third-party native and upstream-text arms are retired. Their frozen receipts are retained for audit only; the runner no longer accepts or executes those treatments.
 
 ## Claude matrix, SymPy tasks and ablation arms
 
 Reduced-isolation Claude series only; never pool them with Codex or full-isolation runs.
 
-- **Arms.** Instruction level `A` none, `B` lean, `C` full text; `E`, `L`, `F` are the same levels plus three frozen skills (delivery-loop, test-strategy, session-continuity). Each level crosses Ponytail `off`, `rules`, `upstream` and `native`. The exact texts are in `sympy_treatments.json`, copied from the Codex study inputs and checked by hash. `B-dl`, `B-ts` and `B-sc` add one frozen skill to lean for single-skill ablation.
+- **Arms.** Instruction level `A` none, `B` lean, `C` full text; `E`, `L`, `F` are the same levels plus three frozen skills (delivery-loop, test-strategy, session-continuity). Each level crosses the local `off` and `rules` treatments only. The exact texts are in `sympy_treatments.json`, copied from the Codex study inputs and checked by hash. `B-dl`, `B-ts` and `B-sc` add one frozen skill to lean for single-skill ablation.
 - **Delivery.** Instructions go in through `--append-system-prompt`. Skills are written to the fixture's `.claude/skills/` and the tool list becomes `Bash,Skill`. The CLI's own built-in skills still appear in skill arms.
 - **SymPy tasks.** `sympy_lite.py` registers `lite-sympy-<n>` tasks from `AW_SYMPY_INSTANCE` and `AW_SYMPY_SOURCE` (one task) or from `AW_SYMPY_DIR` with ids in `AW_SYMPY_IDS`. With none of these set it registers nothing. Register by id, not by scanning at import: the grader worker cannot see the task directories.
 - **Halting.** A series stops on any non-valid cell except `agent_budget_exhausted`, which is recorded as a failed attempt.

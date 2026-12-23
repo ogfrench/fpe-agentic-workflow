@@ -1,13 +1,4 @@
 {
-  "extraKnownMarketplaces": {
-    "ogfrench": {
-      "source": {
-        "source": "github",
-        "repo": "ogfrench/fpe-agentic-workflow"
-      },
-      "autoUpdate": false
-    }
-  },
   "hooks": {
     "SessionStart": [
       {

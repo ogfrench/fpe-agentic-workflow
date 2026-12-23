@@ -10,7 +10,7 @@ This is the source-backed inventory for [`ogfrench/fpe-agentic-workflow`](https:
 | --- | --- | --- | --- |
 | Claude Code edition | [`plugins/agent-workflow/`](../../plugins/agent-workflow/) | `agentic-workflow` **v2027.1.3**, 22 canonical skills, one optional `cheap-reviewer` agent and the [FPE mark](../../plugins/agent-workflow/assets/fpe-mark-white-on-black.svg) | `ogfrench` Claude marketplace or reviewed ZIP; explicitly installed |
 | ChatGPT edition | [`portable/agentic-workflow/`](../../portable/agentic-workflow/), [builder](../../scripts/package_agentic_workflow_chatgpt.py) | `agentic-workflow` **v2027.1.3**, 22 canonical skills | Generated, deterministic skills-only ZIP; separately installed private ChatGPT plugin |
-| Claude marketplace | [`.claude-plugin/marketplace.json`](../../.claude-plugin/marketplace.json) | `agentic-workflow` (local canonical plugin source); `21st` (pinned third-party Git subdirectory); `ponytail` (optional pinned upstream 5.4.0) | Marketplace declaration, not proof an account installed either plugin |
+| Claude marketplace | [`.claude-plugin/marketplace.json`](../../.claude-plugin/marketplace.json) | `agentic-workflow` (local canonical plugin source only) | Manifest, not proof of installation |
 
 The two full editions share a source version but **do not have identical host capabilities**. The ChatGPT ZIP contains Markdown guidance, linked references, curated public practices, an icon and provenance metadata. It does **not** ship Claude-specific hooks, subagents, installer scripts, an MCP service, credentials or autonomous execution. The Claude installation and per-project sync are separate actions.
 
@@ -59,38 +59,19 @@ The table above describes the current source inventory. It does not imply that s
 
 These boundaries describe the existing skills, not proposed changes to their ownership, content or routing. The canonical skill files define their procedures.
 
-## Configured Claude Code plugins (12)
+## Configured Claude Code plugins (0)
 
-These are the exact entries in [`user/plugins.txt`](../../user/plugins.txt), consumed by [`setup-user.sh`](../../setup-user.sh). **Configured to be installed** is different from **installed and verified on the user's host**. The separately published `agentic-workflow` canonical plugin is **not** an entry in this list; its skills are copied at user scope by the setup script and are available as a marketplace plugin.
-
-| Configured plugin | Origin |
-| --- | --- |
-| `21st@ogfrench` | `ogfrench` marketplace (pinned external 21st.dev plugin) |
-| `superpowers@claude-plugins-official` | Claude official plugin marketplace |
-| `frontend-design@claude-plugins-official` | Claude official plugin marketplace |
-| `code-review@claude-plugins-official` | Claude official plugin marketplace |
-| `code-simplifier@claude-plugins-official` | Claude official plugin marketplace |
-| `context7@claude-plugins-official` | Claude official plugin marketplace |
-| `github@claude-plugins-official` | Claude official plugin marketplace |
-| `playwright@claude-plugins-official` | Claude official plugin marketplace |
-| `claude-md-management@claude-plugins-official` | Claude official plugin marketplace |
-| `typescript-lsp@claude-plugins-official` | Claude official plugin marketplace |
-| `serena@claude-plugins-official` | Claude official plugin marketplace |
-| `commit-commands@claude-plugins-official` | Claude official plugin marketplace |
-
-The [marketplace manifest](../../.claude-plugin/marketplace.json) pins the third-party `21st` plugin to its upstream Git SHA. Other official-marketplace versions and their live installation status are host-managed; this repository does not claim to pin or independently verify them.
-
-Optional native Ponytail is installed at user scope only with `setup-user.sh --ponytail-native`; it is not an entry in the default `user/plugins.txt`. Real-host acceptance is pending. See the [Lean + native Ponytail profile](../maintainers-guide.md#lean--native-ponytail-explicit-opt-in).
+The `user/plugins.txt` list contains no external plugin entries. Setup copies local bundled skills and agents instead. A source change is different from being installed and verified on the user's host; existing third-party installations require separate review.
 
 ## Other agent, instructions and configuration
 
 | Item | Actual source | Scope and behavior |
 | --- | --- | --- |
 | Claude subagent (1) | [`cheap-reviewer.md`](../../plugins/agent-workflow/agents/cheap-reviewer.md) | Optional review delegation for hosts that support Claude subagents |
-| Personal response modes (2) | [`caveman`](../../user/skills/caveman/SKILL.md), [`ponytail`](../../user/skills/ponytail/SKILL.md) | Personal Markdown skills installed by `setup-user.sh`; not automatic project plugins |
+| Personal response modes (2) | [`concise-response`](../../user/skills/concise-response/SKILL.md), [`minimal-change`](../../user/skills/minimal-change/SKILL.md) | Explicitly invoked, local Markdown skills |
 | Personal rule | [`user/rules/pr-progress.md`](../../user/rules/pr-progress.md) | User-scope progress guidance, guarded against overwriting unrelated rules |
 | Standing instructions | [`project/standing-instructions.md`](../../project/standing-instructions.md) | Bounded, managed additions to selected downstream `AGENTS.md` / `CLAUDE.md` |
-| Project settings | [`project/settings.json`](../../project/settings.json) | Registers the canonical `ogfrench` marketplace and a `SessionStart` hook reading project `must.md`; no automatic third-party activation |
+| Project settings | [`project/settings.json`](../../project/settings.json) | Local project hooks, including `SessionStart` reading project `must.md`; no managed remote marketplace or external plugin activation |
 | Project MCP | [`project/mcp.json`](../../project/mcp.json) | `mcpServers` is **empty**, so this repo declares no project MCP server |
 | Retired settings | [`project/retired.json`](../../project/retired.json) | Removes named obsolete managed `enabledPlugins` keys during sync |
 | Git safety hook | [`.githooks/pre-push`](../../.githooks/pre-push) | Local public-data guard when explicitly enabled; not a GitHub App or scheduled task |
