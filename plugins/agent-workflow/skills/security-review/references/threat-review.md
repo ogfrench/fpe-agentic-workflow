@@ -60,4 +60,3 @@ Apply the existing controls consistently before adding new tools.
 - Verify the runtime actually deployed or packaged, not just its build version.
   Check actionable advisories and control drift regularly; know how to revoke
   credentials and recover a known-good deployment or backup.
-
