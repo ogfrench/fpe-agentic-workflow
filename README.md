@@ -18,7 +18,7 @@ The core rule: **code and observed behavior beat documentation. Tests and real u
 | **Build and ship** | Plan a scoped change, edit existing code, manage issues and pull requests, recover failing CI and hand work over cleanly. |
 | **Design and diagrams** | Review the real rendered UI, improve it step by step and draw editable architecture, process and sequence diagrams. |
 | **Knowledge and research** | Build knowledge bases that cite their sources, look up proven practices and capture new lessons. |
-| **Coordinate agents** | Pick the right skill or tool, delegate only when it pays off, keep progress across sessions and save tokens. |
+| **Coordinate agents** | Pick the right skill or tool, delegate only when it pays off, and coordinate through one legible PR record across sessions. |
 | **Cost and operations** | Review GitHub Actions and Netlify costs, audit plugin installs and keep releases disciplined. |
 
 ## Choose an edition

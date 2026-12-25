@@ -56,3 +56,25 @@ test("coordination guidance preserves one tracker, bounded events and actual con
     assert.match(read(dir + "graders/quality.md"), /PASS.*FAIL/s);
   }
 });
+
+
+test("the live PR is a legible orchestration snapshot, not an accumulating log", () => {
+  const progress = read(skill + "references/pr-progress.md").replace(/\s+/g, " ");
+  const template = read(".github/pull_request_template.md");
+  const rule = read("user/rules/pr-progress.md");
+  const entry = read(skill + "SKILL.md");
+  for (const text of [read(skill + "references/pr-progress.md"), template]) {
+    const headings = ["## Current coordination", "## Execution checklist", "## Evidence"];
+    const positions = headings.map((heading) => text.indexOf(heading));
+    assert.ok(positions.every((position) => position >= 0), "required headings are present");
+    assert.ok(positions[0] < positions[1] && positions[0] < positions[2], "current coordination comes first");
+    assert.match(text, /writer/i);
+    assert.match(text, /next action|Next: /i);
+    assert.match(text, /blockers/i);
+  }
+  for (const phrase of ["Replace stale status in place", "preserving significant decisions", "Keep unresolved blockers visible", "not an atomic lock or a chronological diary", "not competing PR edits"]) assert.ok(progress.includes(phrase), phrase);
+  assert.match(rule, /Replace stale PR status; link retained proof and name the current writer/);
+  assert.match(entry, /shared execution and orchestration record/);
+  const grader = read("plugins/agent-workflow/evals/agent-coordination-worker-report/graders/quality.md");
+  assert.match(grader, /without hiding the missing combined check/);
+});
