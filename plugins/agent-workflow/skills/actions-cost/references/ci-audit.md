@@ -105,9 +105,9 @@ Do **not** let a `labeled` event that skips its job cancel a running suite.
 Deployment, image push, scheduled maintenance and database migration generally
 need their own serial, noncanceling groups. Verify status contexts after canceled
 runs before enabling required checks. Audit whether unrelated label events start
-a required workflow or replace its accepted status. If no required consumer uses
-labels, remove that event from the workflow; otherwise isolate the intended
-acceptance event and preserve its required context. Test draft, ready, synchronize,
+a required workflow or replace its accepted status. If no intended consumer uses
+labels, remove that event from the workflow; otherwise isolate intended label
+triggers and preserve their required or optional checks. Test draft, ready, synchronize,
 related/unrelated labels, stale and cancelled events before enforcing the change.
 
 For expensive optional E2E, consider `pull_request` events
