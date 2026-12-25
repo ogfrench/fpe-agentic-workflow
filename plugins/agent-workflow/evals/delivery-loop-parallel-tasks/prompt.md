@@ -8,3 +8,5 @@ slow query in the report export. The user wants both done today and says "run th
 parallel". Describe how you would set up the work, who writes where, how many runs you
 would start on a 4-core machine, and how each result is reviewed before handover.
 No actual repo is attached.
+
+The typo fix can be checked locally in seconds; both remote acceptance suites are expensive. Decide how to batch tested edits and avoid paying for redundant runs while retaining each required candidate check.
