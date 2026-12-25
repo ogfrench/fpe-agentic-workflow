@@ -64,8 +64,10 @@ test("the live PR is a legible orchestration snapshot, not an accumulating log",
   const rule = read("user/rules/pr-progress.md");
   const entry = read(skill + "SKILL.md");
   for (const text of [read(skill + "references/pr-progress.md"), template]) {
-    assert.ok(text.indexOf("## Current coordination") < text.indexOf("## Execution checklist"));
-    assert.ok(text.indexOf("## Current coordination") < text.indexOf("## Evidence"));
+    const headings = ["## Current coordination", "## Execution checklist", "## Evidence"];
+    const positions = headings.map((heading) => text.indexOf(heading));
+    assert.ok(positions.every((position) => position >= 0), "required headings are present");
+    assert.ok(positions[0] < positions[1] && positions[0] < positions[2], "current coordination comes first");
     assert.match(text, /writer/i);
     assert.match(text, /next action|Next: /i);
     assert.match(text, /blockers/i);
