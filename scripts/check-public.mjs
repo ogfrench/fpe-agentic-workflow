@@ -1,8 +1,6 @@
 #!/usr/bin/env node
 // This repo is public. Fail if it would carry anything that must stay private:
 //   - an ogfrench repo not listed in public-repos.txt (a repo's name can name a client)
-//   - a bare private repository name configured in the optional ignored .private-terms file
-//     (one literal name per line, # comments allowed; no names are discovered automatically)
 //   - an email address, other than the no-reply and documentation ones
 //   - an IPv4 address, other than loopback and the documentation ranges
 //

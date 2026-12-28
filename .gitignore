@@ -1,7 +1,7 @@
 # Kept out of git, because this repo is public (see CLAUDE.md).
 repos.local.txt
 # Optional bare private repository names for the public check, kept local only.
-# One exact name per line; never commit this file.
+# One literal name per line, # comments allowed; never commit this file.
 .private-terms
 
 # Claude plugin eval reports may contain prompts and model outputs.
