@@ -8,7 +8,7 @@ test("presentation authoring honors specialist products and their exports", () =
   const instructions = skill("presentation-design/SKILL.md");
   assert.match(instructions, /## Specialist authoring precedence/);
   assert.match(instructions, /explicitly names a presentation product/);
-  assert.match(instructions, /frogViz/);
+  assert.match(instructions, /actual template\/build\/export workflow is the implementation authority/);
   assert.match(instructions, /must not silently replace the specialist pipeline/);
   assert.match(instructions, /Verify the HTML and each exported format separately/);
 });
