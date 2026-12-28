@@ -64,6 +64,61 @@ test("configured private names in paths and text are redacted from scanner outpu
   });
 });
 
+test("removing a configured private filename is permitted, but adding it or naming it in a message is not", (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "public-name-commit-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const name = "synthetic-project.v2";
+  const file = name + "-notes.md";
+  fs.mkdirSync(path.join(root, "scripts"));
+  fs.copyFileSync(SCRIPT, path.join(root, "scripts/check-public.mjs"));
+  fs.writeFileSync(path.join(root, "public-repos.txt"), "ogfrench/fpe-agentic-workflow\n");
+  fs.writeFileSync(path.join(root, ".private-terms"), name + "\n");
+  const git = (...args) => execFileSync("git", args, { cwd: root, stdio: "pipe" });
+  git("init", "-q");
+  git("config", "user.name", "Synthetic fixture");
+  git("config", "user.email", "fixture@example.com");
+  fs.writeFileSync(path.join(root, file), "Already tracked name.\n");
+  git("add", file);
+  git("commit", "-qm", "Legacy fixture");
+  fs.unlinkSync(path.join(root, file));
+  git("add", "-u");
+  git("commit", "-qm", "Remove legacy path");
+  const check = () => execFileSync("node", [path.join(root, "scripts/check-public.mjs"), "HEAD^!"], { cwd: root, stdio: "pipe" });
+  assert.doesNotThrow(check);
+  const rejects = (error) => {
+    const output = error.stderr.toString();
+    assert.equal(error.status, 1);
+    assert.match(output, /a configured private repository name/);
+    assert.ok(!output.toLowerCase().includes(name));
+    return true;
+  };
+  fs.writeFileSync(path.join(root, file), "New path.\n");
+  git("add", file);
+  git("commit", "-qm", "Add path");
+  assert.throws(check, rejects);
+  git("commit", "--allow-empty", "-qm", "Mention " + name);
+  assert.throws(check, rejects);
+  git("mv", file, "generic-notes.md");
+  git("commit", "-qm", "Rename to a generic path");
+  assert.doesNotThrow(check);
+  git("mv", "generic-notes.md", file);
+  git("commit", "-qm", "Rename to a private path");
+  assert.throws(check, rejects);
+  git("mv", file, "generic-notes.md");
+  git("commit", "-qm", "Restore the generic path");
+  fs.writeFileSync(path.join(root, "generic-notes.md"), "Use " + name + "\n");
+  git("add", "generic-notes.md");
+  git("commit", "-qm", "Add private text");
+  assert.throws(check, rejects);
+  fs.writeFileSync(path.join(root, "generic-notes.md"), "Use the specialist product.\n");
+  git("add", "generic-notes.md");
+  git("commit", "-qm", "Remove private text");
+  assert.doesNotThrow(check);
+  const ref = name + "-branch";
+  git("branch", ref);
+  assert.throws(() => execFileSync("node", [path.join(root, "scripts/check-public.mjs"), "--ref", ref, "HEAD^!"], { cwd: root, stdio: "pipe" }), rejects);
+});
+
 test("GitHub's default merge message is not mistaken for a repo", () => {
   const rules = rulesFor();
   assert.deepEqual(scan(`Merge pull request #7 from ${join("ogf", "rench/some-branch")}`, rules), []);

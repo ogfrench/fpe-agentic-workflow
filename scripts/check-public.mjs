@@ -19,6 +19,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OWNER = "ogfrench";
+const PRIVATE_NAME_RULE = "a configured private repository name";
 const ALLOWED_EMAILS = [
   /^noreply@anthropic\.com$/i,
   /^noreply@github\.com$/i,
@@ -71,7 +72,7 @@ function lineRules(line, { publicRepos, privateTerms = [] }) {
     const name = raw.replace(/\.+$/, "").replace(/\.git$/i, "");
     if (!publicRepos.has(`${OWNER}/${name}`.toLowerCase())) found.push("a repo not in public-repos.txt");
   }
-  if (privateTerms.some((term) => term.test(line))) found.push("a configured private repository name");
+  if (privateTerms.some((term) => term.test(line))) found.push(PRIVATE_NAME_RULE);
   // The bot's exact signature is public metadata, not a private contact.
   const dependabotTrailer = /^Signed-off-by: dependabot\[bot\] <support@github\.com>$/.test(line);
   for (const [email] of line.matchAll(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g)) {
@@ -152,8 +153,13 @@ function checkCommits(revs, rules) {
         added.get(file).push(l.replace(/^\+{1,2}/, ""));
       }
     }
+    const deletionOnlyPaths = rules.privateTerms?.length
+      ? new Set(gitText("show", "--format=", "--name-only", "--diff-filter=D", sha).split("\n").filter(Boolean))
+      : new Set();
     for (const f of gitText("show", "--format=", "--name-only", sha).split("\n").filter(Boolean)) {
-      for (const rule of scan(f, rules)) out.push(`${short} ${name(f)} (its name): ${rule}`);
+      for (const rule of scan(f, rules)) {
+        if (rule !== PRIVATE_NAME_RULE || !deletionOnlyPaths.has(f)) out.push(`${short} ${name(f)} (its name): ${rule}`);
+      }
     }
     for (const [f, lines] of added) out.push(...scanBlock(`${short} ${name(f)} (added)`, lines.join("\n"), rules));
   }
