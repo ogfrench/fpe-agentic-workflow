@@ -3,7 +3,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import path from "node:path";
-import { decode, loadRules, scan } from "../scripts/check-public.mjs";
+import fs from "node:fs";
+import os from "node:os";
+import { decode, loadRules, scan, scanBlock } from "../scripts/check-public.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const SCRIPT = path.join(ROOT, "scripts/check-public.mjs");
@@ -20,6 +22,46 @@ test("the generic rules", () => {
   assert.deepEqual(scan(`see ${join("ogf", "rench/zork-rfp-2026")}`, rules), ["a repo not in public-repos.txt"]);
   assert.deepEqual(scan(`mail ${join("jane.doe", "@", "bigcorp.com")}`, rules), ["an email address"]);
   assert.deepEqual(scan(`the box at ${join("10.0.", "4.17")}.`, rules), ["an IP address"]);
+});
+
+test("configured private repository names are literal, case-insensitive, and optional", (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "public-name-scan-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  fs.writeFileSync(path.join(root, "public-repos.txt"), "ogfrench/fpe-agentic-workflow\n");
+  const name = "synthetic-project.v2";
+  const config = path.join(root, ".private-terms");
+  assert.deepEqual(scan(name, loadRules({}, root)), []);
+  fs.writeFileSync(config, "# configured names only\n  " + name + "\n");
+  const rules = loadRules({}, root);
+  const finding = ["a configured private repository name"];
+  assert.deepEqual(scan("Use " + name.toUpperCase(), rules), finding);
+  assert.deepEqual(scan("docs/" + name + "-guide.md", rules), finding);
+  assert.deepEqual(scan("prefix" + name + "suffix", rules), []);
+  assert.deepEqual(scan(name.replace(".", "x"), rules), []);
+  assert.deepEqual(scanBlock("notes.md", name, rules), ["notes.md:1: " + finding[0]]);
+  fs.writeFileSync(config, "invalid term+value\n");
+  assert.throws(() => loadRules({}, root), /Invalid configured private repository name/);
+});
+
+test("configured private names in paths and text are redacted from scanner output", (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "public-name-tree-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const name = "synthetic-project.v2";
+  fs.mkdirSync(path.join(root, "scripts"));
+  fs.copyFileSync(SCRIPT, path.join(root, "scripts/check-public.mjs"));
+  fs.writeFileSync(path.join(root, "public-repos.txt"), "ogfrench/fpe-agentic-workflow\n");
+  fs.writeFileSync(path.join(root, ".private-terms"), name + "\n");
+  fs.writeFileSync(path.join(root, name + "-notes.md"), "Use " + name + "\n");
+  execFileSync("git", ["init", "-q"], { cwd: root, stdio: "pipe" });
+  execFileSync("git", ["add", name + "-notes.md"], { cwd: root, stdio: "pipe" });
+  assert.throws(() => execFileSync("node", [path.join(root, "scripts/check-public.mjs")], { cwd: root, stdio: "pipe" }), (error) => {
+    const output = error.stderr.toString();
+    assert.equal(error.status, 1);
+    assert.match(output, /<flagged file name #1>/);
+    assert.match(output, /a configured private repository name/);
+    assert.ok(!output.toLowerCase().includes(name));
+    return true;
+  });
 });
 
 test("GitHub's default merge message is not mistaken for a repo", () => {
