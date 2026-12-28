@@ -314,20 +314,21 @@
     {
       "id": "estimate-runner-minutes",
       "type": "practice",
-      "summary": "Estimate runner-minutes per trigger; one heavy run per release.",
+      "summary": "Local preflight before paid final CI; estimate cost.",
       "concern": "ci",
       "stack": [
         "any"
       ],
       "severity": "should",
       "status": "active",
-      "seen": 3,
-      "tokens": 147,
-      "last_verified": "2026-10-25",
+      "seen": 4,
+      "tokens": 149,
+      "last_verified": "2026-12-28",
       "derived_from": [
         "2026-10-17-estimate-runner-minutes-before-merging-a-trigger",
         "2026-10-19-run-the-slow-ci-job-once-per-pr",
-        "2026-10-25-one-release-pr-one-e2e-run"
+        "2026-10-25-one-release-pr-one-e2e-run",
+        "2026-12-28-local-preflight-before-paid-ci"
       ],
       "implemented_by": [
         "plugins/agent-workflow/skills/actions-cost"
@@ -2774,6 +2775,22 @@
       "source": "a private project",
       "tokens": 248,
       "promoted_to": []
+    },
+    {
+      "id": "2026-12-28-local-preflight-before-paid-ci",
+      "type": "learning",
+      "summary": "Reproduce expensive CI checks locally before triggering the final hosted gate",
+      "tags": [
+        "ci",
+        "cost"
+      ],
+      "status": "promoted",
+      "source": "a private project",
+      "tokens": 298,
+      "promoted_to": [
+        "plugins/agent-workflow/skills/actions-cost/SKILL.md",
+        "kb/practices/estimate-runner-minutes.md"
+      ]
     }
   ],
   "edges": [
@@ -3100,6 +3117,11 @@
     {
       "from": "estimate-runner-minutes",
       "to": "2026-10-25-one-release-pr-one-e2e-run",
+      "type": "derived_from"
+    },
+    {
+      "from": "estimate-runner-minutes",
+      "to": "2026-12-28-local-preflight-before-paid-ci",
       "type": "derived_from"
     },
     {
@@ -4075,6 +4097,16 @@
     {
       "from": "2026-12-09-skills-do-not-load-unaided-for-security-work",
       "to": "plugins/agent-workflow/route/hook.mjs",
+      "type": "promoted_to"
+    },
+    {
+      "from": "2026-12-28-local-preflight-before-paid-ci",
+      "to": "plugins/agent-workflow/skills/actions-cost/SKILL.md",
+      "type": "promoted_to"
+    },
+    {
+      "from": "2026-12-28-local-preflight-before-paid-ci",
+      "to": "kb/practices/estimate-runner-minutes.md",
       "type": "promoted_to"
     }
   ]

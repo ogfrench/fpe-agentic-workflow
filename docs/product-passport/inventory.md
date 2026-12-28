@@ -79,7 +79,7 @@ The `user/plugins.txt` list contains no external plugin entries. Setup copies lo
 
 ## Knowledge, evaluations and tests
 
-The repository contains **55 curated practice cards** in [`kb/practices/`](../../kb/practices/), **38 tool-reference cards** in [`kb/tools/`](../../kb/tools/), **93 dated learning records** in [`learnings/`](../../learnings/), **91 behavioral evaluation prompts** under [`plugins/agent-workflow/evals/`](../../plugins/agent-workflow/evals/) and **33 test source files** under [`test/`](../../test/). Counts describe tracked sources, not runtime evaluation scores.
+The repository contains **55 curated practice cards** in [`kb/practices/`](../../kb/practices/), **38 tool-reference cards** in [`kb/tools/`](../../kb/tools/), **94 dated learning records** in [`learnings/`](../../learnings/), **91 behavioral evaluation prompts** under [`plugins/agent-workflow/evals/`](../../plugins/agent-workflow/evals/) and **34 test source files** under [`test/`](../../test/). Counts describe tracked sources, not runtime evaluation scores.
 
 The knowledge flow is **dated learning → reviewed practice → generated KB index/bundles → on-demand skill or project context**. `kb/tools/` is an index of *documented tools, plugins and skills*, **not an installed-tools manifest**. Its 40 entries are:
 
