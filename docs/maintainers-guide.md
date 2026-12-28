@@ -62,7 +62,7 @@ For centrally managed agent instructions and practices, this repo is the upstrea
 
 The [task router](../plugins/agent-workflow/route/) recommends the context, model tier, skill and verification for a task. It is advisory, not a model switch or mandatory dispatcher. For prompts about logging secrets it suggests Security Review.
 
-The [project hook settings](../project/settings.json) invoke a prompt hook and a Stop hook. The former prints routing suggestions; the latter flags explanatory comments, untracked workarounds and new dependencies without a recorded decision. Neither hook grants privileges or replaces repository gates.
+The [project hook settings](../project/settings.json) invoke a SessionStart hook, a prompt hook and a Stop hook. The first prints the project's `must.md`; the prompt hook prints routing suggestions; the latter flags explanatory comments, untracked workarounds and new dependencies without a recorded decision. Neither hook grants privileges or replaces repository gates.
 
 **Local logging:** the [router log implementation](../plugins/agent-workflow/route/log.mjs) defaults to `~/.claude/route-log.jsonl`, recording metadata such as time, a short project-path hash, prompt length, suggested model, context, skill and verification. It does not record prompt text. Set `ROUTE_LOG=off` to disable logging or provide a path to redirect it. Use `node scripts/route-report.mjs` to inspect the local summary. Keep logs local and treat metadata as potentially sensitive.
 
@@ -162,10 +162,10 @@ Mark a practice with a stack only when the lesson holds on that stack alone. Tod
 
 ## Behavioral skill evaluations
 
-The two first-party plugins have cases in `plugins/*/evals/`. The regular
+The first-party plugin has cases in `plugins/agent-workflow/evals/`. The regular
 `node --test` suite checks that cases, graders and skill-routing coverage
 remain structurally valid, **not** whether Claude produces good answers.
-For behavior, run the documented `claude plugin eval` commands from each
+For behavior, run the documented `claude plugin eval` commands from the
 plugin directory on an authenticated machine. They compare fresh sessions
 with and without the plugin and incur model usage; no automatic paid CI runs
 are enabled. Keep reports and private prompts outside this public repository.
@@ -181,7 +181,9 @@ Nothing here fixes itself, so a weekly look is the habit. `node scripts/kb-audit
 - **Over budget means merge.** The budgets are in `lib/kb.mjs`. Raise none of them; fold two practices into one or retire one.
 - **Capture** with `node scripts/kb-new.mjs learning <slug>`. The file carries `TODO`s that `node --test` rejects until they are written.
 
-The upkeep can run unattended as a weekly scheduled task (a fresh session in this repo, with the prompt below). It opens a PR, never pushes `main`, and merges only a PR that is nothing but date bumps with no privacy findings:
+[`weekly-audit.yml`](../.github/workflows/weekly-audit.yml) runs every Tuesday at 12:20 UTC, or by hand. It runs the audit and `node --test`, and checks that the latest release matches the plugin version and that the last completed `check` run on `main` passed. It reads only.
+
+The upkeep can also run unattended as a weekly scheduled task (a fresh session in this repo, with the prompt below). It opens a PR, never pushes `main`, and merges only a PR that is nothing but date bumps with no privacy findings:
 
 ```
 Weekly upkeep of the public repo ogfrench/fpe-agentic-workflow. Clone it if it is not in the working
