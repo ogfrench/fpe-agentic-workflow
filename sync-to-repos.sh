@@ -316,6 +316,12 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
       echo "   stopped: existing sync PR head, target or auto-merge state requires review"
       return 1
     fi
+    local retired=0 closed_heads=""
+    if [[ -n "$remote_sha" && "$pr_state" == none ]]; then
+      closed_heads="$(gh pr list --repo "$repo" --head "$BRANCH" --state closed --limit 100 \
+        --json headRefOid,isCrossRepository -q '.[] | select(.isCrossRepository == false) | .headRefOid')"
+      grep -qxF -- "$remote_sha" <<<"$closed_heads" && retired=1
+    fi
     if [[ -n "$remote_sha" ]]; then
       git -C "$dir" fetch -q --depth 2 origin "$BRANCH"
       if [[ "$(git -C "$dir" rev-parse FETCH_HEAD)" != "$remote_sha" ||
@@ -340,20 +346,22 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
         fi
         return 0
       fi
-      if [[ "$(git -C "$dir" rev-list --parents -n 1 FETCH_HEAD)" != "$remote_sha $base_sha" ]]; then
-        echo "   stopped: existing sync branch has changes outside the generated update"
-        return 1
-      fi
-      git -C "$dir" diff --no-renames --name-only -z "$base_sha" HEAD > "$work/generated-paths"
-      git -C "$dir" diff --no-renames --name-only -z "$base_sha" FETCH_HEAD > "$work/existing-paths"
-      local -A generated_paths=()
-      while IFS= read -r -d '' rel; do generated_paths["$rel"]=1; done < "$work/generated-paths"
-      while IFS= read -r -d '' rel; do
-        if [[ "${generated_paths[$rel]:-0}" != 1 ]]; then
+      if [[ "$retired" == 0 ]]; then
+        if [[ "$(git -C "$dir" rev-list --parents -n 1 FETCH_HEAD)" != "$remote_sha $base_sha" ]]; then
           echo "   stopped: existing sync branch has changes outside the generated update"
           return 1
         fi
-      done < "$work/existing-paths"
+        git -C "$dir" diff --no-renames --name-only -z "$base_sha" HEAD > "$work/generated-paths"
+        git -C "$dir" diff --no-renames --name-only -z "$base_sha" FETCH_HEAD > "$work/existing-paths"
+        local -A generated_paths=()
+        while IFS= read -r -d '' rel; do generated_paths["$rel"]=1; done < "$work/generated-paths"
+        while IFS= read -r -d '' rel; do
+          if [[ "${generated_paths[$rel]:-0}" != 1 ]]; then
+            echo "   stopped: existing sync branch has changes outside the generated update"
+            return 1
+          fi
+        done < "$work/existing-paths"
+      fi
     fi
     git -C "$dir" push -q --force-with-lease="$BRANCH:$remote_sha" origin "$BRANCH"
   fi
