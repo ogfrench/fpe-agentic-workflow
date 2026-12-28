@@ -12,7 +12,7 @@ The bundled knowledge contains all current sanitized `kb/practices/*.md` practic
 
 The builder injects a **ChatGPT runtime contract** into each Claude-derived skill, making clear that Claude-specific CLI/hook/agent commands are examples only and cannot be invoked without independently available tools. No repository synchronization, local MCP, installers, hooks, subagents, credentials or autonomous background activity are bundled.
 
-The standalone `presentation-craft` marketplace plugin is retired. Its three useful specialist-neutral skills are part of the shared workflow and `visual-loop` owns visual restraint. Legacy installed copies do not auto-uninstall. The workflow must defer to the actual frogViz engine when it is named and available.
+The standalone `presentation-craft` marketplace plugin is retired. Its three useful specialist-neutral skills are part of the shared workflow and `visual-loop` owns visual restraint. Legacy installed copies do not auto-uninstall. The workflow must defer to the named specialist presentation engine when it is available.
 
 ## One canonical inventory
 

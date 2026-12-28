@@ -39,7 +39,7 @@ Parallel implementation | Sequential main loop | Independent worktrees and measu
 | actions-cost | Corrected | Rounded job billing applies to billable private-repo GitHub-hosted runs |
 | netlify-cost | Corrected | Include compute and AI-inference credits, check plan-specific rates |
 | issue-management | Keep | Scope and acceptance checks are sound; no agent required by default |
-| frogify, deslopify | Removed | Frogify moved to frogViz; Deslopify merged into humanizer |
+| frogify, deslopify | Removed | Frogify moved to its dedicated brand-specific plugin; Deslopify merged into humanizer |
 | humanizer | Keep vendored | v5.0.0 with recorded local changes; owns rewrite and review |
 
 ## Documented external plugins

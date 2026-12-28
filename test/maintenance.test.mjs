@@ -42,25 +42,53 @@ test("the kb-new command refuses a call without a slug, and writes nothing", () 
 });
 
 test("the audit finds stale nodes, old raw learnings and promotion candidates, and nothing else", () => {
-  const t = tmpRepo();
-  const kb0 = loadKb(t);
-  const clean = audit(kb0, "2026-10-12");
+  const root = tmpRepo();
+  const { vocab } = loadKb(root);
+  const practice = (id, last_verified, extra = {}) => ({
+    id, last_verified, concern: "testing", stack: ["any"], severity: "tip",
+    summary: "Synthetic practice", body: "Synthetic reason.", tokens: 10, status: "active", ...extra,
+  });
+  const tool = (id, last_reviewed, state = "installed") => ({
+    id, last_reviewed, state, kind: "skill", summary: "Synthetic tool", where: "plugins/agent-workflow/skills/fixture", tokens: 10,
+  });
+  const learning = (id, date, status = "raw") => ({
+    id, date, status, title: "Synthetic learning", source: "a private project", tokens: 10,
+  });
+  const evidence = ["old-raw", "boundary-raw"];
+  const kb = {
+    root, vocab,
+    practices: [
+      practice("old-practice", "2026-12-15", { source: "judgment" }),
+      practice("boundary-practice", "2026-12-16", { derived_from: evidence }),
+      practice("fresh-practice", "2026-12-27", { derived_from: evidence, implemented_by: ["fixture"] }),
+      practice("marked-practice", "2026-12-15", { status: "stale", derived_from: evidence }),
+    ],
+    tools: [
+      tool("old-tool", "2026-12-15"),
+      tool("boundary-tool", "2026-12-16"),
+      tool("retired-tool", "2026-12-15", "retired"),
+    ],
+    learnings: [
+      learning("old-raw", "2027-03-31"),
+      learning("boundary-raw", "2027-04-01"),
+      learning("promoted-learning", "2027-03-31", "promoted"),
+    ],
+  };
+  const clean = audit(kb, "2026-12-27");
   assert.deepEqual(clean.stalePractices, []);
   assert.deepEqual(clean.staleTools, []);
   assert.deepEqual(clean.rawLearnings, []);
-  assert.ok(clean.judgmentOnly.includes("test-fails-first"));
-  assert.ok(Object.values(clean.headroom).every((n) => n > 0), "inside every budget");
+  const later = audit(kb, "2027-04-15");
+  assert.deepEqual(later.stalePractices, ["old-practice"]);
+  assert.deepEqual(later.staleTools, ["old-tool"]);
+  assert.deepEqual(later.markedStale, ["marked-practice"]);
+  assert.deepEqual(later.rawLearnings, ["old-raw"]);
+  assert.deepEqual(later.promotionCandidates, ["boundary-practice"]);
+  assert.deepEqual(later.judgmentOnly, ["old-practice"]);
+  assert.ok(Object.values(later.headroom).every((n) => n > 0), "inside every budget");
 
-  const later = audit(kb0, "2027-04-15");
-  assert.equal(later.stalePractices.length, kb0.practices.length, "all original practices become stale by this date");
-  assert.equal(later.staleTools.length, kb0.tools.filter((t) => t.state === "installed").length);
-
-  const card = path.join(t, "kb/practices/keep-ci-logs.md");
-  fs.writeFileSync(card, fs.readFileSync(card, "utf8").replace("source: judgment", "derived_from: [2026-10-11-pin-ci-tool-versions-locally, 2026-10-11-conflicted-pr-runs-no-workflows]"));
-  assert.deepEqual(audit(loadKb(t), "2026-10-12").promotionCandidates, ["keep-ci-logs"]);
-
-  newLearning(t, "waiting", { date: "2026-09-01" });
-  assert.ok(audit(loadKb(t), "2026-10-12").rawLearnings.includes("2026-09-01-waiting"));
+  newLearning(root, "waiting", { date: "2026-09-01" });
+  assert.ok(audit(loadKb(root), "2026-10-12").rawLearnings.includes("2026-09-01-waiting"));
 
   const text = formatAudit(later);
   assert.match(text, /Knowledge audit, 2027-04-15/);
