@@ -142,9 +142,10 @@ test("preserving an existing sync PR fast-forwards and refuses conflict or local
       '  "repo view") echo main ;;',
       '  "repo clone") git clone -q --depth 1 --branch main "file://$ORIGIN" "$4" ;;',
       '  "pr list") if [[ -n "$FIXTURE_PR_LOG" ]]; then printf "%s\\n" "$*" >> "$FIXTURE_PR_LOG"; fi',
+      '    if [[ "$*" == *"--state closed"* ]]; then echo "$FIXTURE_CLOSED_HEAD"; exit 0; fi',
       '    args="$*"; while (($#)); do if [[ "$1" == --head ]]; then ref="$2"; break; fi; shift; done',
       '    if [[ "$args" == *autoMergeRequest* && "$args" != *baseRefOid* ]]; then',
-      '      if [[ "$FIXTURE_PR_OK" == armed ]]; then echo blocked; else printf "%s main\\n" "$(git --git-dir="$ORIGIN" rev-parse "$ref")"; fi; exit 0; fi',
+      '      if [[ "$FIXTURE_PR_OK" == armed ]]; then echo blocked; elif [[ "$FIXTURE_PR_OK" == none ]]; then echo none; else printf "%s main\\n" "$(git --git-dir="$ORIGIN" rev-parse "$ref")"; fi; exit 0; fi',
       '    if [[ "$ref" == *-preserved && "$FIXTURE_ALT_OPEN" == 1 ]]; then echo blocked',
       '    elif [[ "$ref" == *-preserved || "$FIXTURE_PR_OK" == none ]]; then echo none',
       '    elif [[ "$FIXTURE_PR_OK" == 0 || "$FIXTURE_PR_OK" == armed ]]; then echo blocked',
@@ -293,6 +294,27 @@ test("preserving an existing sync PR fast-forwards and refuses conflict or local
     assert.equal(unsafe.status, 1);
     assert.match(unsafe.stdout, /changes outside the generated update/);
     assert.equal(tip(), unrelated);
+
+    git("-C", work, "switch", "-qC", branch, "main");
+    fs.appendFileSync(path.join(work, shared), "\nGenerated before the default moved.\n");
+    git("-C", work, "commit", "-qam", "Sync FPE Agentic Workflow");
+    git("-C", work, "push", "-q", "--force", "origin", branch);
+    const leftover = tip();
+    git("-C", work, "switch", "-q", "main");
+    fs.writeFileSync(path.join(work, "after-close.txt"), "The default moved on.\n");
+    git("-C", work, "add", "after-close.txt");
+    git("-C", work, "commit", "-qm", "Advance the default after the sync PR closed");
+    git("-C", work, "push", "-q", "origin", "main");
+    for (const closedHead of ["", "f".repeat(40)]) {
+      const kept = run({ SYNC_PRESERVE_EXISTING: "0", FIXTURE_PR_OK: "none", FIXTURE_CLOSED_HEAD: closedHead });
+      assert.equal(kept.status, 1);
+      assert.match(kept.stdout, /changes outside the generated update/);
+      assert.equal(tip(), leftover);
+    }
+    const replaced = run({ SYNC_PRESERVE_EXISTING: "0", FIXTURE_PR_OK: "none", FIXTURE_CLOSED_HEAD: leftover });
+    assert.equal(replaced.status, 0, replaced.stderr + replaced.stdout);
+    assert.match(replaced.stdout, /opened a PR/);
+    assert.equal(git("--git-dir=" + origin, "rev-parse", tip() + "^"), git("--git-dir=" + origin, "rev-parse", "main"));
   } finally {
     fs.rmSync(temp, { recursive: true, force: true });
   }
