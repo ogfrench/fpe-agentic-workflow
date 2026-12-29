@@ -17,6 +17,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OWNER = "ogfrench";
+const PRIVATE_NAME_RULE = "a configured private repository name";
 const ALLOWED_EMAILS = [
   /^noreply@anthropic\.com$/i,
   /^noreply@github\.com$/i,
@@ -46,11 +47,22 @@ export function loadRules(env = process.env, root = ROOT) {
   const publicRepos = new Set(
     listLines(fs.readFileSync(path.join(root, "public-repos.txt"), "utf8")).map((r) => r.toLowerCase()),
   );
-  return { publicRepos };
+  let names = [];
+  try {
+    names = listLines(fs.readFileSync(path.join(root, ".private-terms"), "utf8"));
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
+  }
+  if (names.some((name) => !/^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/.test(name))) {
+    throw new Error("Invalid configured private repository name");
+  }
+  const privateTerms = [...new Set(names.map((name) => name.toLowerCase()))].map((name) =>
+    new RegExp(`(?<![A-Za-z0-9])${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![A-Za-z0-9])`, "i"),
+  );
+  return { publicRepos, privateTerms };
 }
 
-// Rule names for the line-shaped rules: repos, emails, IPs.
-function lineRules(line, publicRepos) {
+function lineRules(line, { publicRepos, privateTerms = [] }) {
   const found = [];
   // GitHub's default merge message names the head branch as owner/branch, which is not a repo.
   const mergeLine = /^Merge pull request #\d+ from \S+$/.test(line);
@@ -58,6 +70,7 @@ function lineRules(line, publicRepos) {
     const name = raw.replace(/\.+$/, "").replace(/\.git$/i, "");
     if (!publicRepos.has(`${OWNER}/${name}`.toLowerCase())) found.push("a repo not in public-repos.txt");
   }
+  if (privateTerms.some((term) => term.test(line))) found.push(PRIVATE_NAME_RULE);
   // The bot's exact signature is public metadata, not a private contact.
   const dependabotTrailer = /^Signed-off-by: dependabot\[bot\] <support@github\.com>$/.test(line);
   for (const [email] of line.matchAll(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g)) {
@@ -72,7 +85,7 @@ function lineRules(line, publicRepos) {
 
 // Every finding in one line of text, as rule names. Kept for one-line checks and tests.
 export function scan(text, rules) {
-  return lineRules(text, rules.publicRepos);
+  return lineRules(text, rules);
 }
 
 // Findings in a block of text (a file, a message), each as "<where>:<line>: <rule>".
@@ -80,7 +93,7 @@ export function scanBlock(where, text, rules, { binary = false } = {}) {
   const out = [];
   if (binary) return out;
   text.split("\n").forEach((line, i) => {
-    for (const rule of lineRules(line, rules.publicRepos)) out.push(`${where}:${i + 1}: ${rule}`);
+    for (const rule of lineRules(line, rules)) out.push(`${where}:${i + 1}: ${rule}`);
   });
   return out;
 }
@@ -138,8 +151,13 @@ function checkCommits(revs, rules) {
         added.get(file).push(l.replace(/^\+{1,2}/, ""));
       }
     }
+    const deletionOnlyPaths = rules.privateTerms?.length
+      ? new Set(gitText("show", "--format=", "--name-only", "--diff-filter=D", sha).split("\n").filter(Boolean))
+      : new Set();
     for (const f of gitText("show", "--format=", "--name-only", sha).split("\n").filter(Boolean)) {
-      for (const rule of scan(f, rules)) out.push(`${short} ${name(f)} (its name): ${rule}`);
+      for (const rule of scan(f, rules)) {
+        if (rule !== PRIVATE_NAME_RULE || !deletionOnlyPaths.has(f)) out.push(`${short} ${name(f)} (its name): ${rule}`);
+      }
     }
     for (const [f, lines] of added) out.push(...scanBlock(`${short} ${name(f)} (added)`, lines.join("\n"), rules));
   }

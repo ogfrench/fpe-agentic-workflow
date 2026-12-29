@@ -16,7 +16,7 @@
     },
     {
       "id": "delivery-handover",
-      "summary": "Implement approved work with proportionate planning, bounded delegation, capability-aware shipping, event recovery and durable PR evidence",
+      "summary": "Implement approved work with proportionate planning, bounded delegation, local-first preflight, capability-aware shipping, event recovery and durable PR evidence",
       "map": "docs/product-passport/README.md",
       "source": [
         "plugins/agent-workflow/skills/delivery-loop",
@@ -25,7 +25,10 @@
         "user/rules/pr-progress.md",
         "REVIEW.md",
         ".github/pull_request_template.md",
-        "plugins/agent-workflow/skills/model-delegation"
+        "plugins/agent-workflow/skills/model-delegation",
+        "plugins/agent-workflow/skills/actions-cost",
+        "plugins/agent-workflow/skills/test-strategy",
+        "docs/host-capability-standards.md"
       ],
       "tests": [
         "test/evals.test.mjs",
@@ -35,7 +38,8 @@
         "test/apply.test.mjs",
         "test/test_agentic_workflow_chatgpt.py",
         "test/budgets.test.mjs",
-        "test/concurrency-guidance.test.mjs"
+        "test/concurrency-guidance.test.mjs",
+        "test/local-first-execution.test.mjs"
       ]
     },
     {
