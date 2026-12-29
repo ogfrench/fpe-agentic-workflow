@@ -249,7 +249,11 @@ or create a persistent runner just to save minutes.
    tree or exact source diff. Use an isolated checkout outside cloud-synced roots,
    the workflow's OS and architecture, pinned tool/runtime versions, lockfiles
    and dependency hashes, exact commands, flags, environment and fixtures where
-   compatible. Use synthetic/test credentials and isolated ports/data. Do not
+   compatible. Verify the canonical toolcache installation layout and clean-env
+   subprocess behavior, not just the executable version. In a partial clone,
+   verify the exact changed source blob hashes and tested tree; hydrate only
+   approved required blobs, and stop on unrelated missing objects. Use synthetic
+   test credentials and isolated ports/data. Do not
    import production credentials, simulate GitHub event attestations or run
    publishing/migration jobs as a local test.
 3. **Run before pushing.** Execute affected checks while iterating, then the
@@ -279,6 +283,23 @@ or create a persistent runner just to save minutes.
    keep the minimal required hosted gate. Report unknown billing or parity,
    not invented savings.
 
+### Separately approved platform-managed routing
+
+Local preflight cannot produce an authenticated required check. If a reviewed,
+separately approved isolation and routing design uses a native one-shot runner,
+verify the exact workflow and source before registration. A job's requested labels
+are distinct from the runner's advertised labels. Check the full advertised set
+and eligible runner scope; reject any competing eligible job whose requested
+labels are a subset of that set, even if it did not request the unique label.
+Keep untrusted PRs and public workloads away from this runner and reusable
+credentials out of its worker. Retire the registration and verify cleanup.
+
+Read back the actual required check from the platform: expected check App,
+exact PR head and tested merge tree, workflow/job identity and successful
+conclusion. A queued or unmatched attempt is not evidence. Use the authorized
+hosted fallback if the actual route cannot be proved, and preserve the ordinary
+required gates. Do not manufacture check statuses or count a local receipt as
+a platform result.
 A concise job ledger suffices:
 
 | Job | Exact local command + inputs | Local evidence / limits | Required hosted check | Measured time/cost |

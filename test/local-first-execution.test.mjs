@@ -40,3 +40,13 @@ test("local execution requires observed access, measured suitability and bounded
     assert.ok(recovery.replace(/\s+/g, " ").toLowerCase().includes(phrase.toLowerCase()), phrase);
   }
 });
+
+test("routed acceptance distinguishes runtime layout, runner eligibility and authentic checks", () => {
+  const reference = read("plugins/agent-workflow/skills/actions-cost/references/ci-audit.md").replace(/\s+/g, " ");
+  for (const phrase of [
+    "canonical toolcache installation layout", "clean-env subprocess behavior", "exact changed source blob hashes",
+    "requested labels", "advertised labels", "competing eligible job", "subset of that set",
+    "untrusted PRs and public workloads", "expected check App", "exact PR head and tested merge tree",
+    "queued or unmatched attempt is not evidence", "authorized hosted fallback", "verify cleanup",
+  ]) assert.ok(reference.toLowerCase().includes(phrase.toLowerCase()), phrase);
+});
