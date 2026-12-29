@@ -1,6 +1,6 @@
 # Agentic Workflow for ChatGPT
 
-**Full portable edition, v2027.1.4.** Source: [ogfrench/fpe-agentic-workflow](https://github.com/ogfrench/fpe-agentic-workflow).
+**Full portable edition, v2027.1.5.** Source: [ogfrench/fpe-agentic-workflow](https://github.com/ogfrench/fpe-agentic-workflow).
 
 This package provides the 22 source-owned engineering, story and design skills from the Claude Code edition of `agentic-workflow`, and the curated public engineering-practice knowledge base. All skills retain their owning source guidance and supporting references. A short ChatGPT host-adapter contract is injected into the Claude-derived skills to prevent claiming unavailable tools or runtime features.
 
@@ -16,7 +16,7 @@ This package provides the 22 source-owned engineering, story and design skills f
 
 Select a skill for a relevant task. Ordinary chat should not activate all skills. Read supporting references only if relevant and accessible.
 
-The standalone `frog-writing` and `presentation-craft` packages are retired; the writing and presentation skills are included in both coordinated editions. Use frogViz's actual authoring workflow whenever explicitly requested, rather than a generic imitation. Existing legacy plugin installations are not silently removed.
+The standalone `frog-writing` and `presentation-craft` packages are retired; the writing and presentation skills are included in both coordinated editions. Use the actual authoring workflow of a named specialist product whenever explicitly requested, rather than a generic imitation. Existing legacy plugin installations are not silently removed.
 
 ### What this does not install
 
@@ -26,7 +26,7 @@ Knowledge consists of source-linked, curated engineering practices and their pub
 
 ### Version and deprecation
 
-`agentic-workflow` v2027.1.4 supersedes **ChatGPT Workflow Lite** v1.12.0 and the legacy personal `ogfrench-workflow` v0.1.1 **for ChatGPT**. Lite is historical and is not distributed or migrated by this edition. The Claude Code edition of `agentic-workflow` (named `claude-workflow` through 2026.11.3) shares this release number, but is packaged separately and requires its own host verification.
+`agentic-workflow` v2027.1.5 supersedes **ChatGPT Workflow Lite** v1.12.0 and the legacy personal `ogfrench-workflow` v0.1.1 **for ChatGPT**. Lite is historical and is not distributed or migrated by this edition. The Claude Code edition of `agentic-workflow` (named `claude-workflow` through 2026.11.3) shares this release number, but is packaged separately and requires its own host verification.
 
 ### Building and testing
 
