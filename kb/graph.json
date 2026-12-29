@@ -2777,6 +2777,34 @@
       "promoted_to": []
     },
     {
+      "id": "2026-12-27-leading-questions-hide-instruction-gains",
+      "type": "learning",
+      "summary": "A ceiling on leading questions cannot establish an instruction improvement",
+      "tags": [
+        "evaluation",
+        "testing",
+        "agents"
+      ],
+      "status": "raw",
+      "source": "a private project",
+      "tokens": 271,
+      "promoted_to": []
+    },
+    {
+      "id": "2026-12-27-native-motion-sampling-not-encoded-fps",
+      "type": "learning",
+      "summary": "Verify native temporal sampling, not just encoded video frame rate",
+      "tags": [
+        "motion",
+        "testing",
+        "performance"
+      ],
+      "status": "raw",
+      "source": "a private project",
+      "tokens": 258,
+      "promoted_to": []
+    },
+    {
       "id": "2026-12-28-local-preflight-before-paid-ci",
       "type": "learning",
       "summary": "Reproduce expensive CI checks locally before triggering the final hosted gate",
@@ -2791,6 +2819,34 @@
         "plugins/agent-workflow/skills/actions-cost/SKILL.md",
         "kb/practices/estimate-runner-minutes.md"
       ]
+    },
+    {
+      "id": "2026-12-29-hydrate-only-required-partial-clone-blobs",
+      "type": "learning",
+      "summary": "A partial-clone push can need missing receiver-known blobs",
+      "tags": [
+        "git",
+        "ci",
+        "security"
+      ],
+      "status": "raw",
+      "source": "a private project",
+      "tokens": 352,
+      "promoted_to": []
+    },
+    {
+      "id": "2026-12-29-verify-live-git-refs-before-revision-attestation",
+      "type": "learning",
+      "summary": "Verify live Git references before attesting to a revision",
+      "tags": [
+        "git",
+        "ci",
+        "testing"
+      ],
+      "status": "raw",
+      "source": "a private project",
+      "tokens": 349,
+      "promoted_to": []
     }
   ],
   "edges": [
